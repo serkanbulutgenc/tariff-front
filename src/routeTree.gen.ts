@@ -10,33 +10,53 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BolumNoRouteImport } from './routes/bolum.$no'
+import { Route as TarifeKodRouteImport } from './routes/tarife.$kod'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BolumNoRoute = BolumNoRouteImport.update({
+  id: '/bolum/$no',
+  path: '/bolum/$no',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TarifeKodRoute = TarifeKodRouteImport.update({
+  id: '/tarife/$kod',
+  path: '/tarife/$kod',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/bolum/$no': typeof BolumNoRoute
+  '/tarife/$kod': typeof TarifeKodRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/bolum/$no': typeof BolumNoRoute
+  '/tarife/$kod': typeof TarifeKodRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/bolum/$no': typeof BolumNoRoute
+  '/tarife/$kod': typeof TarifeKodRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths: '/' | '/bolum/$no' | '/tarife/$kod'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/bolum/$no' | '/tarife/$kod'
+  id: '__root__' | '/' | '/bolum/$no' | '/tarife/$kod'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BolumNoRoute: typeof BolumNoRoute
+  TarifeKodRoute: typeof TarifeKodRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +68,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/bolum/$no': {
+      id: '/bolum/$no'
+      path: '/bolum/$no'
+      fullPath: '/bolum/$no'
+      preLoaderRoute: typeof BolumNoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tarife/$kod': {
+      id: '/tarife/$kod'
+      path: '/tarife/$kod'
+      fullPath: '/tarife/$kod'
+      preLoaderRoute: typeof TarifeKodRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BolumNoRoute: BolumNoRoute,
+  TarifeKodRoute: TarifeKodRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
