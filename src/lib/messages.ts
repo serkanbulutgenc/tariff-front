@@ -6,6 +6,7 @@ export const messages = {
 	home: {
 		heading: "GTİP Tarife Bilgi Uygulaması",
 		sections: "Bölümler",
+		notPublished: "Tarife verisi henüz yayınlanmadı.",
 	},
 	tariff: {
 		home: "Ana sayfa",

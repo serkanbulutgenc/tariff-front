@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { apiClient } from "./client";
-import { unwrap } from "./unwrap";
+import { unwrap, unwrapPublished } from "./unwrap";
 
 const timeout = () => AbortSignal.timeout(10_000);
 
@@ -8,7 +8,9 @@ export const sectionsQuery = () =>
 	queryOptions({
 		queryKey: ["sections"],
 		queryFn: () =>
-			unwrap(apiClient().GET("/api/v1/sections/", { signal: timeout() })),
+			unwrapPublished(
+				apiClient().GET("/api/v1/sections/", { signal: timeout() }),
+			),
 	});
 
 export const sectionQuery = (no: number) =>

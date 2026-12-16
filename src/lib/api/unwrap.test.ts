@@ -1,6 +1,6 @@
 import { isNotFound } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
-import { unwrap } from "./unwrap";
+import { unwrap, unwrapPublished } from "./unwrap";
 
 const reply = (status: number, data?: string) =>
 	Promise.resolve({ data, response: new Response(null, { status }) });
@@ -22,5 +22,29 @@ describe("unwrap", () => {
 		const failure = Promise.reject(new Error("ECONNREFUSED 10.0.0.1:8000"));
 
 		await expect(unwrap(failure)).rejects.toThrow(/^api_unavailable$/);
+	});
+});
+
+describe("unwrapPublished", () => {
+	const unavailable = (code: string) =>
+		Promise.resolve({
+			error: { code },
+			response: new Response(null, { status: 503 }),
+		});
+
+	it("is null while nothing is published", async () => {
+		await expect(
+			unwrapPublished(unavailable("data_unavailable")),
+		).resolves.toBeNull();
+	});
+
+	it("fails on any other 503", async () => {
+		await expect(
+			unwrapPublished(unavailable("search_unavailable")),
+		).rejects.toThrow("api_unavailable");
+	});
+
+	it("returns the data", async () => {
+		await expect(unwrapPublished(reply(200, "ok"))).resolves.toBe("ok");
 	});
 });

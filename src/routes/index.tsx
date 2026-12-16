@@ -14,6 +14,15 @@ export const Route = createFileRoute("/")({
 function Home() {
 	const { data } = useSuspenseQuery(sectionsQuery());
 
+	if (data === null) {
+		return (
+			<main className="mx-auto max-w-3xl p-8">
+				<h1 className="text-2xl font-bold">{messages.home.heading}</h1>
+				<p className="mt-4">{messages.home.notPublished}</p>
+			</main>
+		);
+	}
+
 	return (
 		<TariffPage
 			edition={data.edition}
