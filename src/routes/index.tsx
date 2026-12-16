@@ -1,13 +1,38 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { TariffPage } from "#/components/tariff-page";
+import { sectionsQuery } from "#/lib/api/queries";
 import { messages } from "#/lib/messages";
 
-export const Route = createFileRoute("/")({ component: Home });
+export const Route = createFileRoute("/")({
+	loader: async ({ context }) => {
+		await context.queryClient.ensureQueryData(sectionsQuery());
+	},
+	component: Home,
+});
 
 function Home() {
+	const { data } = useSuspenseQuery(sectionsQuery());
+
 	return (
-		<main className="p-8">
-			<h1 className="text-4xl font-bold">{messages.home.heading}</h1>
-			<p className="mt-4 text-lg">{messages.home.intro}</p>
-		</main>
+		<TariffPage
+			edition={data.edition}
+			name={messages.home.heading}
+			listLabel={messages.home.sections}
+		>
+			<ul className="space-y-2">
+				{data.sections.map((section) => (
+					<li key={section.no}>
+						<Link
+							to="/bolum/$no"
+							params={{ no: String(section.no) }}
+							className="underline"
+						>
+							{messages.tariff.section} {section.no}: {section.name}
+						</Link>
+					</li>
+				))}
+			</ul>
+		</TariffPage>
 	);
 }

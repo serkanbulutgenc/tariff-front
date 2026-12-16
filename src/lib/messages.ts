@@ -5,7 +5,15 @@ export const messages = {
 	},
 	home: {
 		heading: "GTİP Tarife Bilgi Uygulaması",
-		intro: "Uygulama hazırlık aşamasındadır.",
+		sections: "Bölümler",
+	},
+	tariff: {
+		home: "Ana sayfa",
+		breadcrumb: "İçerik yolu",
+		edition: "Cetvel Sürümü",
+		section: "Bölüm",
+		fullDefinition: "Tam tanım",
+		children: "Alt kalemler",
 	},
 	notFound: {
 		heading: "Sayfa bulunamadı",

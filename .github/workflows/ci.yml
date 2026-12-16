@@ -25,6 +25,9 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # The typed API client must match the committed openapi/openapi.json.
+      - run: pnpm gen:api
+      - run: git diff --exit-code -- src/lib/api/schema.gen.ts
       - run: pnpm check
       - run: pnpm typecheck
       - run: pnpm test
