@@ -68,8 +68,32 @@ export const messages = {
 		fullDefinition: "Tam tanım",
 		children: "Alt kalemler",
 	},
+	search: {
+		label: "Tarifede ara",
+		placeholder: "Kod ya da eşya adı",
+		submit: "Ara",
+		heading: "Arama",
+		prompt: "Aramak için bir kod ya da eşya adı yazın.",
+		results: "sonuç",
+		noResults: "Sonuç bulunamadı.",
+		unavailable:
+			"Arama şu anda kullanılamıyor. Bölümlerden gezinmeye devam edebilirsiniz.",
+		resultList: "Sonuçlar",
+		pagination: "Sayfalar",
+		page: "Sayfa",
+		previous: "Önceki",
+		next: "Sonraki",
+		levels: {
+			section: "Bölüm",
+			chapter: "Fasıl",
+			heading: "Pozisyon",
+			subheading: "Alt Pozisyon",
+			gtip: "GTİP",
+		},
+	},
 	notFound: {
 		heading: "Sayfa bulunamadı",
+		searchLabel: "Aradığınız kalemi arayın",
 		homeLink: "Ana sayfaya dön",
 	},
 	error: {

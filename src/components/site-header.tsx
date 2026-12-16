@@ -1,9 +1,20 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { SearchForm } from "#/components/search-form";
 import { messages } from "#/lib/messages";
+import { parseSearchParams } from "#/lib/search";
 import { parseTheme, type Theme } from "#/lib/theme";
 import { chooseTheme } from "#/lib/theme-store";
 
+/** The header of every page. */
 export function SiteHeader({ theme }: { theme: Theme | null }) {
+	// On the search page the box shows what was searched for.
+	const query = useRouterState({
+		select: ({ location }) =>
+			location.pathname === "/ara"
+				? parseSearchParams(location.search).q
+				: undefined,
+	});
+
 	return (
 		<header className="border-b">
 			<div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8">
@@ -22,6 +33,10 @@ export function SiteHeader({ theme }: { theme: Theme | null }) {
 						<option value="dark">{messages.theme.dark}</option>
 					</select>
 				</label>
+				{/* A row of its own, so that it has room on a narrow screen. */}
+				<div className="w-full">
+					<SearchForm defaultValue={query} />
+				</div>
 			</div>
 		</header>
 	);

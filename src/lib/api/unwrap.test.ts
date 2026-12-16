@@ -1,6 +1,6 @@
 import { isNotFound } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
-import { unwrap, unwrapPublished } from "./unwrap";
+import { unwrap, unwrapPublished, unwrapSearch } from "./unwrap";
 
 const reply = (status: number, data?: string) =>
 	Promise.resolve({ data, response: new Response(null, { status }) });
@@ -46,5 +46,25 @@ describe("unwrapPublished", () => {
 
 	it("returns the data", async () => {
 		await expect(unwrapPublished(reply(200, "ok"))).resolves.toBe("ok");
+	});
+});
+
+describe("unwrapSearch", () => {
+	const unavailable = (code: string) =>
+		Promise.resolve({
+			error: { code },
+			response: new Response(null, { status: 503 }),
+		});
+
+	it("is null while search is unavailable", async () => {
+		await expect(
+			unwrapSearch(unavailable("search_unavailable")),
+		).resolves.toBeNull();
+	});
+
+	it("still fails on any other 503", async () => {
+		await expect(unwrapSearch(unavailable("other"))).rejects.toThrow(
+			"api_unavailable",
+		);
 	});
 });

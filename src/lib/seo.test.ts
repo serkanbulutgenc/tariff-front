@@ -7,6 +7,7 @@ import {
 	nodeTitle,
 	pageHead,
 	publicOrigin,
+	searchTitle,
 	sectionTitle,
 } from "./seo";
 import type { Ancestor } from "./tariff";
@@ -131,5 +132,11 @@ describe("pageHead", () => {
 			{ name: "robots", content: "noindex" },
 		]);
 		expect(pageHead({ noindex: false }).meta).toEqual([]);
+	});
+});
+
+describe("searchTitle", () => {
+	it("names the page and the site, without a year", () => {
+		expect(searchTitle()).toBe("Arama | GTİP Tarife Bilgi");
 	});
 });

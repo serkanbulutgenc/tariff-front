@@ -2,6 +2,7 @@ import { createRouter as createTanStackRouter } from "@tanstack/react-router";
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query";
 import { ErrorFallback, NotFound } from "./components/fallbacks";
 import { getContext } from "./integrations/tanstack-query/root-provider";
+import { parseQueryString, stringifyQueryString } from "./lib/search";
 import { routeTree } from "./routeTree.gen";
 
 export function getRouter() {
@@ -10,6 +11,8 @@ export function getRouter() {
 	const router = createTanStackRouter({
 		routeTree,
 		context,
+		parseSearch: parseQueryString,
+		stringifySearch: stringifyQueryString,
 		scrollRestoration: true,
 		defaultPreload: "intent",
 		defaultPreloadStaleTime: 0,

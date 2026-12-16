@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { apiClient } from "./client";
-import { unwrap, unwrapPublished } from "./unwrap";
+import { unwrap, unwrapPublished, unwrapSearch } from "./unwrap";
 
 const timeout = () => AbortSignal.timeout(10_000);
 
@@ -42,4 +42,16 @@ export const metaQuery = () =>
 		queryKey: ["meta"],
 		queryFn: () =>
 			unwrap(apiClient().GET("/api/v1/meta/", { signal: timeout() })),
+	});
+
+export const searchQuery = (q: string, page: number) =>
+	queryOptions({
+		queryKey: ["search", q, page],
+		queryFn: () =>
+			unwrapSearch(
+				apiClient().GET("/api/v1/search/", {
+					params: { query: { q, page } },
+					signal: timeout(),
+				}),
+			),
 	});

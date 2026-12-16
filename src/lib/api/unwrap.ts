@@ -20,19 +20,29 @@ export async function unwrap<T>(
 }
 
 /** Like `unwrap`, but null while no edition has been published yet. */
-export async function unwrapPublished<T>(
-	request: Promise<{
-		data?: T;
-		error?: { code?: string };
-		response: Response;
-	}>,
+export function unwrapPublished<T>(request: ApiRequest<T>): Promise<T | null> {
+	return unwrapUnless(request, "data_unavailable");
+}
+
+/** Like `unwrap`, but null while search is down. */
+export function unwrapSearch<T>(request: ApiRequest<T>): Promise<T | null> {
+	return unwrapUnless(request, "search_unavailable");
+}
+
+type ApiRequest<T> = Promise<{
+	data?: T;
+	error?: { code?: string };
+	response: Response;
+}>;
+
+/** Null for a 503 with this error code. */
+async function unwrapUnless<T>(
+	request: ApiRequest<T>,
+	code: string,
 ): Promise<T | null> {
 	// A network failure is left for `unwrap` to report.
 	const result = await request.catch(() => undefined);
-	if (
-		result?.response.status === 503 &&
-		result.error?.code === "data_unavailable"
-	) {
+	if (result?.response.status === 503 && result.error?.code === code) {
 		return null;
 	}
 	return unwrap(request);
