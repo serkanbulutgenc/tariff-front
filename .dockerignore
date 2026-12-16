@@ -1,0 +1,12 @@
+.git
+.github
+.claude
+.mcp.json
+node_modules
+dist
+.output
+.nitro
+.tanstack
+.env
+.env.*
+*.local
