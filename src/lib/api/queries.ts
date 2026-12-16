@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { apiClient } from "./client";
-import { unwrap, unwrapPublished, unwrapSearch } from "./unwrap";
+import type { components } from "./schema.gen";
+import { unwrap, unwrapInput, unwrapPublished, unwrapSearch } from "./unwrap";
 
 const timeout = () => AbortSignal.timeout(10_000);
 
@@ -53,5 +54,16 @@ export const searchQuery = (q: string, page: number) =>
 					params: { query: { q, page } },
 					signal: timeout(),
 				}),
+			),
+	});
+
+export const calculationQuery = (
+	body: components["schemas"]["CalculationIn"],
+) =>
+	queryOptions({
+		queryKey: ["calculate", body],
+		queryFn: () =>
+			unwrapInput(
+				apiClient().POST("/api/v1/calculate/", { body, signal: timeout() }),
 			),
 	});

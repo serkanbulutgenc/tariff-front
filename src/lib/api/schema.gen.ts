@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/v1/calculate/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Calculate Taxes */
+        post: operations["calculate_taxes"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/meta/": {
         parameters: {
             query?: never;
@@ -131,6 +148,65 @@ export interface components {
             name: string;
             /** No */
             no: number | null;
+        };
+        /**
+         * Calculation
+         * @description Without a calculable rate there are no lines, and ``raw`` explains why.
+         */
+        Calculation: {
+            /** Calculable */
+            calculable: boolean;
+            /** Disclaimer */
+            disclaimer: string;
+            /** Edition */
+            edition: number;
+            /** Lines */
+            lines: components["schemas"]["CalculationLine"][];
+            /** Raw */
+            raw: string | null;
+            /** Warnings */
+            warnings: string[];
+        };
+        /**
+         * CalculationIn
+         * @description Amounts and percentages are decimal text, with a point.
+         */
+        CalculationIn: {
+            /** Cif */
+            cif: string;
+            /** Code */
+            code: string;
+            /** Group */
+            group: string;
+            /**
+             * Igv Rate
+             * @default 0
+             */
+            igv_rate: string;
+            /** Kdv Rate */
+            kdv_rate: string;
+        };
+        /**
+         * CalculationLine
+         * @description ``excluded`` lines have no amount: they are not part of any total.
+         */
+        CalculationLine: {
+            /** Amount */
+            amount: string | null;
+            /**
+             * Key
+             * @enum {string}
+             */
+            key: "cif" | "gv" | "igv" | "kdv_base" | "kdv" | "total_tax" | "total_cost" | "emy" | "stamp_duty";
+            /** Label */
+            label: string;
+            /** Rate */
+            rate: string | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "data" | "selection" | "input" | "computed" | "excluded";
         };
         /**
          * Child
@@ -303,6 +379,57 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    calculate_taxes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CalculationIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Calculation"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
     get_meta: {
         parameters: {
             query?: never;
