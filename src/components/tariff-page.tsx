@@ -11,6 +11,7 @@ export function TariffPage({
 	definition,
 	listLabel,
 	children,
+	after,
 }: {
 	edition: number;
 	/** Omitted on the home page, which has nothing above it. */
@@ -19,6 +20,8 @@ export function TariffPage({
 	definition?: string;
 	listLabel: string;
 	children: ReactNode;
+	/** Content below the child list, outside its navigation landmark. */
+	after?: ReactNode;
 }) {
 	return (
 		<main className="mx-auto max-w-3xl p-8">
@@ -38,6 +41,7 @@ export function TariffPage({
 			<nav className="mt-6" aria-label={listLabel}>
 				{children}
 			</nav>
+			{after}
 		</main>
 	);
 }

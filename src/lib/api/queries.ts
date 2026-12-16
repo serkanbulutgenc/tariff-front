@@ -36,3 +36,10 @@ export const nodeQuery = (code: string) =>
 				}),
 			),
 	});
+
+export const metaQuery = () =>
+	queryOptions({
+		queryKey: ["meta"],
+		queryFn: () =>
+			unwrap(apiClient().GET("/api/v1/meta/", { signal: timeout() })),
+	});
