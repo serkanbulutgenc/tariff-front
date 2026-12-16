@@ -2,6 +2,52 @@
 export const messages = {
 	app: {
 		title: "GTİP Tarife Bilgi",
+		skipToContent: "İçeriğe geç",
+	},
+	theme: {
+		label: "Tema",
+		system: "Sistem",
+		light: "Açık",
+		dark: "Koyu",
+	},
+	footer: {
+		disclaimer:
+			"Bu sitedeki bilgiler bilgilendirme amaçlıdır, bağlayıcı değildir.",
+		aboutLink: "Hakkında",
+	},
+	about: {
+		heading: "Hakkında",
+		intro:
+			"GTİP Tarife Bilgi, Türk Gümrük Tarife Cetveli'ni (GTİP) ve ilgili vergi bilgilerini sorgulamak ve yaklaşık vergi yükünü hesaplamak için hazırlanmış bir uygulamadır.",
+		sections: {
+			notBinding: {
+				heading: "Bilgiler bağlayıcı değildir",
+				body: {
+					scope:
+						"Bu sitedeki bilgiler ve hesap sonuçları yalnızca bilgilendirme amaçlıdır; bağlayıcı değildir ve resmî belge yerine geçmez.",
+					verify:
+						"İşlem yapmadan önce Resmî Gazete'de yayımlanan güncel metinleri esas alın, gerektiğinde bir gümrük müşavirine danışın.",
+				},
+			},
+			data: {
+				heading: "Veriler",
+				body: {
+					edition:
+						"Her takvim yılının Tarife Ağacı ve oranları ayrı bir Cetvel Sürümü'dür. Sitede yalnızca Geçerli Sürüm gösterilir.",
+					rates:
+						"Gümrük Vergisi oranları İthalat Rejimi Kararı'nın I, II, III ve IV sayılı listelerine dayanır. Koşullu, dipnotlu ya da bileşik oranlar için tahmin yapılmaz.",
+				},
+			},
+			calculation: {
+				heading: "Hesaba dahil olmayanlar",
+				body: {
+					excluded:
+						"Ek Mali Yükümlülük (EMY), Damga Vergisi, ÖTV, gözetim ve anti-damping önlemleri vergi hesabına dahil değildir.",
+					chosen:
+						"İlave Gümrük Vergisi (İGV) oranı veriden gelmez; yalnızca sizin girdiğiniz oran hesaba katılır. KDV oranını da siz seçersiniz.",
+				},
+			},
+		},
 	},
 	home: {
 		heading: "GTİP Tarife Bilgi Uygulaması",
