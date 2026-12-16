@@ -1,3 +1,4 @@
+import { CALCULATOR_PARAMS } from "./calculator";
 import { messages } from "./messages";
 import { type Ancestor, breadcrumbOf, formatCode, plainName } from "./tariff";
 
@@ -57,9 +58,6 @@ export function canonicalUrl(
 	// Joined as text: `new URL("//host", origin)` would leave the origin.
 	return new URL(origin + path.split(/[?#]/)[0]).href;
 }
-
-// The calculator keeps its state in these (#16: ?grup=&cif=&kdv=&igv=).
-const CALCULATOR_PARAMS = ["grup", "cif", "kdv", "igv"];
 
 /** Whether a URL's query is a calculator state, which is not to be indexed. */
 export function isCalculatorVariant(search: object): boolean {

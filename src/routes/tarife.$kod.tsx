@@ -1,8 +1,15 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
+import { Calculator } from "#/components/calculator";
 import { RatesTable } from "#/components/rates-table";
 import { ChildList, TariffPage } from "#/components/tariff-page";
-import { metaQuery, nodeQuery } from "#/lib/api/queries";
+import { calculationQuery, metaQuery, nodeQuery } from "#/lib/api/queries";
+import {
+	calculableGroups,
+	calculationRequest,
+	parseCalculatorSearch,
+	selectedGroup,
+} from "#/lib/calculator";
 import { messages } from "#/lib/messages";
 import { siteOriginQuery } from "#/lib/origin";
 import type { Rate } from "#/lib/rates";
@@ -21,6 +28,7 @@ import {
 } from "#/lib/tariff";
 
 export const Route = createFileRoute("/tarife/$kod")({
+	validateSearch: parseCalculatorSearch,
 	beforeLoad: ({ params, search }) => {
 		const kod = normalizeCode(params.kod);
 		if (kod === null) throw notFound();
@@ -33,12 +41,24 @@ export const Route = createFileRoute("/tarife/$kod")({
 			});
 		}
 	},
-	loader: async ({ context, params }) => {
+	loaderDeps: ({ search }) => search,
+	loader: async ({ context, params, deps }) => {
 		const node = await context.queryClient.ensureQueryData(
 			nodeQuery(params.kod),
 		);
 		// The warning above the rates comes with them in the server render.
-		if (node.rates) await context.queryClient.ensureQueryData(metaQuery());
+		if (node.rates) {
+			const meta = await context.queryClient.ensureQueryData(metaQuery());
+			// A shared link shows its result in the server render.
+			const offered = calculableGroups(node.rates);
+			const request = calculationRequest(params.kod, deps, {
+				group: selectedGroup(offered, undefined),
+				kdvRate: meta.default_kdv_rate,
+			});
+			if (offered.length > 0 && request) {
+				await context.queryClient.ensureQueryData(calculationQuery(request));
+			}
+		}
 		const origin = await context.queryClient.ensureQueryData(siteOriginQuery());
 		return { ...node, origin };
 	},
@@ -69,15 +89,21 @@ function NodePage() {
 			}
 			definition={fullDefinition(data.ancestors, data.name)}
 			listLabel={messages.tariff.children}
-			after={data.rates && <GtipRates rates={data.rates} />}
+			after={data.rates && <Gtip code={data.code} rates={data.rates} />}
 		>
 			<ChildList rows={data.children} />
 		</TariffPage>
 	);
 }
 
-function GtipRates({ rates }: { rates: Rate[] }) {
+function Gtip({ code, rates }: { code: string; rates: Rate[] }) {
 	const { data } = useSuspenseQuery(metaQuery());
+	const search = Route.useSearch();
 
-	return <RatesTable rates={rates} disclaimer={data.disclaimer} />;
+	return (
+		<>
+			<RatesTable rates={rates} disclaimer={data.disclaimer} />
+			<Calculator code={code} rates={rates} meta={data} search={search} />
+		</>
+	);
 }

@@ -29,9 +29,26 @@ export function unwrapSearch<T>(request: ApiRequest<T>): Promise<T | null> {
 	return unwrapUnless(request, "search_unavailable");
 }
 
+/** Like `unwrap`, but the API's explanation when it rejects the input (422). */
+export async function unwrapInput<T>(
+	request: ApiRequest<T>,
+): Promise<{ result: T } | { invalid: string }> {
+	// A network failure is left for `unwrap` to report.
+	const settled = await request.catch(() => undefined);
+	if (settled?.response.status === 422) {
+		const { details, message } = settled.error ?? {};
+		return { invalid: String(details?.[0]?.msg ?? message ?? "") };
+	}
+	return { result: await unwrap(request) };
+}
+
 type ApiRequest<T> = Promise<{
 	data?: T;
-	error?: { code?: string };
+	error?: {
+		code?: string;
+		message?: string;
+		details?: { [key: string]: unknown }[] | null;
+	};
 	response: Response;
 }>;
 
