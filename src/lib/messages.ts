@@ -24,4 +24,12 @@ export const messages = {
 		heading: "Bir hata oluştu",
 		retry: "Yeniden dene",
 	},
+	rates: {
+		heading: "Gümrük Vergisi oranları",
+		group: "Menşe Grubu",
+		rate: "Oran",
+		emy: "Ek Mali Yükümlülük (EMY)",
+		notCalculable: "Hesaplanamıyor",
+		none: "—",
+	},
 } as const;

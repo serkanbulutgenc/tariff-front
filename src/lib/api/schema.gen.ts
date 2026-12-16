@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/v1/meta/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Meta */
+        get: operations["get_meta"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/nodes/{code}/": {
         parameters: {
             query?: never;
@@ -110,6 +127,17 @@ export interface components {
             /** Message */
             message: string;
         };
+        /** Meta */
+        Meta: {
+            /** Default Kdv Rate */
+            default_kdv_rate: string;
+            /** Disclaimer */
+            disclaimer: string;
+            /** Edition */
+            edition: number;
+            /** Kdv Rates */
+            kdv_rates: string[];
+        };
         /** NodeDetail */
         NodeDetail: {
             /** Ancestors */
@@ -127,6 +155,32 @@ export interface components {
              * @enum {string}
              */
             level: "chapter" | "heading" | "subheading" | "gtip";
+            /** Name */
+            name: string;
+            /** Rates */
+            rates?: components["schemas"]["Rate"][] | null;
+        };
+        /**
+         * Rate
+         * @description Percentages are decimal text. ``raw`` explains a non-calculable rate.
+         */
+        Rate: {
+            /** Calculable */
+            calculable: boolean;
+            /** Emy Rate */
+            emy_rate: string | null;
+            group: components["schemas"]["RateGroup"];
+            /** Rate */
+            rate: string | null;
+            /** Raw */
+            raw: string | null;
+        };
+        /** RateGroup */
+        RateGroup: {
+            /** Code */
+            code: string;
+            /** Description */
+            description: string;
             /** Name */
             name: string;
         };
@@ -164,6 +218,35 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get_meta: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Meta"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
     get_node: {
         parameters: {
             query?: never;
