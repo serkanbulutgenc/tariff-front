@@ -36,6 +36,7 @@ export const sitemapIndex = (urls: string[]) =>
 
 export const urlSet = (urls: string[]) => xmlDocument("urlset", "url", urls);
 
-export function robotsTxt(origin: string): string {
-	return `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`;
+export function robotsTxt(origin: string | null): string {
+	const sitemap = origin === null ? "" : `Sitemap: ${origin}/sitemap.xml\n`;
+	return `User-agent: *\nAllow: /\n${sitemap}`;
 }

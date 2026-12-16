@@ -9,8 +9,9 @@ export const Route = createFileRoute("/sitemap.xml")({
 		handlers: {
 			GET: () =>
 				sitemapResponse(async () => {
-					const { count } = await fetchNodeIndex(1, 1);
 					const origin = siteOrigin();
+					if (origin === null) throw new Error("SITE_HOSTS is not set");
+					const { count } = await fetchNodeIndex(1, 1);
 					return sitemapIndex(
 						sitemapFiles(count).map((file) => `${origin}/sitemaps/${file}`),
 					);

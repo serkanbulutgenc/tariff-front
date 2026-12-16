@@ -65,4 +65,8 @@ describe("robotsTxt", () => {
 			"User-agent: *\nAllow: /\nSitemap: https://a.test/sitemap.xml\n",
 		);
 	});
+
+	it("names no sitemap without a public origin", () => {
+		expect(robotsTxt(null)).toBe("User-agent: *\nAllow: /\n");
+	});
 });

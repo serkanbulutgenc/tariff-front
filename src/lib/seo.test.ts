@@ -5,6 +5,7 @@ import {
 	nodeDescription,
 	nodeTitle,
 	pageHead,
+	publicOrigin,
 	sectionTitle,
 } from "./seo";
 import type { Ancestor } from "./tariff";
@@ -46,6 +47,28 @@ describe("nodeDescription", () => {
 	});
 });
 
+describe("publicOrigin", () => {
+	it.each([
+		["gtip.info", "https://gtip.info"],
+		["gtip.info,tariff.sbulutgenc.site", "https://gtip.info"],
+		[" GTIP.info , www.gtip.info", "https://gtip.info"],
+		// The local stack serves plain HTTP on a port, so it says so.
+		["http://localhost:8080", "http://localhost:8080"],
+	])("takes the first of %j", (siteHosts, expected) => {
+		expect(publicOrigin(siteHosts)).toBe(expected);
+	});
+
+	it.each([
+		undefined,
+		"",
+		" ",
+		",gtip.info",
+		"not a host",
+	])("has none for %j", (siteHosts) => {
+		expect(publicOrigin(siteHosts)).toBeNull();
+	});
+});
+
 describe("canonicalUrl", () => {
 	it.each([
 		["/tarife/01", "https://gtip.info/tarife/01"],
@@ -54,6 +77,10 @@ describe("canonicalUrl", () => {
 		["/", "https://gtip.info/"],
 	])("drops the query of %s", (path, expected) => {
 		expect(canonicalUrl("https://gtip.info", path)).toBe(expected);
+	});
+
+	it("is left out without a public origin", () => {
+		expect(canonicalUrl(null, "/tarife/01")).toBeUndefined();
 	});
 
 	it("stays on the origin for a path that looks like another host", () => {

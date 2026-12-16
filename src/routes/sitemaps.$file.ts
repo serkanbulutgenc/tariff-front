@@ -16,6 +16,7 @@ async function sitemap(file: string): Promise<string | null> {
 	const requested = parseSitemapFile(file);
 	if (requested === null) return null;
 	const origin = siteOrigin();
+	if (origin === null) throw new Error("SITE_HOSTS is not set");
 
 	if (requested.kind === "pages") {
 		const { sections } = await fetchSections();

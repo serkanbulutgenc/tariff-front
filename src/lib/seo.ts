@@ -28,8 +28,23 @@ export function nodeDescription(ancestors: Ancestor[], name: string): string {
 		.join(" › ");
 }
 
+/**
+ * The site's one public origin, from the server's SITE_HOSTS: its first name,
+ * over HTTPS unless it carries a scheme. Null if that names no host.
+ */
+export function publicOrigin(siteHosts: string | undefined): string | null {
+	const first = siteHosts?.split(",")[0].trim();
+	if (!first) return null;
+	const url = first.includes("://") ? first : `https://${first}`;
+	return URL.canParse(url) ? new URL(url).origin : null;
+}
+
 /** The absolute URL of a page without its query. */
-export function canonicalUrl(origin: string, path: string): string {
+export function canonicalUrl(
+	origin: string | null,
+	path: string,
+): string | undefined {
+	if (origin === null) return undefined;
 	// Joined as text: `new URL("//host", origin)` would leave the origin.
 	return new URL(origin + path.split(/[?#]/)[0]).href;
 }

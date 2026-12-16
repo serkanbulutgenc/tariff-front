@@ -4,7 +4,7 @@ import { RatesTable } from "#/components/rates-table";
 import { ChildList, TariffPage } from "#/components/tariff-page";
 import { metaQuery, nodeQuery } from "#/lib/api/queries";
 import { messages } from "#/lib/messages";
-import { siteOrigin } from "#/lib/origin";
+import { siteOriginQuery } from "#/lib/origin";
 import type { Rate } from "#/lib/rates";
 import {
 	canonicalUrl,
@@ -39,14 +39,15 @@ export const Route = createFileRoute("/tarife/$kod")({
 		);
 		// The warning above the rates comes with them in the server render.
 		if (node.rates) await context.queryClient.ensureQueryData(metaQuery());
-		return node;
+		const origin = await context.queryClient.ensureQueryData(siteOriginQuery());
+		return { ...node, origin };
 	},
 	head: ({ loaderData, match }) =>
 		loaderData
 			? pageHead({
 					title: nodeTitle(loaderData),
 					description: nodeDescription(loaderData.ancestors, loaderData.name),
-					canonical: canonicalUrl(siteOrigin(), match.pathname),
+					canonical: canonicalUrl(loaderData.origin, match.pathname),
 					noindex: isCalculatorVariant(match.search),
 				})
 			: {},
