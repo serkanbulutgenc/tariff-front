@@ -71,6 +71,10 @@ describe("isCalculatorVariant", () => {
 	it("is false without calculator parameters", () => {
 		expect(isCalculatorVariant({})).toBe(false);
 		expect(isCalculatorVariant({ utm_source: "x" })).toBe(false);
+		// A route that validates its search has every key, set or not.
+		expect(isCalculatorVariant({ grup: undefined, cif: undefined })).toBe(
+			false,
+		);
 	});
 });
 

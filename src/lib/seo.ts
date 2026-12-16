@@ -39,7 +39,8 @@ const CALCULATOR_PARAMS = ["grup", "cif", "kdv", "igv"];
 
 /** Whether a URL's query is a calculator state, which is not to be indexed. */
 export function isCalculatorVariant(search: object): boolean {
-	return CALCULATOR_PARAMS.some((param) => param in search);
+	const values: Record<string, unknown> = { ...search };
+	return CALCULATOR_PARAMS.some((param) => values[param] !== undefined);
 }
 
 /** A route's `head`. `noindex` keeps the page out of search engines. */
