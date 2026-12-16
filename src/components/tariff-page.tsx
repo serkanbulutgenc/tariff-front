@@ -24,7 +24,7 @@ export function TariffPage({
 	after?: ReactNode;
 }) {
 	return (
-		<main className="mx-auto max-w-3xl p-8">
+		<main className="mx-auto max-w-3xl px-4 py-6 sm:p-8">
 			{crumbs && <Breadcrumb crumbs={crumbs} />}
 			<p className="text-sm text-muted-foreground">
 				{messages.tariff.edition}: {edition}
@@ -105,7 +105,7 @@ export function ChildList({ rows }: { rows: Child[] }) {
 						<>
 							<span className="font-semibold">{row.name}</span>
 							{row.children.length > 0 && (
-								<div className="mt-2 pl-6">
+								<div className="mt-2 pl-4 sm:pl-6">
 									<ChildList rows={row.children} />
 								</div>
 							)}
