@@ -26,6 +26,10 @@ export function aboutTitle(): string {
 	return `${messages.about.heading} | ${messages.app.title}`;
 }
 
+export function searchTitle(): string {
+	return `${messages.search.heading} | ${messages.app.title}`;
+}
+
 /** The breadcrumb's names and then the node's own. */
 export function nodeDescription(ancestors: Ancestor[], name: string): string {
 	return [...breadcrumbOf(ancestors).map((crumb) => crumb.name), name]

@@ -1,13 +1,18 @@
 import { Link, useRouter } from "@tanstack/react-router";
+import { SearchForm } from "#/components/search-form";
 import { Button } from "#/components/ui/button";
 import { messages } from "#/lib/messages";
 
 /**
  * Where the 404 page takes the search box, so that a visitor with a vanished
- * code can look for the new one. #27 puts the box here.
+ * code can look for the new one. It is labelled apart from the header's box.
  */
 function NotFoundSearch() {
-	return <div data-slot="not-found-search" />;
+	return (
+		<div data-slot="not-found-search" className="mt-4 max-w-md">
+			<SearchForm label={messages.notFound.searchLabel} />
+		</div>
+	);
 }
 
 export function NotFound() {
