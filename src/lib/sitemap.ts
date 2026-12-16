@@ -18,6 +18,15 @@ export function parseSitemapFile(
 	return page ? { kind: "nodes", page: Number(page) } : null;
 }
 
+/** The pages of `pages.xml`: all but the coded nodes, which have their own. */
+export function pageUrls(origin: string, sections: { no: number }[]): string[] {
+	return [
+		`${origin}/`,
+		`${origin}/hakkinda`,
+		...sections.map((section) => `${origin}/bolum/${section.no}`),
+	];
+}
+
 const escapeXml = (text: string) =>
 	text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 

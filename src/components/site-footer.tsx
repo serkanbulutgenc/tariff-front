@@ -1,10 +1,13 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { metaQuery } from "#/lib/api/queries";
 import { messages } from "#/lib/messages";
 
 export function SiteFooter() {
-	// The one source of the footer's disclaimer. The spec serves this text from
-	// the `meta` endpoint: switch here once it exists.
-	const disclaimer = messages.footer.disclaimer;
+	// The wording is the API's. This runs in the document shell, on error pages
+	// too, so it must not suspend or throw.
+	const { data } = useQuery(metaQuery());
+	const disclaimer = data?.disclaimer || messages.footer.disclaimerFallback;
 
 	return (
 		<footer className="mt-8 border-t text-sm text-muted-foreground">

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+	aboutTitle,
 	canonicalUrl,
 	isCalculatorVariant,
 	nodeDescription,
@@ -29,6 +30,12 @@ describe("titles", () => {
 		expect(sectionTitle({ no: 10, name: "Kâğıt hamuru", edition: 2027 })).toBe(
 			"Bölüm 10 – Kâğıt hamuru | GTİP 2027",
 		);
+	});
+});
+
+describe("aboutTitle", () => {
+	it("names the site, as the page belongs to no edition", () => {
+		expect(aboutTitle()).toBe("Hakkında | GTİP Tarife Bilgi");
 	});
 });
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+	pageUrls,
 	parseSitemapFile,
 	robotsTxt,
 	sitemapFiles,
@@ -68,5 +69,16 @@ describe("robotsTxt", () => {
 
 	it("names no sitemap without a public origin", () => {
 		expect(robotsTxt(null)).toBe("User-agent: *\nAllow: /\n");
+	});
+});
+
+describe("pageUrls", () => {
+	it("lists the home, about and section pages", () => {
+		expect(pageUrls("https://gtip.info", [{ no: 1 }, { no: 10 }])).toEqual([
+			"https://gtip.info/",
+			"https://gtip.info/hakkinda",
+			"https://gtip.info/bolum/1",
+			"https://gtip.info/bolum/10",
+		]);
 	});
 });

@@ -11,8 +11,8 @@ export const messages = {
 		dark: "Koyu",
 	},
 	footer: {
-		disclaimer:
-			"Bu sitedeki bilgiler bilgilendirme amaçlıdır, bağlayıcı değildir.",
+		/** Only while `meta` cannot be read: its first sentence. */
+		disclaimerFallback: "Bu bilgiler bağlayıcı değildir.",
 		aboutLink: "Hakkında",
 	},
 	about: {
@@ -36,6 +36,8 @@ export const messages = {
 						"Her takvim yılının Tarife Ağacı ve oranları ayrı bir Cetvel Sürümü'dür. Sitede yalnızca Geçerli Sürüm gösterilir.",
 					rates:
 						"Gümrük Vergisi oranları İthalat Rejimi Kararı'nın I, II, III ve IV sayılı listelerine dayanır. Koşullu, dipnotlu ya da bileşik oranlar için tahmin yapılmaz.",
+					unverified:
+						"Oranlar, Resmî Gazete'de yayımlanan metinle karşılaştırılarak doğrulanmamıştır.",
 				},
 			},
 			calculation: {

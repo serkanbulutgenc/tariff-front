@@ -9,6 +9,7 @@ import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { SiteFooter } from "../components/site-footer";
 import { SiteHeader } from "../components/site-header";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
+import { metaQuery } from "../lib/api/queries";
 import { messages } from "../lib/messages";
 import { readTheme } from "../lib/theme-store";
 import appCss from "../styles.css?url";
@@ -38,6 +39,9 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 			},
 		],
 	}),
+	// For the footer's disclaimer. Awaited, so that the server and the first
+	// client render agree; prefetching never throws, so no page fails on it.
+	loader: ({ context }) => context.queryClient.prefetchQuery(metaQuery()),
 	shellComponent: RootDocument,
 });
 

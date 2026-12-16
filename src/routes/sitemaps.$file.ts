@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { fetchNodeIndex, fetchSections } from "#/lib/api/sitemap";
 import { siteOrigin } from "#/lib/origin";
-import { parseSitemapFile, urlSet } from "#/lib/sitemap";
+import { pageUrls, parseSitemapFile, urlSet } from "#/lib/sitemap";
 import { sitemapResponse } from "#/lib/sitemap-response";
 
 export const Route = createFileRoute("/sitemaps/$file")({
@@ -20,10 +20,7 @@ async function sitemap(file: string): Promise<string | null> {
 
 	if (requested.kind === "pages") {
 		const { sections } = await fetchSections();
-		return urlSet([
-			`${origin}/`,
-			...sections.map((section) => `${origin}/bolum/${section.no}`),
-		]);
+		return urlSet(pageUrls(origin, sections));
 	}
 
 	// A page past the end is empty; one past the API's limit fails validation.

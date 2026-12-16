@@ -1,10 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { messages } from "#/lib/messages";
+import { siteOriginQuery } from "#/lib/origin";
+import { aboutTitle, canonicalUrl, pageHead } from "#/lib/seo";
 
 export const Route = createFileRoute("/hakkinda")({
-	head: () => ({
-		meta: [{ title: `${messages.about.heading} | ${messages.app.title}` }],
-	}),
+	loader: ({ context }) =>
+		context.queryClient.ensureQueryData(siteOriginQuery()),
+	head: ({ loaderData }) =>
+		pageHead({
+			title: aboutTitle(),
+			canonical: canonicalUrl(loaderData ?? null, "/hakkinda"),
+		}),
 	component: About,
 });
 

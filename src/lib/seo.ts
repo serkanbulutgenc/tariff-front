@@ -21,6 +21,11 @@ export function sectionTitle(section: {
 	return title(label, section.name, section.edition);
 }
 
+/** The Hakkında page belongs to no edition, so it has no year. */
+export function aboutTitle(): string {
+	return `${messages.about.heading} | ${messages.app.title}`;
+}
+
 /** The breadcrumb's names and then the node's own. */
 export function nodeDescription(ancestors: Ancestor[], name: string): string {
 	return [...breadcrumbOf(ancestors).map((crumb) => crumb.name), name]
