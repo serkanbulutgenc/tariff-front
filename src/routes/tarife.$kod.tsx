@@ -1,21 +1,56 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { RatesTable } from "#/components/rates-table";
 import { ChildList, TariffPage } from "#/components/tariff-page";
 import { metaQuery, nodeQuery } from "#/lib/api/queries";
 import { messages } from "#/lib/messages";
+import { siteOriginQuery } from "#/lib/origin";
 import type { Rate } from "#/lib/rates";
-import { breadcrumbOf, formatCode, fullDefinition, isCode } from "#/lib/tariff";
+import {
+	canonicalUrl,
+	isCalculatorVariant,
+	nodeDescription,
+	nodeTitle,
+	pageHead,
+} from "#/lib/seo";
+import {
+	breadcrumbOf,
+	formatCode,
+	fullDefinition,
+	normalizeCode,
+} from "#/lib/tariff";
 
 export const Route = createFileRoute("/tarife/$kod")({
+	beforeLoad: ({ params, search }) => {
+		const kod = normalizeCode(params.kod);
+		if (kod === null) throw notFound();
+		if (kod !== params.kod) {
+			throw redirect({
+				to: "/tarife/$kod",
+				params: { kod },
+				search,
+				statusCode: 301,
+			});
+		}
+	},
 	loader: async ({ context, params }) => {
-		if (!isCode(params.kod)) throw notFound();
 		const node = await context.queryClient.ensureQueryData(
 			nodeQuery(params.kod),
 		);
 		// The warning above the rates comes with them in the server render.
 		if (node.rates) await context.queryClient.ensureQueryData(metaQuery());
+		const origin = await context.queryClient.ensureQueryData(siteOriginQuery());
+		return { ...node, origin };
 	},
+	head: ({ loaderData, match }) =>
+		loaderData
+			? pageHead({
+					title: nodeTitle(loaderData),
+					description: nodeDescription(loaderData.ancestors, loaderData.name),
+					canonical: canonicalUrl(loaderData.origin, match.pathname),
+					noindex: isCalculatorVariant(match.search),
+				})
+			: {},
 	component: NodePage,
 });
 
