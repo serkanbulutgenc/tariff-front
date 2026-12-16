@@ -8,6 +8,10 @@ export const messages = {
 		sections: "Bölümler",
 		notPublished: "Tarife verisi henüz yayınlanmadı.",
 	},
+	seo: {
+		/** Ends a page title, before the edition's year. */
+		titleSuffix: "GTİP",
+	},
 	tariff: {
 		home: "Ana sayfa",
 		breadcrumb: "İçerik yolu",

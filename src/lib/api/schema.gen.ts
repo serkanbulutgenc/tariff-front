@@ -21,6 +21,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/nodes/index/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Node Index
+         * @description Every coded node, in code order. A page past the end is empty.
+         */
+        get: operations["list_node_index"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/nodes/{code}/": {
         parameters: {
             query?: never;
@@ -161,6 +181,27 @@ export interface components {
             rates?: components["schemas"]["Rate"][] | null;
         };
         /**
+         * NodeIndex
+         * @description One page of the coded nodes; ``count`` is the total across pages.
+         */
+        NodeIndex: {
+            /** Count */
+            count: number;
+            /** Edition */
+            edition: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Results */
+            results: components["schemas"]["NodeIndexEntry"][];
+        };
+        /** NodeIndexEntry */
+        NodeIndexEntry: {
+            /** Code */
+            code: string;
+        };
+        /**
          * Rate
          * @description Percentages are decimal text. ``raw`` explains a non-calculable rate.
          */
@@ -234,6 +275,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Meta"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    list_node_index: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodeIndex"];
                 };
             };
             /** @description Service Unavailable */

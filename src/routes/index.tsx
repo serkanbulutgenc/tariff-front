@@ -3,11 +3,14 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { TariffPage } from "#/components/tariff-page";
 import { sectionsQuery } from "#/lib/api/queries";
 import { messages } from "#/lib/messages";
+import { siteOrigin } from "#/lib/origin";
+import { canonicalUrl, pageHead } from "#/lib/seo";
 
 export const Route = createFileRoute("/")({
 	loader: async ({ context }) => {
 		await context.queryClient.ensureQueryData(sectionsQuery());
 	},
+	head: () => pageHead({ canonical: canonicalUrl(siteOrigin(), "/") }),
 	component: Home,
 });
 

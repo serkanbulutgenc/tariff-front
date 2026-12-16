@@ -5,6 +5,7 @@ import {
 	formatCode,
 	fullDefinition,
 	isCode,
+	normalizeCode,
 	parseSectionNo,
 } from "./tariff";
 
@@ -30,6 +31,29 @@ describe("formatCode", () => {
 		["01012100", "01012100"],
 	])("formats %s as %s", (code, expected) => {
 		expect(formatCode(code)).toBe(expected);
+	});
+});
+
+describe("normalizeCode", () => {
+	it.each([
+		["010121000000", "010121000000"],
+		["0101.21.00.00.00", "010121000000"],
+		["0101 21 00 00 00", "010121000000"],
+		[" 01.01 ", "0101"],
+	])("reads %j as %s", (param, expected) => {
+		expect(normalizeCode(param)).toBe(expected);
+	});
+
+	it.each([
+		"",
+		".",
+		" ",
+		"abc",
+		"01-01",
+		"01/01",
+		"1e3",
+	])("rejects %j", (param) => {
+		expect(normalizeCode(param)).toBeNull();
 	});
 });
 

@@ -1,0 +1,20 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { fetchNodeIndex } from "#/lib/api/sitemap";
+import { siteOrigin } from "#/lib/origin";
+import { sitemapFiles, sitemapIndex } from "#/lib/sitemap";
+import { sitemapResponse } from "#/lib/sitemap-response";
+
+export const Route = createFileRoute("/sitemap.xml")({
+	server: {
+		handlers: {
+			GET: () =>
+				sitemapResponse(async () => {
+					const { count } = await fetchNodeIndex(1, 1);
+					const origin = siteOrigin();
+					return sitemapIndex(
+						sitemapFiles(count).map((file) => `${origin}/sitemaps/${file}`),
+					);
+				}),
+		},
+	},
+});

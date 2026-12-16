@@ -31,6 +31,20 @@ export function isCode(param: string): boolean {
 	return /^\d+$/.test(param);
 }
 
+/**
+ * The Kod a URL names, which may be written with dots or spaces; null if it
+ * names none.
+ */
+export function normalizeCode(param: string): string | null {
+	const code = param.replace(/[.\s]/g, "");
+	return isCode(code) ? code : null;
+}
+
+/** A node's name as running text: without the colon that introduces its rows. */
+export function plainName(name: string): string {
+	return name.replace(/\s*:\s*$/, "");
+}
+
 /** The Bölüm No in a URL, or null if it cannot name a section. */
 export function parseSectionNo(param: string): number | null {
 	return /^\d{1,2}$/.test(param) ? Number(param) : null;
@@ -54,6 +68,6 @@ export function fullDefinition(ancestors: Ancestor[], name: string): string {
 		...ancestors.filter((a) => a.kind !== "section").map((a) => a.name),
 		name,
 	]
-		.map((part) => part.replace(/\s*:\s*$/, ""))
+		.map(plainName)
 		.join(" › ");
 }
