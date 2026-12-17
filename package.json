@@ -19,6 +19,7 @@
     "gen:api": "openapi-typescript openapi/openapi.json -o src/lib/api/schema.gen.ts"
   },
   "dependencies": {
+    "@sentry/node": "^11.27.0",
     "@tailwindcss/vite": "^4.1.18",
     "@tanstack/react-devtools": "0.10.15",
     "@tanstack/react-query": "5.108.7",

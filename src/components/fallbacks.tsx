@@ -1,7 +1,12 @@
-import { Link, useRouter } from "@tanstack/react-router";
+import {
+	type ErrorComponentProps,
+	Link,
+	useRouter,
+} from "@tanstack/react-router";
 import { SearchForm } from "#/components/search-form";
 import { Button } from "#/components/ui/button";
 import { messages } from "#/lib/messages";
+import { reportError } from "#/lib/report-error";
 
 /**
  * Where the 404 page takes the search box, so that a visitor with a vanished
@@ -27,8 +32,11 @@ export function NotFound() {
 	);
 }
 
-export function ErrorFallback() {
+export function ErrorFallback({ error }: ErrorComponentProps) {
 	const router = useRouter();
+	// Loader and render errors end up here instead of Nitro, so report them
+	// from the server render (a no-op in the browser).
+	reportError(error);
 
 	return (
 		<div className="p-8" role="alert">
