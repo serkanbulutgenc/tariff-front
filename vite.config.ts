@@ -15,6 +15,7 @@ const config = defineConfig({
 		// In dev the browser's relative /api calls are forwarded to Django. Nitro
 		// answers before Vite's `server.proxy`, so the proxy has to be Nitro's.
 		nitro({
+			plugins: ["./server/sentry-plugin.ts"],
 			devProxy: {
 				"/api/**": {
 					target: process.env.API_INTERNAL_URL || "http://127.0.0.1:8000",
