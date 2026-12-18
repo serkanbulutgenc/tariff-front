@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AraRouteImport } from './routes/ara'
 import { Route as GirisRouteImport } from './routes/giris'
+import { Route as GizlilikRouteImport } from './routes/gizlilik'
 import { Route as HakkindaRouteImport } from './routes/hakkinda'
 import { Route as KayitRouteImport } from './routes/kayit'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
@@ -33,6 +34,11 @@ const AraRoute = AraRouteImport.update({
 const GirisRoute = GirisRouteImport.update({
   id: '/giris',
   path: '/giris',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GizlilikRoute = GizlilikRouteImport.update({
+  id: '/gizlilik',
+  path: '/gizlilik',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HakkindaRoute = HakkindaRouteImport.update({
@@ -75,6 +81,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ara': typeof AraRoute
   '/giris': typeof GirisRoute
+  '/gizlilik': typeof GizlilikRoute
   '/hakkinda': typeof HakkindaRoute
   '/kayit': typeof KayitRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -87,6 +94,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ara': typeof AraRoute
   '/giris': typeof GirisRoute
+  '/gizlilik': typeof GizlilikRoute
   '/hakkinda': typeof HakkindaRoute
   '/kayit': typeof KayitRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -100,6 +108,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/ara': typeof AraRoute
   '/giris': typeof GirisRoute
+  '/gizlilik': typeof GizlilikRoute
   '/hakkinda': typeof HakkindaRoute
   '/kayit': typeof KayitRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -114,6 +123,7 @@ export interface FileRouteTypes {
     | '/'
     | '/ara'
     | '/giris'
+    | '/gizlilik'
     | '/hakkinda'
     | '/kayit'
     | '/robots.txt'
@@ -126,6 +136,7 @@ export interface FileRouteTypes {
     | '/'
     | '/ara'
     | '/giris'
+    | '/gizlilik'
     | '/hakkinda'
     | '/kayit'
     | '/robots.txt'
@@ -138,6 +149,7 @@ export interface FileRouteTypes {
     | '/'
     | '/ara'
     | '/giris'
+    | '/gizlilik'
     | '/hakkinda'
     | '/kayit'
     | '/robots.txt'
@@ -151,6 +163,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AraRoute: typeof AraRoute
   GirisRoute: typeof GirisRoute
+  GizlilikRoute: typeof GizlilikRoute
   HakkindaRoute: typeof HakkindaRoute
   KayitRoute: typeof KayitRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
@@ -181,6 +194,13 @@ declare module '@tanstack/react-router' {
       path: '/giris'
       fullPath: '/giris'
       preLoaderRoute: typeof GirisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gizlilik': {
+      id: '/gizlilik'
+      path: '/gizlilik'
+      fullPath: '/gizlilik'
+      preLoaderRoute: typeof GizlilikRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/hakkinda': {
@@ -239,6 +259,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AraRoute: AraRoute,
   GirisRoute: GirisRoute,
+  GizlilikRoute: GizlilikRoute,
   HakkindaRoute: HakkindaRoute,
   KayitRoute: KayitRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
