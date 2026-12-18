@@ -36,6 +36,9 @@ function Account() {
 					<Link to="/favoriler" search={{}} className="underline">
 						{messages.favorites.heading}
 					</Link>
+					<Link to="/listeler" search={{}} className="underline">
+						{messages.lists.heading}
+					</Link>
 					<Button type="button" variant="outline" size="sm" onClick={logout}>
 						{messages.auth.logout}
 					</Button>
