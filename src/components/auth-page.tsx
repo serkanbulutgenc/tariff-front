@@ -145,6 +145,13 @@ function CredentialsForm({ mode, setSession }: { mode: Mode } & SessionSetter) {
 						: messages.auth.haveAccount}
 				</Link>
 			</p>
+			{mode === "signup" && (
+				<p className="text-sm">
+					<Link to="/gizlilik" className="underline">
+						{messages.privacy.title}
+					</Link>
+				</p>
+			)}
 		</form>
 	);
 }

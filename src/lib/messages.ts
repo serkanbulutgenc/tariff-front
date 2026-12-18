@@ -51,6 +51,68 @@ export const messages = {
 			},
 		},
 	},
+	// The Aydınlatma Metni (/gizlilik). NOT READ BY A LAWYER: before membership
+	// goes live (serkanbulutgenc/tariff-infra#74) a person must read all of it and
+	// replace every <...> placeholder. The page shows a draft warning while any is
+	// left.
+	privacy: {
+		title: "Aydınlatma Metni",
+		draft:
+			"Taslak: bu metin henüz tamamlanmadı ve hukuki incelemeden geçmedi. < > içindeki alanlar doldurulacak.",
+		intro:
+			"Bu metin, GTİP Tarife Bilgi'de hangi verilerin tutulduğunu, nerede saklandığını ve ne zaman silindiğini açıklar.",
+		sections: {
+			controller: {
+				heading: "Veri sorumlusu ve iletişim",
+				body: {
+					controller:
+						"Veri sorumlusu, siteyi işleten gerçek kişidir (şirket kurulursa şirket): <VERİ-SORUMLUSU>.",
+					contact: "İletişim e-postası: <İLETİŞİM-E-POSTASI>.",
+					requests:
+						"Kişisel verilerinizle ilgili erişim, silme ve düzeltme başvurularınızı bu adrese gönderebilirsiniz; 30 gün içinde yanıtlanır.",
+				},
+			},
+			legal: {
+				heading: "Hukuki sebep ve haklarınız",
+				body: {
+					basis: "<HUKUKİ-SEBEP>",
+					rights: "<İLGİLİ-KİŞİ-HAKLARI>",
+					transfer: "<YURT-DIŞI-AKTARIM-AÇIKLAMASI>",
+				},
+			},
+			retention: {
+				heading: "Saklama ve silme",
+				body: {
+					unverified:
+						"E-postası doğrulanmayan kayıt 7 gün sonra silinir; bu sürede yalnızca e-posta adresi tutulur.",
+					account: "Hesap verisi, Hesap silinene kadar tutulur.",
+					inactive:
+						"2 yıl boyunca hiç giriş yapılmayan Hesap'a uyarı e-postası gönderilir; 30 gün içinde giriş yapılmazsa Hesap silinir.",
+					backups:
+						"Silinen veriler yedeklerden en geç yaklaşık 30 günde düşer.",
+				},
+			},
+			backups: {
+				heading: "Yedekler ve yurt dışı",
+				body: {
+					drive:
+						"Veritabanının yedeği, yurt dışında bulunan Google Drive'da şifreli olarak tutulur.",
+				},
+			},
+			storage: {
+				heading: "Çerezler ve yerel depolama",
+				body: {
+					theme:
+						"Koyu mod çerezi: açık ya da koyu temayı seçerseniz tercihiniz tarayıcınızda bir çerezde bir yıl saklanır.",
+					session:
+						"Oturum belirteci: giriş yaptığınızda tarayıcınızın yerel depolamasında saklanır.",
+					recents:
+						"Ziyaretçi Son Ziyaretleri: hesapsız kullanımda son açtığınız kalemler yalnızca tarayıcınızda saklanır.",
+					tracking: "Analitik ve üçüncü taraf izleme kullanılmaz.",
+				},
+			},
+		},
+	},
 	home: {
 		heading: "GTİP Tarife Bilgi Uygulaması",
 		sections: "Bölümler",
