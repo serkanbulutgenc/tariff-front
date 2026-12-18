@@ -170,6 +170,39 @@ export const messages = {
 		unavailable: "Favoriler şu anda alınamıyor.",
 		failed: "İstek işlenemedi, lütfen yeniden deneyin.",
 	},
+	lists: {
+		heading: "Listeler",
+		all: "Tüm Listeler",
+		addTo: "Listeye ekle",
+		/** Follows the Liste's name. */
+		added: "Listeye eklendi.",
+		none: "Henüz Listeniz yok.",
+		createOne: "Liste oluşturun",
+		invite: "Liste oluşturmak için hesap gerekir.",
+		empty: "Henüz Listeniz yok.",
+		emptyList: "Bu Liste boş. Bir kalemin sayfasından ekleyebilirsiniz.",
+		notFound: "Liste bulunamadı.",
+		newName: "Yeni Liste adı",
+		create: "Oluştur",
+		name: "Liste adı",
+		rename: "Yeniden adlandır",
+		remove: "Listeyi sil",
+		confirmRemove: "Liste ve notları silinecek.",
+		confirm: "Evet, sil",
+		/** Follows how many. */
+		entries: "kalem",
+		up: "Yukarı",
+		down: "Aşağı",
+		/** These three follow the Kod. */
+		upCode: "kodunu yukarı taşı",
+		downCode: "kodunu aşağı taşı",
+		removeCode: "kodunu Listeden çıkar",
+		/** Follows the Kod. */
+		note: "için not",
+		saveNote: "Notu kaydet",
+		unavailable: "Listeler şu anda alınamıyor.",
+		failed: "İstek işlenemedi, lütfen yeniden deneyin.",
+	},
 	/** What every collection of saved Kods says. */
 	saved: {
 		/** Follows how many. */
