@@ -21,6 +21,7 @@ import { Route as ListelerRouteImport } from './routes/listeler'
 import { Route as ParolaSifirlaRouteImport } from './routes/parola-sifirla'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as SonZiyaretlerRouteImport } from './routes/son-ziyaretler'
 import { Route as BolumNoRouteImport } from './routes/bolum.$no'
 import { Route as SitemapsFileRouteImport } from './routes/sitemaps.$file'
 import { Route as TarifeKodRouteImport } from './routes/tarife.$kod'
@@ -85,6 +86,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SonZiyaretlerRoute = SonZiyaretlerRouteImport.update({
+  id: '/son-ziyaretler',
+  path: '/son-ziyaretler',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BolumNoRoute = BolumNoRouteImport.update({
   id: '/bolum/$no',
   path: '/bolum/$no',
@@ -114,6 +120,7 @@ export interface FileRoutesByFullPath {
   '/parola-sifirla': typeof ParolaSifirlaRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/son-ziyaretler': typeof SonZiyaretlerRoute
   '/bolum/$no': typeof BolumNoRoute
   '/sitemaps/$file': typeof SitemapsFileRoute
   '/tarife/$kod': typeof TarifeKodRoute
@@ -131,6 +138,7 @@ export interface FileRoutesByTo {
   '/parola-sifirla': typeof ParolaSifirlaRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/son-ziyaretler': typeof SonZiyaretlerRoute
   '/bolum/$no': typeof BolumNoRoute
   '/sitemaps/$file': typeof SitemapsFileRoute
   '/tarife/$kod': typeof TarifeKodRoute
@@ -149,6 +157,7 @@ export interface FileRoutesById {
   '/parola-sifirla': typeof ParolaSifirlaRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/son-ziyaretler': typeof SonZiyaretlerRoute
   '/bolum/$no': typeof BolumNoRoute
   '/sitemaps/$file': typeof SitemapsFileRoute
   '/tarife/$kod': typeof TarifeKodRoute
@@ -168,6 +177,7 @@ export interface FileRouteTypes {
     | '/parola-sifirla'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/son-ziyaretler'
     | '/bolum/$no'
     | '/sitemaps/$file'
     | '/tarife/$kod'
@@ -185,6 +195,7 @@ export interface FileRouteTypes {
     | '/parola-sifirla'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/son-ziyaretler'
     | '/bolum/$no'
     | '/sitemaps/$file'
     | '/tarife/$kod'
@@ -202,6 +213,7 @@ export interface FileRouteTypes {
     | '/parola-sifirla'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/son-ziyaretler'
     | '/bolum/$no'
     | '/sitemaps/$file'
     | '/tarife/$kod'
@@ -220,6 +232,7 @@ export interface RootRouteChildren {
   ParolaSifirlaRoute: typeof ParolaSifirlaRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  SonZiyaretlerRoute: typeof SonZiyaretlerRoute
   BolumNoRoute: typeof BolumNoRoute
   SitemapsFileRoute: typeof SitemapsFileRoute
   TarifeKodRoute: typeof TarifeKodRoute
@@ -311,6 +324,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/son-ziyaretler': {
+      id: '/son-ziyaretler'
+      path: '/son-ziyaretler'
+      fullPath: '/son-ziyaretler'
+      preLoaderRoute: typeof SonZiyaretlerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/bolum/$no': {
       id: '/bolum/$no'
       path: '/bolum/$no'
@@ -348,6 +368,7 @@ const rootRouteChildren: RootRouteChildren = {
   ParolaSifirlaRoute: ParolaSifirlaRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  SonZiyaretlerRoute: SonZiyaretlerRoute,
   BolumNoRoute: BolumNoRoute,
   SitemapsFileRoute: SitemapsFileRoute,
   TarifeKodRoute: TarifeKodRoute,

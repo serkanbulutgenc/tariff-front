@@ -4,6 +4,7 @@ import { Calculator } from "#/components/calculator";
 import { FavoriteButton } from "#/components/favorite-button";
 import { ListButton } from "#/components/list-button";
 import { RatesTable } from "#/components/rates-table";
+import { RecordVisit } from "#/components/record-visit";
 import { ChildList, TariffPage } from "#/components/tariff-page";
 import { calculationQuery, metaQuery, nodeQuery } from "#/lib/api/queries";
 import {
@@ -91,6 +92,7 @@ function NodePage() {
 			}
 			actions={
 				<>
+					<RecordVisit code={data.code} name={data.name} />
 					<FavoriteButton code={data.code} />
 					<ListButton code={data.code} />
 				</>

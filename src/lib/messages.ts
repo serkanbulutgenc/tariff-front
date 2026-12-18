@@ -212,6 +212,17 @@ export const messages = {
 		notInEditionEnd: "Cetvelinde yok.",
 		searchByName: "Adıyla ara",
 	},
+	recent: {
+		heading: "Son Ziyaretler",
+		clear: "Son Ziyaretleri temizle",
+		empty: "Henüz bir Son Ziyaretiniz yok.",
+		/** Followed by the ways to get or use a Hesap. */
+		browserOnly:
+			"Bu liste yalnızca bu tarayıcıda tutulur; giriş yaparsanız Hesabınıza eklenir.",
+		invite: "Son Ziyaretler için hesap gerekir.",
+		unavailable: "Son Ziyaretler şu anda alınamıyor.",
+		failed: "İstek işlenemedi, lütfen yeniden deneyin.",
+	},
 	account: {
 		heading: "Hesabım",
 		forgot: "Parolamı unuttum",
