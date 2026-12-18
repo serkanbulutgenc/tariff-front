@@ -1,4 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import { AccountNav } from "#/components/account-nav";
 import { SearchForm } from "#/components/search-form";
 import { messages } from "#/lib/messages";
 import { parseSearchParams } from "#/lib/search";
@@ -21,6 +22,7 @@ export function SiteHeader({ theme }: { theme: Theme | null }) {
 				<Link to="/" className="font-semibold">
 					{messages.app.title}
 				</Link>
+				<AccountNav />
 				<label className="flex items-center gap-2 text-sm">
 					{messages.theme.label}
 					<select

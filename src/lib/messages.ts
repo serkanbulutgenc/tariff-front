@@ -56,6 +56,43 @@ export const messages = {
 		sections: "Bölümler",
 		notPublished: "Tarife verisi henüz yayınlanmadı.",
 	},
+	auth: {
+		account: "Hesap",
+		login: "Giriş yap",
+		signup: "Kayıt ol",
+		logout: "Çıkış yap",
+		logoutFailed: "Çıkış yapılamadı, lütfen yeniden deneyin.",
+		loggedIn: "Giriş yaptınız.",
+		email: "E-posta",
+		password: "Parola",
+		passwordHint: "10 ile 128 karakter arasında.",
+		noAccount: "Hesabınız yok mu? Kayıt olun",
+		haveAccount: "Zaten hesabınız var mı? Giriş yapın",
+		verifyHeading: "E-posta doğrulama",
+		codeSent:
+			"E-posta adresinize gelen 6 haneli kodu girin. Kod 15 dakika geçerlidir.",
+		code: "Doğrulama kodu",
+		verify: "Doğrula",
+		resend: "Kodu yeniden gönder",
+		resent: "Yeni kod gönderildi.",
+		noResend:
+			"Yeni kod gönderilemiyor. Baştan başlayıp giriş yaparak kod isteyin.",
+		codeVoid:
+			"Bu kod artık geçerli değil. Baştan başlayıp giriş yaparak yeni kod isteyin.",
+		startOver: "Baştan başla",
+		rateLimited: "Çok fazla deneme, lütfen biraz sonra tekrar deneyin.",
+		errors: {
+			mismatch: "E-posta veya parola hatalı.",
+			incorrectCode: "Kod hatalı.",
+			invalidEmail: "Geçerli bir e-posta adresi girin.",
+			tooShort: "Parola en az 10 karakter olmalı.",
+			tooLong: "Parola en çok 128 karakter olabilir.",
+			tooCommon: "Bu parola çok yaygın; başka bir parola seçin.",
+			tooSimilar: "Parola e-posta adresine çok benziyor.",
+			required: "Bu alan zorunludur.",
+			other: "İstek işlenemedi, lütfen yeniden deneyin.",
+		},
+	},
 	seo: {
 		/** Ends a page title, before the edition's year. */
 		titleSuffix: "GTİP",
