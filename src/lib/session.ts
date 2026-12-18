@@ -40,7 +40,9 @@ export function useSession() {
 	});
 
 	return {
-		session: data,
+		// Not before this component has mounted: a page that hydrates after the
+		// header has asked must still match the server's render.
+		session: mounted ? data : undefined,
 		setSession: (next: AuthResult) => {
 			queryClient.setQueryData(sessionKey, next);
 		},
