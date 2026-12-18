@@ -204,7 +204,11 @@ For TanStack Start specific documentation, visit [TanStack Start](https://tansta
 
 # Membership
 
-Sign-up and login (`/kayit`, `/giris`) exist only when the server runs with
+Sign-up, login and the Aydınlatma Metni (`/kayit`, `/giris`, `/gizlilik`) exist
+only when the server runs with
 `MEMBERSHIP_ENABLED` true, the same variable the API reads. In `pnpm dev`:
 `MEMBERSHIP_ENABLED=True pnpm dev`. The Content-Security-Policy header is sent by
 the built server only.
+
+The Aydınlatma Metni (`messages.privacy`) still has `<...>` placeholders. A person
+must read it and fill them before membership goes live.
