@@ -13,7 +13,7 @@ export function browserAuth(): AuthClient {
 	return client;
 }
 
-const key = ["session"];
+export const sessionKey = ["session"];
 
 /**
  * Who is using this browser. Undefined on the server and until the browser has
@@ -25,13 +25,14 @@ export function useSession() {
 	useEffect(() => {
 		setMounted(true);
 		// Another tab logged in or out.
-		const refresh = () => queryClient.invalidateQueries({ queryKey: key });
+		const refresh = () =>
+			queryClient.invalidateQueries({ queryKey: sessionKey });
 		window.addEventListener("storage", refresh);
 		return () => window.removeEventListener("storage", refresh);
 	}, [queryClient]);
 
 	const { data } = useQuery({
-		queryKey: key,
+		queryKey: sessionKey,
 		queryFn: () => browserAuth().session(),
 		enabled: mounted,
 		retry: false,
@@ -41,7 +42,7 @@ export function useSession() {
 	return {
 		session: data,
 		setSession: (next: AuthResult) => {
-			queryClient.setQueryData(key, next);
+			queryClient.setQueryData(sessionKey, next);
 		},
 	};
 }

@@ -31,6 +31,9 @@ function Account() {
 			{session?.status === "authenticated" ? (
 				<>
 					<span className="break-all">{session.email}</span>
+					<Link to="/favoriler" search={{}} className="underline">
+						{messages.favorites.heading}
+					</Link>
 					<Button type="button" variant="outline" size="sm" onClick={logout}>
 						{messages.auth.logout}
 					</Button>

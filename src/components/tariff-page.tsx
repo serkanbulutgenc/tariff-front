@@ -8,6 +8,7 @@ export function TariffPage({
 	edition,
 	crumbs,
 	name,
+	actions,
 	definition,
 	listLabel,
 	children,
@@ -17,6 +18,8 @@ export function TariffPage({
 	/** Omitted on the home page, which has nothing above it. */
 	crumbs?: Crumb[];
 	name: ReactNode;
+	/** What can be done with the node, under its name. */
+	actions?: ReactNode;
 	definition?: string;
 	listLabel: string;
 	children: ReactNode;
@@ -30,6 +33,7 @@ export function TariffPage({
 				{messages.tariff.edition}: {edition}
 			</p>
 			<h1 className="mt-1 text-2xl font-bold">{name}</h1>
+			{actions}
 			{definition && (
 				<p className="mt-4">
 					<span className="font-semibold">
