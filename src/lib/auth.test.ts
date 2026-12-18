@@ -150,6 +150,138 @@ describe("authClient", () => {
 	});
 });
 
+const resetPending = (token?: string) => ({
+	status: 401,
+	body: {
+		data: { flows: [{ id: "password_reset_by_code", is_pending: true }] },
+		meta: { session_token: token, is_authenticated: false },
+	},
+});
+const anonymous = { status: 401, body: { meta: { is_authenticated: false } } };
+const addresses = (...data: { email: string; verified: boolean }[]) => ({
+	status: 200,
+	body: { data },
+});
+
+describe("password reset", () => {
+	it("asks for the code and keeps the token of the request", async () => {
+		const { client, storage, sent } = setup([resetPending("r1")]);
+
+		expect(await client.requestReset("uye@example.com")).toEqual({
+			status: "resetCode",
+		});
+		expect(storage.getItem(TOKEN_KEY)).toBe("r1");
+		expect(sent(0).url).toBe("/api/auth/app/v1/auth/password/request");
+		expect(sent(0).body).toEqual({ email: "uye@example.com" });
+	});
+
+	it("asks again without a token the server no longer knows", async () => {
+		const { client, sent } = setup(
+			[{ status: 410 }, resetPending("r2")],
+			"old",
+		);
+
+		expect((await client.requestReset("uye@example.com")).status).toBe(
+			"resetCode",
+		);
+		expect(sent(1).token).toBeNull();
+	});
+
+	it("logs nobody in and forgets the token: every Oturum has ended", async () => {
+		const { client, storage, sent } = setup([anonymous], "r1");
+
+		expect(await client.resetPassword("123456", "p")).toEqual({
+			status: "anonymous",
+		});
+		expect(sent(0).body).toEqual({ key: "123456", password: "p" });
+		expect(storage.getItem(TOKEN_KEY)).toBeNull();
+	});
+
+	it.each([409, 410])("does not call %i a changed password", async (status) => {
+		const { client } = setup([{ status }], "r1");
+
+		expect(await client.resetPassword("123456", "p")).toEqual({
+			status: "gone",
+		});
+	});
+
+	it("keeps the token while the code can still be tried", async () => {
+		const { client, storage } = setup(
+			[{ status: 400, body: { errors: [{ code: "incorrect_code" }] } }],
+			"r1",
+		);
+
+		expect((await client.resetPassword("000000", "p")).status).toBe("invalid");
+		expect(storage.getItem(TOKEN_KEY)).toBe("r1");
+	});
+});
+
+describe("password change", () => {
+	it("keeps this Oturum under its new token", async () => {
+		const { client, storage, sent } = setup([loggedIn("t2")], "t1");
+
+		expect((await client.changePassword("old", "new")).status).toBe(
+			"authenticated",
+		);
+		expect(sent(0).url).toBe("/api/auth/app/v1/account/password/change");
+		expect(sent(0).body).toEqual({
+			current_password: "old",
+			new_password: "new",
+		});
+		expect(storage.getItem(TOKEN_KEY)).toBe("t2");
+	});
+});
+
+describe("e-mail change", () => {
+	it("confirms the password, then asks for the new address's code", async () => {
+		const { client, sent } = setup([loggedIn(), addresses()], "t1");
+
+		expect(await client.changeEmail("yeni@example.com", "p")).toEqual({
+			status: "verify",
+		});
+		expect(sent(0).url).toBe("/api/auth/app/v1/auth/reauthenticate");
+		expect(sent(0).body).toEqual({ password: "p" });
+		expect(sent(1).url).toBe("/api/auth/app/v1/account/email");
+		expect(sent(1).body).toEqual({ email: "yeni@example.com" });
+	});
+
+	it("goes no further with a wrong password", async () => {
+		const errors = [{ code: "incorrect_password", param: "password" }];
+		const { client, fetch } = setup([{ status: 400, body: { errors } }], "t1");
+
+		expect(await client.changeEmail("yeni@example.com", "x")).toEqual({
+			status: "invalid",
+			errors,
+		});
+		expect(fetch).toHaveBeenCalledTimes(1);
+	});
+
+	it("knows which address still waits for its code", async () => {
+		const { client } = setup(
+			[
+				addresses(
+					{ email: "uye@example.com", verified: true },
+					{ email: "yeni@example.com", verified: false },
+				),
+				addresses({ email: "uye@example.com", verified: true }),
+			],
+			"t1",
+		);
+
+		expect(await client.pendingEmail()).toBe("yeni@example.com");
+		expect(await client.pendingEmail()).toBeNull();
+	});
+
+	it("drops a change that was given up", async () => {
+		const { client, sent } = setup([addresses()], "t1");
+
+		await client.cancelEmailChange("yeni@example.com");
+
+		expect(sent(0).method).toBe("DELETE");
+		expect(sent(0).body).toEqual({ email: "yeni@example.com" });
+	});
+});
+
 describe("authErrorMessage", () => {
 	it("is Turkish for every known code, whatever the server said", () => {
 		expect(authErrorMessage({ code: "email_password_mismatch" })).toBe(

@@ -10,7 +10,7 @@ import { browserAuth, useSession } from "#/lib/session";
 type Mode = "login" | "signup";
 
 /** What to tell about a result that did not get the visitor further. */
-function problems(result: AuthResult): string[] {
+export function problems(result: AuthResult): string[] {
 	switch (result.status) {
 		case "invalid":
 			return [...new Set(result.errors.map(authErrorMessage))];
@@ -25,7 +25,7 @@ function problems(result: AuthResult): string[] {
 }
 
 /** Runs one request at a time; false before the page can handle a submit. */
-function useRequest() {
+export function useRequest() {
 	const [busy, setBusy] = useState(true);
 	useEffect(() => setBusy(false), []);
 	const run = async (request: () => Promise<void>) => {
@@ -39,7 +39,7 @@ function useRequest() {
 	return { busy, run };
 }
 
-function Problems({ list }: { list: string[] }) {
+export function Problems({ list }: { list: string[] }) {
 	return (
 		<div role="alert" className="mt-3 text-sm font-medium">
 			{list.map((problem) => (
@@ -131,6 +131,13 @@ function CredentialsForm({ mode, setSession }: { mode: Mode } & SessionSetter) {
 			<Button type="submit" disabled={busy}>
 				{messages.auth[mode]}
 			</Button>
+			{mode === "login" && (
+				<p className="text-sm">
+					<Link to="/parola-sifirla" className="underline">
+						{messages.account.forgot}
+					</Link>
+				</p>
+			)}
 			<p className="text-sm">
 				<Link to={mode === "login" ? "/kayit" : "/giris"} className="underline">
 					{mode === "login"
@@ -138,6 +145,13 @@ function CredentialsForm({ mode, setSession }: { mode: Mode } & SessionSetter) {
 						: messages.auth.haveAccount}
 				</Link>
 			</p>
+			{mode === "signup" && (
+				<p className="text-sm">
+					<Link to="/gizlilik" className="underline">
+						{messages.privacy.title}
+					</Link>
+				</p>
+			)}
 		</form>
 	);
 }
