@@ -17,6 +17,7 @@ import { Route as GizlilikRouteImport } from './routes/gizlilik'
 import { Route as HakkindaRouteImport } from './routes/hakkinda'
 import { Route as HesapRouteImport } from './routes/hesap'
 import { Route as KayitRouteImport } from './routes/kayit'
+import { Route as ListelerRouteImport } from './routes/listeler'
 import { Route as ParolaSifirlaRouteImport } from './routes/parola-sifirla'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -65,6 +66,11 @@ const KayitRoute = KayitRouteImport.update({
   path: '/kayit',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ListelerRoute = ListelerRouteImport.update({
+  id: '/listeler',
+  path: '/listeler',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ParolaSifirlaRoute = ParolaSifirlaRouteImport.update({
   id: '/parola-sifirla',
   path: '/parola-sifirla',
@@ -110,6 +116,7 @@ export interface FileRoutesByFullPath {
   '/hakkinda': typeof HakkindaRoute
   '/hesap': typeof HesapRoute
   '/kayit': typeof KayitRoute
+  '/listeler': typeof ListelerRoute
   '/parola-sifirla': typeof ParolaSifirlaRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -127,6 +134,7 @@ export interface FileRoutesByTo {
   '/hakkinda': typeof HakkindaRoute
   '/hesap': typeof HesapRoute
   '/kayit': typeof KayitRoute
+  '/listeler': typeof ListelerRoute
   '/parola-sifirla': typeof ParolaSifirlaRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -145,6 +153,7 @@ export interface FileRoutesById {
   '/hakkinda': typeof HakkindaRoute
   '/hesap': typeof HesapRoute
   '/kayit': typeof KayitRoute
+  '/listeler': typeof ListelerRoute
   '/parola-sifirla': typeof ParolaSifirlaRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -164,6 +173,7 @@ export interface FileRouteTypes {
     | '/hakkinda'
     | '/hesap'
     | '/kayit'
+    | '/listeler'
     | '/parola-sifirla'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -181,6 +191,7 @@ export interface FileRouteTypes {
     | '/hakkinda'
     | '/hesap'
     | '/kayit'
+    | '/listeler'
     | '/parola-sifirla'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -198,6 +209,7 @@ export interface FileRouteTypes {
     | '/hakkinda'
     | '/hesap'
     | '/kayit'
+    | '/listeler'
     | '/parola-sifirla'
     | '/robots.txt'
     | '/sitemap.xml'
@@ -216,6 +228,7 @@ export interface RootRouteChildren {
   HakkindaRoute: typeof HakkindaRoute
   HesapRoute: typeof HesapRoute
   KayitRoute: typeof KayitRoute
+  ListelerRoute: typeof ListelerRoute
   ParolaSifirlaRoute: typeof ParolaSifirlaRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -283,6 +296,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof KayitRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/listeler': {
+      id: '/listeler'
+      path: '/listeler'
+      fullPath: '/listeler'
+      preLoaderRoute: typeof ListelerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/parola-sifirla': {
       id: '/parola-sifirla'
       path: '/parola-sifirla'
@@ -344,6 +364,7 @@ const rootRouteChildren: RootRouteChildren = {
   HakkindaRoute: HakkindaRoute,
   HesapRoute: HesapRoute,
   KayitRoute: KayitRoute,
+  ListelerRoute: ListelerRoute,
   ParolaSifirlaRoute: ParolaSifirlaRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
