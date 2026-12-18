@@ -33,6 +33,9 @@ function Account() {
 					<Link to="/hesap" className="break-all underline">
 						{session.email}
 					</Link>
+					<Link to="/favoriler" search={{}} className="underline">
+						{messages.favorites.heading}
+					</Link>
 					<Button type="button" variant="outline" size="sm" onClick={logout}>
 						{messages.auth.logout}
 					</Button>

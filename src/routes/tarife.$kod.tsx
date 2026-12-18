@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { Calculator } from "#/components/calculator";
+import { FavoriteButton } from "#/components/favorite-button";
 import { RatesTable } from "#/components/rates-table";
 import { ChildList, TariffPage } from "#/components/tariff-page";
 import { calculationQuery, metaQuery, nodeQuery } from "#/lib/api/queries";
@@ -87,6 +88,7 @@ function NodePage() {
 					<span className="font-mono">{formatCode(data.code)}</span> {data.name}
 				</>
 			}
+			actions={<FavoriteButton code={data.code} />}
 			definition={fullDefinition(data.ancestors, data.name)}
 			listLabel={messages.tariff.children}
 			after={data.rates && <Gtip code={data.code} rates={data.rates} />}

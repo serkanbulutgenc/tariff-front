@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AraRouteImport } from './routes/ara'
+import { Route as FavorilerRouteImport } from './routes/favoriler'
 import { Route as GirisRouteImport } from './routes/giris'
 import { Route as GizlilikRouteImport } from './routes/gizlilik'
 import { Route as HakkindaRouteImport } from './routes/hakkinda'
@@ -31,6 +32,11 @@ const IndexRoute = IndexRouteImport.update({
 const AraRoute = AraRouteImport.update({
   id: '/ara',
   path: '/ara',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FavorilerRoute = FavorilerRouteImport.update({
+  id: '/favoriler',
+  path: '/favoriler',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GirisRoute = GirisRouteImport.update({
@@ -92,6 +98,7 @@ const TarifeKodRoute = TarifeKodRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ara': typeof AraRoute
+  '/favoriler': typeof FavorilerRoute
   '/giris': typeof GirisRoute
   '/gizlilik': typeof GizlilikRoute
   '/hakkinda': typeof HakkindaRoute
@@ -107,6 +114,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ara': typeof AraRoute
+  '/favoriler': typeof FavorilerRoute
   '/giris': typeof GirisRoute
   '/gizlilik': typeof GizlilikRoute
   '/hakkinda': typeof HakkindaRoute
@@ -123,6 +131,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/ara': typeof AraRoute
+  '/favoriler': typeof FavorilerRoute
   '/giris': typeof GirisRoute
   '/gizlilik': typeof GizlilikRoute
   '/hakkinda': typeof HakkindaRoute
@@ -140,6 +149,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/ara'
+    | '/favoriler'
     | '/giris'
     | '/gizlilik'
     | '/hakkinda'
@@ -155,6 +165,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/ara'
+    | '/favoriler'
     | '/giris'
     | '/gizlilik'
     | '/hakkinda'
@@ -170,6 +181,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/ara'
+    | '/favoriler'
     | '/giris'
     | '/gizlilik'
     | '/hakkinda'
@@ -186,6 +198,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AraRoute: typeof AraRoute
+  FavorilerRoute: typeof FavorilerRoute
   GirisRoute: typeof GirisRoute
   GizlilikRoute: typeof GizlilikRoute
   HakkindaRoute: typeof HakkindaRoute
@@ -213,6 +226,13 @@ declare module '@tanstack/react-router' {
       path: '/ara'
       fullPath: '/ara'
       preLoaderRoute: typeof AraRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/favoriler': {
+      id: '/favoriler'
+      path: '/favoriler'
+      fullPath: '/favoriler'
+      preLoaderRoute: typeof FavorilerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/giris': {
@@ -298,6 +318,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AraRoute: AraRoute,
+  FavorilerRoute: FavorilerRoute,
   GirisRoute: GirisRoute,
   GizlilikRoute: GizlilikRoute,
   HakkindaRoute: HakkindaRoute,

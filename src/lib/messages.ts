@@ -158,6 +158,27 @@ export const messages = {
 			other: "İstek işlenemedi, lütfen yeniden deneyin.",
 		},
 	},
+	favorites: {
+		heading: "Favoriler",
+		add: "Favorilere ekle",
+		added: "Favorilerde",
+		remove: "Çıkar",
+		/** Follows the Kod. */
+		removeCode: "kodunu Favorilerden çıkar",
+		invite: "Favori kaydetmek için hesap gerekir.",
+		empty: "Henüz Favoriniz yok. Bir kalemin sayfasından ekleyebilirsiniz.",
+		unavailable: "Favoriler şu anda alınamıyor.",
+		failed: "İstek işlenemedi, lütfen yeniden deneyin.",
+	},
+	/** What every collection of saved Kods says. */
+	saved: {
+		/** Follows how many. */
+		missing: "kayıtlı kodunuz yeni cetvelde yok",
+		/** Around the edition's year. */
+		notInEditionStart: "Bu kod",
+		notInEditionEnd: "Cetvelinde yok.",
+		searchByName: "Adıyla ara",
+	},
 	account: {
 		heading: "Hesabım",
 		forgot: "Parolamı unuttum",
