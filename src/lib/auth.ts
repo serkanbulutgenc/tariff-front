@@ -15,6 +15,8 @@ export type AuthResult =
 	| { status: "authenticated"; email: string }
 	/** A code is on its way; it is entered next. */
 	| { status: "verify" }
+	/** A password reset code is on its way; entered with the new password. */
+	| { status: "resetCode" }
 	| { status: "anonymous" }
 	| { status: "invalid"; errors: AuthError[] }
 	| { status: "rateLimited" }
@@ -24,12 +26,15 @@ export type AuthResult =
 
 export type Credentials = { email: string; password: string };
 
+type Address = { email: string; verified: boolean };
+
 type Body = {
+	/** For `account/email`, a list of addresses instead. */
 	data?: {
 		user?: { email?: string };
 		flows?: { id: string; is_pending?: boolean }[];
 	};
-	meta?: { session_token?: string };
+	meta?: { session_token?: string; is_authenticated?: boolean };
 	errors?: AuthError[];
 };
 
@@ -46,7 +51,7 @@ export function authClient({ fetch, storage }: Dependencies) {
 		method: string,
 		path: string,
 		body?: object,
-	): Promise<{ status: number; result: AuthResult }> {
+	): Promise<{ status: number; result: AuthResult; json: Body }> {
 		const headers: Record<string, string> = {};
 		const current = token();
 		if (current) headers["X-Session-Token"] = current;
@@ -62,12 +67,13 @@ export function authClient({ fetch, storage }: Dependencies) {
 			});
 			json = ((await response.json().catch(() => null)) ?? {}) as Body;
 		} catch {
-			return { status: 0, result: { status: "error" } };
+			return { status: 0, result: { status: "error" }, json: {} };
 		}
 		if (json.meta?.session_token) {
 			storage.setItem(TOKEN_KEY, json.meta.session_token);
 		}
-		return { status: response.status, result: read(response.status, json) };
+		const result = read(response.status, json);
+		return { status: response.status, result, json };
 	}
 
 	function read(status: number, body: Body): AuthResult {
@@ -80,12 +86,15 @@ export function authClient({ fetch, storage }: Dependencies) {
 					: { status: "verify" };
 			case 400:
 				return { status: "invalid", errors: body.errors ?? [] };
-			case 401:
-				return body.data?.flows?.some(
-					(flow) => flow.id === "verify_email" && flow.is_pending,
-				)
-					? { status: "verify" }
-					: { status: "anonymous" };
+			case 401: {
+				// Logged in, but asked for the password again: not a logout.
+				if (body.meta?.is_authenticated) return { status: "error" };
+				const pending = (id: string) =>
+					body.data?.flows?.some((flow) => flow.id === id && flow.is_pending);
+				if (pending("verify_email")) return { status: "verify" };
+				if (pending("password_reset_by_code")) return { status: "resetCode" };
+				return { status: "anonymous" };
+			}
 			case 409:
 				return { status: "gone" };
 			case 410:
@@ -103,8 +112,11 @@ export function authClient({ fetch, storage }: Dependencies) {
 			? (await send("GET", "auth/session")).result
 			: { status: "anonymous" };
 
-	/** Sign-up and login: not tied to whatever Oturum was stored before. */
-	async function start(path: string, body: Credentials): Promise<AuthResult> {
+	/**
+	 * Sign-up, login and reset requests: not tied to whatever Oturum was stored
+	 * before.
+	 */
+	async function anew(path: string, body: object): Promise<AuthResult> {
 		let reply = await send("POST", path, body);
 		// The stored token was stale: it is gone now, so once more without it.
 		if (reply.status === 410) reply = await send("POST", path, body);
@@ -114,8 +126,8 @@ export function authClient({ fetch, storage }: Dependencies) {
 
 	return {
 		session,
-		signup: (credentials: Credentials) => start("auth/signup", credentials),
-		login: (credentials: Credentials) => start("auth/login", credentials),
+		signup: (credentials: Credentials) => anew("auth/signup", credentials),
+		login: (credentials: Credentials) => anew("auth/login", credentials),
 		verify: async (code: string) =>
 			(await send("POST", "auth/email/verify", { key: code })).result,
 		resend: async () => (await send("POST", "auth/email/verify/resend")).result,
@@ -126,6 +138,42 @@ export function authClient({ fetch, storage }: Dependencies) {
 			if (result.status === "anonymous") forget();
 			return result;
 		},
+
+		requestReset: (email: string) => anew("auth/password/request", { email }),
+		/** "anonymous" is success: it logs nobody in, and every Oturum ends. */
+		async resetPassword(code: string, password: string): Promise<AuthResult> {
+			const body = { key: code, password };
+			const reply = await send("POST", "auth/password/reset", body);
+			// The request this code belonged to is gone.
+			if (reply.status === 410) return { status: "gone" };
+			if (reply.result.status === "anonymous") forget();
+			return reply.result;
+		},
+		/** The other Oturumlar end; this one goes on under a new token. */
+		changePassword: async (current: string, password: string) =>
+			(
+				await send("POST", "account/password/change", {
+					current_password: current,
+					new_password: password,
+				})
+			).result,
+		/** A code goes to the new address; `verify` takes it. No Oturum ends. */
+		async changeEmail(email: string, password: string): Promise<AuthResult> {
+			const confirmed = await send("POST", "auth/reauthenticate", { password });
+			if (confirmed.status !== 200) return confirmed.result;
+			return (await send("POST", "account/email", { email })).result;
+		},
+		/** The new address still waiting for its code, if any. */
+		async pendingEmail(): Promise<string | null> {
+			const { status, json } = await send("GET", "account/email");
+			const list =
+				status === 200 && Array.isArray(json.data)
+					? (json.data as Address[])
+					: [];
+			return list.find((address) => !address.verified)?.email ?? null;
+		},
+		cancelEmailChange: async (email: string) =>
+			(await send("DELETE", "account/email", { email })).result,
 	};
 }
 
@@ -143,6 +191,10 @@ export function authErrorMessage({ code, param }: AuthError): string {
 		password_too_long: errors.tooLong,
 		password_too_common: errors.tooCommon,
 		password_too_similar: errors.tooSimilar,
+		enter_current_password: errors.wrongPassword,
+		incorrect_password: errors.wrongPassword,
+		duplicate_email: errors.sameEmail,
+		email_taken: errors.emailTaken,
 		required: errors.required,
 	};
 	return known[code] ?? errors.other;

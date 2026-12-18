@@ -13,7 +13,9 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AraRouteImport } from './routes/ara'
 import { Route as GirisRouteImport } from './routes/giris'
 import { Route as HakkindaRouteImport } from './routes/hakkinda'
+import { Route as HesapRouteImport } from './routes/hesap'
 import { Route as KayitRouteImport } from './routes/kayit'
+import { Route as ParolaSifirlaRouteImport } from './routes/parola-sifirla'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as BolumNoRouteImport } from './routes/bolum.$no'
@@ -40,9 +42,19 @@ const HakkindaRoute = HakkindaRouteImport.update({
   path: '/hakkinda',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HesapRoute = HesapRouteImport.update({
+  id: '/hesap',
+  path: '/hesap',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const KayitRoute = KayitRouteImport.update({
   id: '/kayit',
   path: '/kayit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ParolaSifirlaRoute = ParolaSifirlaRouteImport.update({
+  id: '/parola-sifirla',
+  path: '/parola-sifirla',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -76,7 +88,9 @@ export interface FileRoutesByFullPath {
   '/ara': typeof AraRoute
   '/giris': typeof GirisRoute
   '/hakkinda': typeof HakkindaRoute
+  '/hesap': typeof HesapRoute
   '/kayit': typeof KayitRoute
+  '/parola-sifirla': typeof ParolaSifirlaRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/bolum/$no': typeof BolumNoRoute
@@ -88,7 +102,9 @@ export interface FileRoutesByTo {
   '/ara': typeof AraRoute
   '/giris': typeof GirisRoute
   '/hakkinda': typeof HakkindaRoute
+  '/hesap': typeof HesapRoute
   '/kayit': typeof KayitRoute
+  '/parola-sifirla': typeof ParolaSifirlaRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/bolum/$no': typeof BolumNoRoute
@@ -101,7 +117,9 @@ export interface FileRoutesById {
   '/ara': typeof AraRoute
   '/giris': typeof GirisRoute
   '/hakkinda': typeof HakkindaRoute
+  '/hesap': typeof HesapRoute
   '/kayit': typeof KayitRoute
+  '/parola-sifirla': typeof ParolaSifirlaRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/bolum/$no': typeof BolumNoRoute
@@ -115,7 +133,9 @@ export interface FileRouteTypes {
     | '/ara'
     | '/giris'
     | '/hakkinda'
+    | '/hesap'
     | '/kayit'
+    | '/parola-sifirla'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/bolum/$no'
@@ -127,7 +147,9 @@ export interface FileRouteTypes {
     | '/ara'
     | '/giris'
     | '/hakkinda'
+    | '/hesap'
     | '/kayit'
+    | '/parola-sifirla'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/bolum/$no'
@@ -139,7 +161,9 @@ export interface FileRouteTypes {
     | '/ara'
     | '/giris'
     | '/hakkinda'
+    | '/hesap'
     | '/kayit'
+    | '/parola-sifirla'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/bolum/$no'
@@ -152,7 +176,9 @@ export interface RootRouteChildren {
   AraRoute: typeof AraRoute
   GirisRoute: typeof GirisRoute
   HakkindaRoute: typeof HakkindaRoute
+  HesapRoute: typeof HesapRoute
   KayitRoute: typeof KayitRoute
+  ParolaSifirlaRoute: typeof ParolaSifirlaRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   BolumNoRoute: typeof BolumNoRoute
@@ -190,11 +216,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HakkindaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/hesap': {
+      id: '/hesap'
+      path: '/hesap'
+      fullPath: '/hesap'
+      preLoaderRoute: typeof HesapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/kayit': {
       id: '/kayit'
       path: '/kayit'
       fullPath: '/kayit'
       preLoaderRoute: typeof KayitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/parola-sifirla': {
+      id: '/parola-sifirla'
+      path: '/parola-sifirla'
+      fullPath: '/parola-sifirla'
+      preLoaderRoute: typeof ParolaSifirlaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -240,7 +280,9 @@ const rootRouteChildren: RootRouteChildren = {
   AraRoute: AraRoute,
   GirisRoute: GirisRoute,
   HakkindaRoute: HakkindaRoute,
+  HesapRoute: HesapRoute,
   KayitRoute: KayitRoute,
+  ParolaSifirlaRoute: ParolaSifirlaRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   BolumNoRoute: BolumNoRoute,

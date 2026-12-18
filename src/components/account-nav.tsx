@@ -30,7 +30,9 @@ function Account() {
 		>
 			{session?.status === "authenticated" ? (
 				<>
-					<span className="break-all">{session.email}</span>
+					<Link to="/hesap" className="break-all underline">
+						{session.email}
+					</Link>
 					<Button type="button" variant="outline" size="sm" onClick={logout}>
 						{messages.auth.logout}
 					</Button>

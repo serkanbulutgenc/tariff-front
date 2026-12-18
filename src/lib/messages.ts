@@ -90,8 +90,40 @@ export const messages = {
 			tooCommon: "Bu parola çok yaygın; başka bir parola seçin.",
 			tooSimilar: "Parola e-posta adresine çok benziyor.",
 			required: "Bu alan zorunludur.",
+			wrongPassword: "Mevcut parola hatalı.",
+			sameEmail: "Bu adres zaten hesabınızın adresi.",
+			emailTaken: "Bu e-posta adresi kullanılamıyor.",
 			other: "İstek işlenemedi, lütfen yeniden deneyin.",
 		},
+	},
+	account: {
+		heading: "Hesabım",
+		forgot: "Parolamı unuttum",
+		resetHeading: "Parola sıfırlama",
+		sendCode: "Kod gönder",
+		resetSent:
+			"Bu adresle bir hesap varsa 6 haneli bir kod gönderildi. Kod 15 dakika geçerlidir.",
+		newPassword: "Yeni parola",
+		currentPassword: "Mevcut parola",
+		setPassword: "Parolayı değiştir",
+		resetDone: "Parolanız değiştirildi. Yeni parolanızla giriş yapın.",
+		resetVoid: "Bu kod artık geçerli değil. Yeni bir kod isteyin.",
+		newCode: "Yeni kod iste",
+		passwordHeading: "Parola değiştirme",
+		passwordDone:
+			"Parolanız değiştirildi. Diğer cihazlardaki oturumlar kapatıldı.",
+		emailHeading: "E-posta değiştirme",
+		currentEmail: "E-posta adresiniz",
+		newEmail: "Yeni e-posta",
+		changeEmail: "E-postayı değiştir",
+		/** Follows the new address. */
+		emailCodeSent:
+			"adresine gelen 6 haneli kodu girin. Doğrulanana kadar eski adresiniz geçerlidir.",
+		emailDone: "E-posta adresiniz değiştirildi.",
+		emailVoid: "Bu kod artık geçerli değil. Adresi yeniden girin.",
+		cancel: "Vazgeç",
+		loginNeeded: "Bu sayfa için giriş yapın.",
+		loggedInReset: "Giriş yapmış durumdasınız.",
 	},
 	seo: {
 		/** Ends a page title, before the edition's year. */
