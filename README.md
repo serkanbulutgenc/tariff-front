@@ -201,3 +201,10 @@ Loaders simplify your data fetching logic dramatically. Check out more informati
 You can learn more about all of the offerings from TanStack in the [TanStack documentation](https://tanstack.com).
 
 For TanStack Start specific documentation, visit [TanStack Start](https://tanstack.com/start).
+
+# Membership
+
+Sign-up and login (`/kayit`, `/giris`) exist only when the server runs with
+`MEMBERSHIP_ENABLED` true, the same variable the API reads. In `pnpm dev`:
+`MEMBERSHIP_ENABLED=True pnpm dev`. The Content-Security-Policy header is sent by
+the built server only.

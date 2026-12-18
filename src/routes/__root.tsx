@@ -10,6 +10,7 @@ import { SiteFooter } from "../components/site-footer";
 import { SiteHeader } from "../components/site-header";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 import { metaQuery } from "../lib/api/queries";
+import { membershipQuery } from "../lib/membership";
 import { messages } from "../lib/messages";
 import { readTheme } from "../lib/theme-store";
 import appCss from "../styles.css?url";
@@ -39,9 +40,14 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 			},
 		],
 	}),
-	// For the footer's disclaimer. Awaited, so that the server and the first
-	// client render agree; prefetching never throws, so no page fails on it.
-	loader: ({ context }) => context.queryClient.prefetchQuery(metaQuery()),
+	// For the footer's disclaimer and the header's account links. Awaited, so that
+	// the server and the first client render agree; prefetching never throws, so
+	// no page fails on it.
+	loader: ({ context }) =>
+		Promise.all([
+			context.queryClient.prefetchQuery(metaQuery()),
+			context.queryClient.prefetchQuery(membershipQuery()),
+		]),
 	shellComponent: RootDocument,
 });
 
