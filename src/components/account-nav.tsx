@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "#/components/ui/button";
 import { membershipQuery } from "#/lib/membership";
 import { messages } from "#/lib/messages";
+import { roleOf, VISITOR_RECENTS_ENABLED } from "#/lib/recent";
+import { browserRecents } from "#/lib/recents";
 import { browserAuth, useSession } from "#/lib/session";
 
 /** The header's way in and out. Nothing at all while membership is off. */
@@ -15,13 +17,28 @@ export function AccountNav() {
 function Account() {
 	const { session, setSession } = useSession();
 	const [failed, setFailed] = useState(false);
+	const role = roleOf(session?.status);
+	// The header is on every page, so a login is seen wherever it happens.
+	useEffect(() => {
+		if (role) browserRecents().session(role);
+	}, [role]);
 
 	async function logout() {
 		setFailed(false);
+		// While the token still works.
+		await browserRecents().flush();
 		const result = await browserAuth().logout();
-		if (result.status === "anonymous") setSession(result);
-		else setFailed(true);
+		if (result.status === "anonymous") {
+			browserRecents().forgetVisitor();
+			setSession(result);
+		} else setFailed(true);
 	}
+
+	const recentLink = (
+		<Link to="/son-ziyaretler" search={{}} className="underline">
+			{messages.recent.heading}
+		</Link>
+	);
 
 	return (
 		<nav
@@ -36,6 +53,7 @@ function Account() {
 					<Link to="/favoriler" search={{}} className="underline">
 						{messages.favorites.heading}
 					</Link>
+					{recentLink}
 					<Button type="button" variant="outline" size="sm" onClick={logout}>
 						{messages.auth.logout}
 					</Button>
@@ -43,6 +61,7 @@ function Account() {
 				</>
 			) : session ? (
 				<>
+					{VISITOR_RECENTS_ENABLED && recentLink}
 					<Link to="/giris" className="underline">
 						{messages.auth.login}
 					</Link>
