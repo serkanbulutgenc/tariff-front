@@ -89,6 +89,8 @@ export const messages = {
 					own: "Verilerinizi Hesabım sayfasından parolanızla indirebilir ya da Hesabınızı silebilirsiniz; silme hemen yapılır ve geri alınamaz.",
 					ledger:
 						"Silinen Hesabın yalnızca numarası ve silinme tarihi, yedekten geri yüklemede yeniden silinebilmesi için 31 gün tutulur.",
+					recents:
+						"Üye Son Ziyaretleri: Hesabınızda son açtığınız en çok 50 kalem tutulur; bu listeyi Son Ziyaretler sayfasından temizleyebilirsiniz.",
 					inactive:
 						"2 yıl boyunca hiç giriş yapılmayan Hesap'a uyarı e-postası gönderilir; 30 gün içinde giriş yapılmazsa Hesap silinir.",
 					backups:
@@ -110,7 +112,7 @@ export const messages = {
 					session:
 						"Oturum belirteci: giriş yaptığınızda tarayıcınızın yerel depolamasında saklanır.",
 					recents:
-						"Ziyaretçi Son Ziyaretleri: hesapsız kullanımda son açtığınız kalemler yalnızca tarayıcınızda saklanır.",
+						"Ziyaretçi Son Ziyaretleri: hesapsız kullanımda son açtığınız en çok 50 kalem yalnızca tarayıcınızda saklanır. Aynı tarayıcıda giriş yaptığınızda bu liste Hesabınıza aktarılır ve tarayıcıdan silinir.",
 					tracking: "Analitik ve üçüncü taraf izleme kullanılmaz.",
 				},
 			},
