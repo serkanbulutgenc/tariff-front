@@ -10,7 +10,7 @@ import { browserRecents, recentKey, recentPageQuery } from "#/lib/recents";
 import { pageCount, parseSearchParams } from "#/lib/search";
 import { pageHead } from "#/lib/seo";
 import { sessionKey, useSession } from "#/lib/session";
-import { formatCode } from "#/lib/tariff";
+import { visitorRecords } from "#/lib/visitor-records";
 
 export const Route = createFileRoute("/son-ziyaretler")({
 	validateSearch: (search: Record<string, unknown>): { sayfa?: number } => ({
@@ -53,6 +53,20 @@ function RecentPage() {
 function VisitorRecents() {
 	const [visits, setVisits] = useState<Visit[]>();
 	useEffect(() => setVisits(browserRecents().visitorVisits()), []);
+	// Until it answers, and if it cannot, the list is shown as it was kept.
+	const { data: checked } = useQuery({
+		queryKey: ["visitor-recents", visits],
+		queryFn: () =>
+			visitorRecords(
+				{
+					baseUrl: window.location.origin,
+					fetch: (request) => window.fetch(request),
+				},
+				visits ?? [],
+			),
+		enabled: !!visits?.length,
+		staleTime: 0,
+	});
 
 	const links = (
 		<>
@@ -84,6 +98,7 @@ function VisitorRecents() {
 				<p className="mt-4">{messages.recent.empty}</p>
 			) : (
 				<>
+					<MissingBanner count={checked?.missing ?? 0} />
 					<ClearButton
 						onClick={() => {
 							browserRecents().forgetVisitor();
@@ -91,16 +106,16 @@ function VisitorRecents() {
 						}}
 					/>
 					<ul className="mt-4 space-y-4" aria-label={messages.recent.heading}>
-						{visits.map((visit) => (
-							<li key={visit.code}>
-								<Link
-									to="/tarife/$kod"
-									params={{ kod: visit.code }}
-									className="underline"
-								>
-									<span className="font-mono">{formatCode(visit.code)}</span>{" "}
-									{visit.name}
-								</Link>
+						{(
+							checked?.records ??
+							visits.map((visit) => ({ ...visit, found: true }))
+						).map((record) => (
+							<li key={record.code}>
+								{/* The edition is shown only of a Kod it lacks. */}
+								<SavedRecordRow
+									record={record}
+									edition={checked?.edition ?? 0}
+								/>
 							</li>
 						))}
 					</ul>
