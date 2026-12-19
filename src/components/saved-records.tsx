@@ -22,7 +22,7 @@ export function SavedRecordRow({
 	edition,
 	children,
 }: {
-	record: SavedRecord;
+	record: Pick<SavedRecord, "code" | "name" | "found">;
 	edition: number;
 	/** What can be done with the row. */
 	children?: ReactNode;
