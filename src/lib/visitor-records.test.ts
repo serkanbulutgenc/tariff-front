@@ -12,19 +12,22 @@ const json = (status: number, body: unknown) =>
 		headers: { "content-type": "application/json" },
 	});
 
-/** The 2027 edition, without the horse; `replies` stand in for single paths. */
-function setup(replies: Record<string, () => Response> = {}) {
+/** A page of the 2027 index, which lacks the horse; two nodes a page. */
+const indexPage = (page: number, edition = 2027) =>
+	json(200, {
+		edition,
+		count: 3,
+		page,
+		page_size: 2,
+		results: page === 1 ? [{ code: "01" }, { code: "0101" }] : [{ code: "02" }],
+	});
+
+function setup(reply = (page: number) => indexPage(page)) {
 	const asked: string[] = [];
 	const fetch = async (request: Request) => {
-		const { pathname } = new URL(request.url);
-		asked.push(`${request.method} ${pathname}`);
-		const reply = replies[pathname];
-		if (reply) return reply();
-		if (pathname === "/api/v1/meta/") return json(200, { edition: 2027 });
-		if (pathname === "/api/v1/nodes/0101/") {
-			return json(200, { name: "Atlar ve eşekler:" });
-		}
-		return json(404, { code: "node_not_found", message: "Kod bulunamadı." });
+		const url = new URL(request.url);
+		asked.push(`${request.method} ${url.pathname}${url.search}`);
+		return reply(Number(url.searchParams.get("page")));
 	};
 	const check = () =>
 		visitorRecords({ baseUrl: "http://site.test", fetch }, visits);
@@ -32,48 +35,39 @@ function setup(replies: Record<string, () => Response> = {}) {
 }
 
 describe("visitorRecords", () => {
-	it("marks a Kod the current edition lacks and keeps its stored name", async () => {
+	it("marks a Kod the current edition lacks, under its stored name", async () => {
 		const { check } = setup();
 		expect(await check()).toEqual({
 			edition: 2027,
 			missing: 1,
 			records: [
-				{ code: "0101", name: "Atlar ve eşekler:", found: true },
-				{ code: "010121000000", name: "Damızlıklar", found: false },
+				{ ...visits[0], found: true },
+				{ ...visits[1], found: false },
 			],
 		});
 	});
 
-	it("only reads, one Kod at a time: the list is never sent", async () => {
+	it("asks for the whole index, saying nothing of the visits", async () => {
 		const { asked, check } = setup();
 		await check();
-		expect(asked.sort()).toEqual([
-			"GET /api/v1/meta/",
-			"GET /api/v1/nodes/0101/",
-			"GET /api/v1/nodes/010121000000/",
+		expect(asked).toEqual([
+			"GET /api/v1/nodes/index/?page=1&page_size=5000",
+			"GET /api/v1/nodes/index/?page=2&page_size=5000",
 		]);
 	});
 
 	it.each([
-		["the server failed", () => json(500, {})],
-		["another 404 answered", () => json(404, { code: "not_found" })],
+		["a page fails", () => json(500, {})],
+		["no edition is published", () => json(503, { code: "data_unavailable" })],
+		["a new edition is published meanwhile", () => indexPage(2, 2028)],
 		[
 			"the network is down",
 			() => {
 				throw new TypeError("offline");
 			},
 		],
-	])("does not call a Kod missing when %s", async (_, reply) => {
-		const { check } = setup({ "/api/v1/nodes/010121000000/": reply });
-		const checked = await check();
-		expect(checked?.missing).toBe(0);
-		expect(checked?.records[1]).toEqual({ ...visits[1], found: true });
-	});
-
-	it("says nothing while the edition is unknown", async () => {
-		const { check } = setup({
-			"/api/v1/meta/": () => json(503, { code: "data_unavailable" }),
-		});
+	])("claims nothing when %s", async (_, second) => {
+		const { check } = setup((page) => (page === 1 ? indexPage(1) : second()));
 		expect(await check()).toBeNull();
 	});
 });

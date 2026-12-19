@@ -1,11 +1,15 @@
 /**
- * A Ziyaretçi's Son Ziyaretler against the current edition. The list stays in
- * the browser: each Kod is only read, as opening its page would.
+ * A Ziyaretçi's Son Ziyaretler against the current edition. The list never
+ * leaves the browser: it reads the index of every Kod, which is the same request
+ * for everyone, and compares here.
  */
 import createClient from "openapi-fetch";
 import type { paths } from "./api/schema.gen";
 import type { SavedRecord } from "./me";
 import type { Visit } from "./recent";
+
+/** The largest the API gives. */
+const PAGE_SIZE = 5000;
 
 export type VisitorRecord = Pick<SavedRecord, "code" | "name" | "found">;
 
@@ -21,40 +25,36 @@ type Dependencies = {
 	fetch: (request: Request) => Promise<Response>;
 };
 
-/** Null while the current edition cannot be read: then nothing is claimed. */
+/** Null if the whole index cannot be read: then nothing is claimed. */
 export async function visitorRecords(
 	dependencies: Dependencies,
 	visits: Visit[],
 ): Promise<CheckedVisits | null> {
 	const api = createClient<paths>(dependencies);
-	const options = () => ({ signal: AbortSignal.timeout(10_000) });
+	const codes = new Set<string>();
+	let edition: number | undefined;
 
-	/** Missing only if the API says so; any other failure keeps the row as is. */
-	async function check({ code, name }: Visit): Promise<VisitorRecord> {
-		try {
-			const { data, error, response } = await api.GET("/api/v1/nodes/{code}/", {
-				params: { path: { code } },
-				...options(),
-			});
-			if (data) return { code, name: data.name, found: true };
-			const gone =
-				response.status === 404 &&
-				(error as { code?: string } | undefined)?.code === "node_not_found";
-			return { code, name, found: !gone };
-		} catch {
-			return { code, name, found: true };
-		}
-	}
-
-	let edition: number;
 	try {
-		const { data } = await api.GET("/api/v1/meta/", options());
-		if (!data) return null;
-		edition = data.edition;
+		for (let page = 1; ; page++) {
+			const { data } = await api.GET("/api/v1/nodes/index/", {
+				params: { query: { page, page_size: PAGE_SIZE } },
+				signal: AbortSignal.timeout(10_000),
+			});
+			// A publish between two pages would mix two editions.
+			if (!data || (edition && data.edition !== edition)) return null;
+			edition = data.edition;
+			for (const { code } of data.results) codes.add(code);
+			if (page * data.page_size >= data.count) break;
+		}
 	} catch {
 		return null;
 	}
-	const records = await Promise.all(visits.map(check));
+
+	const records = visits.map(({ code, name }) => ({
+		code,
+		name,
+		found: codes.has(code),
+	}));
 	const missing = records.filter((record) => !record.found).length;
 	return { edition, missing, records };
 }
