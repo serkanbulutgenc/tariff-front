@@ -67,7 +67,7 @@ export const messages = {
 				body: {
 					controller:
 						"Veri sorumlusu, siteyi işleten gerçek kişidir (şirket kurulursa şirket): <VERİ-SORUMLUSU>.",
-					contact: "İletişim e-postası: <İLETİŞİM-E-POSTASI>.",
+					contact: "İletişim e-postası: bilgi@gtiptr.net.",
 					requests:
 						"Kişisel verilerinizle ilgili erişim, silme ve düzeltme başvurularınızı bu adrese gönderebilirsiniz; 30 gün içinde yanıtlanır.",
 				},
