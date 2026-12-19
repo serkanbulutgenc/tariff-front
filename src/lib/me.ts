@@ -16,6 +16,8 @@ export type MeResult<T> =
 	| { status: "anonymous" }
 	/** A collection is full; `message` says so. */
 	| { status: "limit"; message: string }
+	/** The password was not accepted, or not tried; `message` says which. */
+	| { status: "refused"; message: string }
 	| { status: "error" };
 
 export type Dependencies = {
@@ -56,6 +58,9 @@ export function meRequests({ baseUrl, fetch, storage }: Dependencies) {
 		if (response.status === 401) return { status: "anonymous" };
 		if (error?.code === "limit_reached") {
 			return { status: "limit", message: error.message ?? "" };
+		}
+		if (error?.code === "wrong_password" || error?.code === "rate_limited") {
+			return { status: "refused", message: error.message ?? "" };
 		}
 		return { status: "error" };
 	}

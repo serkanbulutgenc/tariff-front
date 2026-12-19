@@ -86,6 +86,9 @@ export const messages = {
 					unverified:
 						"E-postası doğrulanmayan kayıt 7 gün sonra silinir; bu sürede yalnızca e-posta adresi tutulur.",
 					account: "Hesap verisi, Hesap silinene kadar tutulur.",
+					own: "Verilerinizi Hesabım sayfasından parolanızla indirebilir ya da Hesabınızı silebilirsiniz; silme hemen yapılır ve geri alınamaz.",
+					ledger:
+						"Silinen Hesabın yalnızca numarası ve silinme tarihi, yedekten geri yüklemede yeniden silinebilmesi için 31 gün tutulur.",
 					inactive:
 						"2 yıl boyunca hiç giriş yapılmayan Hesap'a uyarı e-postası gönderilir; 30 gün içinde giriş yapılmazsa Hesap silinir.",
 					backups:
@@ -251,6 +254,17 @@ export const messages = {
 		cancel: "Vazgeç",
 		loginNeeded: "Bu sayfa için giriş yapın.",
 		loggedInReset: "Giriş yapmış durumdasınız.",
+		exportHeading: "Verilerim",
+		exportHint:
+			"E-posta adresiniz, kayıt tarihiniz, Favorileriniz, Listeleriniz ve Son Ziyaretleriniz JSON dosyası olarak iner.",
+		download: "Verilerimi indir",
+		downloaded: "Dosya indirildi.",
+		deleteHeading: "Hesabı silme",
+		deleteWarning:
+			"Hesabınız, Favorileriniz, Listeleriniz, Son Ziyaretleriniz ve bütün oturumlarınız hemen silinir. Bu işlem geri alınamaz.",
+		delete: "Hesabımı sil",
+		deleted: "Hesabınız silindi.",
+		failed: "İstek işlenemedi, lütfen yeniden deneyin.",
 	},
 	seo: {
 		/** Ends a page title, before the edition's year. */

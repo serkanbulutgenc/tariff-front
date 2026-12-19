@@ -5,12 +5,23 @@ import { Problems, problems, useRequest } from "#/components/auth-page";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
+import { accountClient } from "#/lib/account";
+import type { MeResult } from "#/lib/me";
 import { messages } from "#/lib/messages";
 import { browserAuth, useSession } from "#/lib/session";
 
-/** The Üye's own page: password and e-mail address. */
+/** The Üye's own page: password, e-mail address, their data, deletion. */
 export function AccountPage() {
 	const { session, setSession } = useSession();
+	const queryClient = useQueryClient();
+	const [deleted, setDeleted] = useState(false);
+
+	function onDeleted() {
+		setDeleted(true);
+		setSession({ status: "anonymous" });
+		// Nothing of the deleted Hesap stays in memory.
+		queryClient.removeQueries({ queryKey: ["me"] });
+	}
 
 	return (
 		<main className="mx-auto max-w-sm px-4 py-6 sm:p-8">
@@ -19,7 +30,11 @@ export function AccountPage() {
 				<>
 					<PasswordSection setSession={setSession} />
 					<EmailSection email={session.email} setSession={setSession} />
+					<ExportSection setSession={setSession} />
+					<DeleteSection setSession={setSession} onDeleted={onDeleted} />
 				</>
+			) : deleted ? (
+				<output className="mt-4 block">{messages.account.deleted}</output>
 			) : session ? (
 				<p className="mt-4">
 					{messages.account.loginNeeded}{" "}
@@ -283,5 +298,131 @@ function EmailCodeForm({
 				{messages.account.cancel}
 			</Button>
 		</form>
+	);
+}
+
+const browserAccount = () =>
+	accountClient({
+		baseUrl: "",
+		fetch: (request) => window.fetch(request),
+		storage: window.localStorage,
+	});
+
+/** A form that asks for the password again before doing `send`. */
+function ConfirmForm<T>({
+	button,
+	variant,
+	send,
+	onDone,
+	setSession,
+}: {
+	button: string;
+	variant?: "destructive";
+	send: (password: string) => Promise<MeResult<T>>;
+	onDone: (data: T) => void;
+} & SessionSetter) {
+	const [errors, setErrors] = useState<string[]>([]);
+	const { busy, run } = useRequest();
+	const id = useId();
+
+	function submit(event: FormEvent<HTMLFormElement>) {
+		event.preventDefault();
+		const element = event.currentTarget;
+		const password = String(new FormData(element).get("password"));
+		setErrors([]);
+		run(async () => {
+			const result = await send(password);
+			if (result.status === "ok") {
+				element.reset();
+				onDone(result.data);
+			} else if (result.status === "anonymous") {
+				// This Oturum ended elsewhere.
+				setSession(result);
+			} else {
+				setErrors([
+					result.status === "error" ? messages.account.failed : result.message,
+				]);
+			}
+		});
+	}
+
+	return (
+		<form method="post" onSubmit={submit} className="mt-2 flex flex-col gap-2">
+			<Label htmlFor={id}>{messages.account.currentPassword}</Label>
+			<Input
+				id={id}
+				name="password"
+				type="password"
+				autoComplete="current-password"
+				required
+			/>
+			<Problems list={errors} />
+			<Button type="submit" variant={variant} disabled={busy}>
+				{button}
+			</Button>
+		</form>
+	);
+}
+
+/** Hands the browser a file of `data`. */
+function save(data: unknown) {
+	const url = URL.createObjectURL(
+		new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+	);
+	const link = document.createElement("a");
+	link.href = url;
+	link.download = "gtip-tarife-verilerim.json";
+	link.click();
+	// Not at once: some browsers read it after the click returns.
+	setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+function ExportSection({ setSession }: SessionSetter) {
+	const [notice, setNotice] = useState("");
+	const id = useId();
+
+	return (
+		<section aria-labelledby={`${id}-heading`} className="mt-8">
+			<h2 id={`${id}-heading`} className="text-lg font-semibold">
+				{messages.account.exportHeading}
+			</h2>
+			<p className="mt-2 text-sm">{messages.account.exportHint}</p>
+			<ConfirmForm
+				button={messages.account.download}
+				setSession={setSession}
+				send={(password) => {
+					setNotice("");
+					return browserAccount().download(password);
+				}}
+				onDone={(data) => {
+					save(data);
+					setNotice(messages.account.downloaded);
+				}}
+			/>
+			<output className="text-sm">{notice}</output>
+		</section>
+	);
+}
+
+function DeleteSection({
+	setSession,
+	onDeleted,
+}: { onDeleted: () => void } & SessionSetter) {
+	const id = useId();
+
+	return (
+		<section aria-labelledby={`${id}-heading`} className="mt-8">
+			<h2 id={`${id}-heading`} className="text-lg font-semibold">
+				{messages.account.deleteHeading}
+			</h2>
+			<p className="mt-2 text-sm">{messages.account.deleteWarning}</p>
+			<ConfirmForm
+				button={messages.account.delete}
+				variant="destructive"
+				setSession={setSession}
+				send={(password) => browserAccount().remove(password)}
+				onDone={onDeleted}
+			/>
+		</section>
 	);
 }
