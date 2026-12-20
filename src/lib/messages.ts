@@ -136,6 +136,27 @@ export const messages = {
 		sections: "Bölümler",
 		notPublished: "Tarife verisi henüz yayınlanmadı.",
 	},
+	panel: {
+		title: "Yönetim",
+		overview: "Genel bakış",
+		welcome: "İçerik ve üye yönetimi burada yer alacak.",
+		backToSite: "Siteye dön",
+		menu: "Yönetim menüsü",
+		menuHint: "Yönetim panelinin bölümleri",
+		toggle: "Menüyü aç ya da kapat",
+		unavailable: "Yönetim paneline şu an ulaşılamıyor.",
+	},
+	totp: {
+		heading: "Doğrulayıcı uygulama",
+		enter: "Doğrulayıcı uygulamanızdaki 6 haneli kodu girin.",
+		setup:
+			"Kare kodu doğrulayıcı uygulamanızla okutun ya da anahtarı elle girin, sonra parolanızı ve uygulamanın gösterdiği kodu yazın.",
+		qr: "Doğrulayıcı uygulama için kare kod",
+		key: "Anahtar",
+		add: "Kur",
+		added:
+			"Doğrulayıcı uygulama kuruldu. Yönetim paneli için yeniden giriş yapın.",
+	},
 	auth: {
 		account: "Hesap",
 		login: "Giriş yap",

@@ -15,6 +15,8 @@ export type AuthResult =
 	| { status: "authenticated"; email: string }
 	/** A code is on its way; it is entered next. */
 	| { status: "verify" }
+	/** The password was right; the authenticator app's code is next. */
+	| { status: "totp" }
 	/** A password reset code is on its way; entered with the new password. */
 	| { status: "resetCode" }
 	| { status: "anonymous" }
@@ -34,7 +36,13 @@ type Body = {
 		user?: { email?: string };
 		flows?: { id: string; is_pending?: boolean }[];
 	};
-	meta?: { session_token?: string; is_authenticated?: boolean };
+	meta?: {
+		session_token?: string;
+		is_authenticated?: boolean;
+		/** For setting up an authenticator app. */
+		secret?: string;
+		totp_url?: string;
+	};
 	errors?: AuthError[];
 };
 
@@ -92,6 +100,7 @@ export function authClient({ fetch, storage }: Dependencies) {
 				const pending = (id: string) =>
 					body.data?.flows?.some((flow) => flow.id === id && flow.is_pending);
 				if (pending("verify_email")) return { status: "verify" };
+				if (pending("mfa_authenticate")) return { status: "totp" };
 				if (pending("password_reset_by_code")) return { status: "resetCode" };
 				return { status: "anonymous" };
 			}
@@ -126,6 +135,28 @@ export function authClient({ fetch, storage }: Dependencies) {
 
 	return {
 		session,
+		/** The authenticator app's code, after the password. */
+		totp: async (code: string) =>
+			(await send("POST", "auth/2fa/authenticate", { code })).result,
+		/**
+		 * A new key to set up an authenticator app with. Null for anyone who may
+		 * not: not staff, or already set up.
+		 */
+		async newAuthenticator(): Promise<{ secret: string; url: string } | null> {
+			const { json } = await send("GET", "account/authenticators/totp");
+			const { secret, totp_url: url } = json.meta ?? {};
+			return secret && url ? { secret, url } : null;
+		},
+		/** Asks for the password first: allauth wants it entered just now. */
+		async addAuthenticator(
+			password: string,
+			code: string,
+		): Promise<AuthResult | { status: "added" }> {
+			const confirmed = await send("POST", "auth/reauthenticate", { password });
+			if (confirmed.status !== 200) return confirmed.result;
+			const added = await send("POST", "account/authenticators/totp", { code });
+			return added.status === 200 ? { status: "added" } : added.result;
+		},
 		signup: (credentials: Credentials) => anew("auth/signup", credentials),
 		login: (credentials: Credentials) => anew("auth/login", credentials),
 		verify: async (code: string) =>
@@ -187,6 +218,7 @@ export function authErrorMessage({ code, param }: AuthError): string {
 	const known: Record<string, string> = {
 		email_password_mismatch: errors.mismatch,
 		incorrect_code: errors.incorrectCode,
+		rate_limited: rateLimited,
 		password_too_short: errors.tooShort,
 		password_too_long: errors.tooLong,
 		password_too_common: errors.tooCommon,

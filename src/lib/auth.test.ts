@@ -55,7 +55,56 @@ const loggedIn = (token?: string) => ({
 });
 const credentials = { email: "uye@example.com", password: "p" };
 
+const codeNeeded = (token: string) => ({
+	status: 401,
+	body: {
+		data: { flows: [{ id: "mfa_authenticate", is_pending: true }] },
+		meta: { session_token: token, is_authenticated: false },
+	},
+});
+
 describe("authClient", () => {
+	it("asks for the authenticator code after the password", async () => {
+		const { client, sent } = setup([codeNeeded("t1"), loggedIn("t2")]);
+
+		expect(await client.login(credentials)).toEqual({ status: "totp" });
+		expect(await client.totp("123456")).toEqual({
+			status: "authenticated",
+			email: "uye@example.com",
+		});
+		expect(sent(1)).toEqual({
+			url: "/api/auth/app/v1/auth/2fa/authenticate",
+			method: "POST",
+			token: "t1",
+			body: { code: "123456" },
+		});
+	});
+
+	it("offers a key only where the server does", async () => {
+		const offer = { secret: "KEY", totp_url: "otpauth://totp/a" };
+		const { client } = setup(
+			[{ status: 404, body: { meta: offer } }, { status: 404 }],
+			"t1",
+		);
+
+		expect(await client.newAuthenticator()).toEqual({
+			secret: "KEY",
+			url: "otpauth://totp/a",
+		});
+		expect(await client.newAuthenticator()).toBeNull();
+	});
+
+	it("does not add an authenticator on a wrong password", async () => {
+		const errors = [{ code: "incorrect_password", param: "password" }];
+		const { client, fetch } = setup([{ status: 400, body: { errors } }], "t1");
+
+		expect(await client.addAuthenticator("p", "123456")).toEqual({
+			status: "invalid",
+			errors,
+		});
+		expect(fetch).toHaveBeenCalledTimes(1);
+	});
+
 	it("asks for the code after sign-up and keeps the token", async () => {
 		const { client, storage, sent } = setup([pending("t1")]);
 
