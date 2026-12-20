@@ -1,28 +1,15 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useEffect, useId, useState } from "react";
+import { Problems, problems } from "#/components/problems";
+import { TotpForm } from "#/components/totp-form";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
-import { type AuthResult, authErrorMessage } from "#/lib/auth";
+import type { AuthResult } from "#/lib/auth";
 import { messages } from "#/lib/messages";
 import { browserAuth, useSession } from "#/lib/session";
 
 type Mode = "login" | "signup";
-
-/** What to tell about a result that did not get the visitor further. */
-export function problems(result: AuthResult): string[] {
-	switch (result.status) {
-		case "invalid":
-			return [...new Set(result.errors.map(authErrorMessage))];
-		case "rateLimited":
-			return [messages.auth.rateLimited];
-		case "error":
-		case "gone":
-			return [messages.auth.errors.other];
-		default:
-			return [];
-	}
-}
 
 /** Runs one request at a time; false before the page can handle a submit. */
 export function useRequest() {
@@ -39,23 +26,15 @@ export function useRequest() {
 	return { busy, run };
 }
 
-export function Problems({ list }: { list: string[] }) {
-	return (
-		<div role="alert" className="mt-3 text-sm font-medium">
-			{list.map((problem) => (
-				<p key={problem}>{problem}</p>
-			))}
-		</div>
-	);
-}
-
 /** Login and sign-up; both go on to the code, on this same screen. */
 export function AuthPage({ mode }: { mode: Mode }) {
 	const { session, setSession } = useSession();
 	const heading =
 		session?.status === "verify"
 			? messages.auth.verifyHeading
-			: messages.auth[mode];
+			: session?.status === "totp"
+				? messages.totp.heading
+				: messages.auth[mode];
 
 	return (
 		<main className="mx-auto max-w-sm px-4 py-6 sm:p-8">
@@ -69,6 +48,8 @@ export function AuthPage({ mode }: { mode: Mode }) {
 				</p>
 			) : session?.status === "verify" ? (
 				<CodeForm setSession={setSession} />
+			) : session?.status === "totp" ? (
+				<TotpForm setSession={setSession} />
 			) : (
 				<CredentialsForm mode={mode} setSession={setSession} />
 			)}
@@ -95,7 +76,7 @@ function CredentialsForm({ mode, setSession }: { mode: Mode } & SessionSetter) {
 		run(async () => {
 			const result = await browserAuth()[mode](credentials);
 			setErrors(problems(result));
-			if (result.status === "verify" || result.status === "authenticated") {
+			if (["verify", "totp", "authenticated"].includes(result.status)) {
 				setSession(result);
 			}
 			if (result.status === "authenticated") await navigate({ to: "/" });

@@ -195,6 +195,8 @@ export function recents({
 /** Who a session makes of this browser; nothing while that is unknown. */
 export function roleOf(status: string | undefined): Role | undefined {
 	if (status === "authenticated") return "member";
-	if (status === "anonymous" || status === "verify") return "visitor";
+	if (status === "anonymous" || status === "verify" || status === "totp") {
+		return "visitor";
+	}
 	return undefined;
 }

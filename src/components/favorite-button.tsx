@@ -31,6 +31,7 @@ function ForSession({ code }: { code: string }) {
 			return <MemberStar code={code} email={session.email} />;
 		case "anonymous":
 		case "verify":
+		case "totp":
 			return <GuestStar />;
 		default:
 			return null;

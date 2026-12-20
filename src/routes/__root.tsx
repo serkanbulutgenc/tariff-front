@@ -1,17 +1,20 @@
 import { TanStackDevtools } from "@tanstack/react-devtools";
-import type { QueryClient } from "@tanstack/react-query";
+import { type QueryClient, useQuery } from "@tanstack/react-query";
 import {
 	createRootRouteWithContext,
 	HeadContent,
 	Scripts,
+	useRouterState,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { SiteFooter } from "../components/site-footer";
 import { SiteHeader } from "../components/site-header";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
+import { yoneticiQuery } from "../lib/admin";
 import { metaQuery } from "../lib/api/queries";
 import { membershipQuery } from "../lib/membership";
 import { messages } from "../lib/messages";
+import { useSession } from "../lib/session";
 import { readTheme } from "../lib/theme-store";
 import appCss from "../styles.css?url";
 
@@ -53,6 +56,15 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 
 function RootDocument({ children }: { children: React.ReactNode }) {
 	const theme = readTheme();
+	const path = useRouterState({ select: (state) => state.location.pathname });
+	// Only read: the panel asks. Its Sidebar takes the whole window, in place of
+	// the site's header and footer; anyone else gets the usual 404 page.
+	const { data: yonetici } = useQuery({ ...yoneticiQuery(), enabled: false });
+	const { session } = useSession();
+	const panel =
+		session?.status === "authenticated" &&
+		yonetici?.email === session.email &&
+		/^\/yonetim(?!\/kurulum)(\/|$)/.test(path);
 
 	return (
 		<html lang="tr" data-theme={theme ?? undefined}>
@@ -66,11 +78,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				>
 					{messages.app.skipToContent}
 				</a>
-				<SiteHeader theme={theme} />
+				{!panel && <SiteHeader theme={theme} />}
 				<div id="icerik" tabIndex={-1} className="flex-1">
 					{children}
 				</div>
-				<SiteFooter />
+				{!panel && <SiteFooter />}
 				<TanStackDevtools
 					config={{
 						position: "bottom-right",

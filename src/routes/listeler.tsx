@@ -17,6 +17,7 @@ import {
 import type { MeResult, SavedRecord } from "#/lib/me";
 import { membershipQuery } from "#/lib/membership";
 import { messages } from "#/lib/messages";
+import { roleOf } from "#/lib/recent";
 import { pageCount, parseSearchParams } from "#/lib/search";
 import { pageHead } from "#/lib/seo";
 import { sessionKey, useSession } from "#/lib/session";
@@ -58,7 +59,7 @@ function ListsPage() {
 					listId={liste}
 					page={sayfa}
 				/>
-			) : session?.status === "anonymous" || session?.status === "verify" ? (
+			) : roleOf(session?.status) === "visitor" ? (
 				<p className="mt-4">
 					{messages.lists.invite}{" "}
 					<Link to="/kayit" className="underline">

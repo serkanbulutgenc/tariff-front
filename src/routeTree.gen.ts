@@ -22,9 +22,13 @@ import { Route as ParolaSifirlaRouteImport } from './routes/parola-sifirla'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SonZiyaretlerRouteImport } from './routes/son-ziyaretler'
+import { Route as YonetimRouteImport } from './routes/yonetim'
 import { Route as BolumNoRouteImport } from './routes/bolum.$no'
 import { Route as SitemapsFileRouteImport } from './routes/sitemaps.$file'
 import { Route as TarifeKodRouteImport } from './routes/tarife.$kod'
+import { Route as YonetimPanelRouteImport } from './routes/yonetim._panel'
+import { Route as YonetimKurulumRouteImport } from './routes/yonetim.kurulum'
+import { Route as YonetimPanelIndexRouteImport } from './routes/yonetim._panel.index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -91,6 +95,11 @@ const SonZiyaretlerRoute = SonZiyaretlerRouteImport.update({
   path: '/son-ziyaretler',
   getParentRoute: () => rootRouteImport,
 } as any)
+const YonetimRoute = YonetimRouteImport.update({
+  id: '/yonetim',
+  path: '/yonetim',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BolumNoRoute = BolumNoRouteImport.update({
   id: '/bolum/$no',
   path: '/bolum/$no',
@@ -105,6 +114,20 @@ const TarifeKodRoute = TarifeKodRouteImport.update({
   id: '/tarife/$kod',
   path: '/tarife/$kod',
   getParentRoute: () => rootRouteImport,
+} as any)
+const YonetimPanelRoute = YonetimPanelRouteImport.update({
+  id: '/_panel',
+  getParentRoute: () => YonetimRoute,
+} as any)
+const YonetimKurulumRoute = YonetimKurulumRouteImport.update({
+  id: '/kurulum',
+  path: '/kurulum',
+  getParentRoute: () => YonetimRoute,
+} as any)
+const YonetimPanelIndexRoute = YonetimPanelIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => YonetimPanelRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -121,9 +144,12 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/son-ziyaretler': typeof SonZiyaretlerRoute
+  '/yonetim': typeof YonetimRouteWithChildren
   '/bolum/$no': typeof BolumNoRoute
   '/sitemaps/$file': typeof SitemapsFileRoute
   '/tarife/$kod': typeof TarifeKodRoute
+  '/yonetim/kurulum': typeof YonetimKurulumRoute
+  '/yonetim/': typeof YonetimPanelIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -139,9 +165,11 @@ export interface FileRoutesByTo {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/son-ziyaretler': typeof SonZiyaretlerRoute
+  '/yonetim': typeof YonetimPanelIndexRoute
   '/bolum/$no': typeof BolumNoRoute
   '/sitemaps/$file': typeof SitemapsFileRoute
   '/tarife/$kod': typeof TarifeKodRoute
+  '/yonetim/kurulum': typeof YonetimKurulumRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -158,9 +186,13 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/son-ziyaretler': typeof SonZiyaretlerRoute
+  '/yonetim': typeof YonetimRouteWithChildren
   '/bolum/$no': typeof BolumNoRoute
   '/sitemaps/$file': typeof SitemapsFileRoute
   '/tarife/$kod': typeof TarifeKodRoute
+  '/yonetim/_panel': typeof YonetimPanelRouteWithChildren
+  '/yonetim/kurulum': typeof YonetimKurulumRoute
+  '/yonetim/_panel/': typeof YonetimPanelIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -178,9 +210,12 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/son-ziyaretler'
+    | '/yonetim'
     | '/bolum/$no'
     | '/sitemaps/$file'
     | '/tarife/$kod'
+    | '/yonetim/kurulum'
+    | '/yonetim/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -196,9 +231,11 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/son-ziyaretler'
+    | '/yonetim'
     | '/bolum/$no'
     | '/sitemaps/$file'
     | '/tarife/$kod'
+    | '/yonetim/kurulum'
   id:
     | '__root__'
     | '/'
@@ -214,9 +251,13 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/son-ziyaretler'
+    | '/yonetim'
     | '/bolum/$no'
     | '/sitemaps/$file'
     | '/tarife/$kod'
+    | '/yonetim/_panel'
+    | '/yonetim/kurulum'
+    | '/yonetim/_panel/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -233,6 +274,7 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SonZiyaretlerRoute: typeof SonZiyaretlerRoute
+  YonetimRoute: typeof YonetimRouteWithChildren
   BolumNoRoute: typeof BolumNoRoute
   SitemapsFileRoute: typeof SitemapsFileRoute
   TarifeKodRoute: typeof TarifeKodRoute
@@ -331,6 +373,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SonZiyaretlerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/yonetim': {
+      id: '/yonetim'
+      path: '/yonetim'
+      fullPath: '/yonetim'
+      preLoaderRoute: typeof YonetimRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/bolum/$no': {
       id: '/bolum/$no'
       path: '/bolum/$no'
@@ -352,8 +401,54 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TarifeKodRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/yonetim/_panel': {
+      id: '/yonetim/_panel'
+      path: ''
+      fullPath: '/yonetim'
+      preLoaderRoute: typeof YonetimPanelRouteImport
+      parentRoute: typeof YonetimRoute
+    }
+    '/yonetim/kurulum': {
+      id: '/yonetim/kurulum'
+      path: '/kurulum'
+      fullPath: '/yonetim/kurulum'
+      preLoaderRoute: typeof YonetimKurulumRouteImport
+      parentRoute: typeof YonetimRoute
+    }
+    '/yonetim/_panel/': {
+      id: '/yonetim/_panel/'
+      path: '/'
+      fullPath: '/yonetim/'
+      preLoaderRoute: typeof YonetimPanelIndexRouteImport
+      parentRoute: typeof YonetimPanelRoute
+    }
   }
 }
+
+interface YonetimPanelRouteChildren {
+  YonetimPanelIndexRoute: typeof YonetimPanelIndexRoute
+}
+
+const YonetimPanelRouteChildren: YonetimPanelRouteChildren = {
+  YonetimPanelIndexRoute: YonetimPanelIndexRoute,
+}
+
+const YonetimPanelRouteWithChildren = YonetimPanelRoute._addFileChildren(
+  YonetimPanelRouteChildren,
+)
+
+interface YonetimRouteChildren {
+  YonetimPanelRoute: typeof YonetimPanelRouteWithChildren
+  YonetimKurulumRoute: typeof YonetimKurulumRoute
+}
+
+const YonetimRouteChildren: YonetimRouteChildren = {
+  YonetimPanelRoute: YonetimPanelRouteWithChildren,
+  YonetimKurulumRoute: YonetimKurulumRoute,
+}
+
+const YonetimRouteWithChildren =
+  YonetimRoute._addFileChildren(YonetimRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -369,6 +464,7 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SonZiyaretlerRoute: SonZiyaretlerRoute,
+  YonetimRoute: YonetimRouteWithChildren,
   BolumNoRoute: BolumNoRoute,
   SitemapsFileRoute: SitemapsFileRoute,
   TarifeKodRoute: TarifeKodRoute,

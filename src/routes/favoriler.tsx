@@ -10,6 +10,7 @@ import {
 } from "#/lib/favorites";
 import { membershipQuery } from "#/lib/membership";
 import { messages } from "#/lib/messages";
+import { roleOf } from "#/lib/recent";
 import { pageCount, parseSearchParams } from "#/lib/search";
 import { pageHead } from "#/lib/seo";
 import { sessionKey, useSession } from "#/lib/session";
@@ -41,7 +42,7 @@ function FavoritesPage() {
 			<h1 className="text-2xl font-bold">{messages.favorites.heading}</h1>
 			{session?.status === "authenticated" ? (
 				<Favorites email={session.email} page={sayfa} />
-			) : session?.status === "anonymous" || session?.status === "verify" ? (
+			) : roleOf(session?.status) === "visitor" ? (
 				<p className="mt-4">
 					{messages.favorites.invite}{" "}
 					<Link to="/kayit" className="underline">

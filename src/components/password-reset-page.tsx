@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { type FormEvent, useId, useState } from "react";
-import { Problems, problems, useRequest } from "#/components/auth-page";
+import { useRequest } from "#/components/auth-page";
+import { Problems, problems } from "#/components/problems";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
