@@ -1,0 +1,520 @@
+import { useForm, useStore } from "@tanstack/react-form";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link, useBlocker, useNavigate } from "@tanstack/react-router";
+import { X } from "lucide-react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { YaziStatus } from "#/components/panel/yazi-list";
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogTitle,
+	AlertDialogTrigger,
+} from "#/components/ui/alert-dialog";
+import { Button } from "#/components/ui/button";
+import { Input } from "#/components/ui/input";
+import { Label } from "#/components/ui/label";
+import { Textarea } from "#/components/ui/textarea";
+import { apiClient } from "#/lib/api/client";
+import { messages } from "#/lib/messages";
+import { formatCode, normalizeCode } from "#/lib/tariff";
+import {
+	browserYazilar,
+	content,
+	coverProblem,
+	formatDate,
+	formValues,
+	payload,
+	savable,
+	sourceUrlProblem,
+	titleProblem,
+	type Yazi,
+	type YaziInput,
+	yaziKey,
+	yaziListKey,
+	yaziQuery,
+} from "#/lib/yazi";
+
+/** How long after the last change the Yazı is saved. */
+const AUTOSAVE_MS = 1000;
+
+export function YaziEditor({ id }: { id: number }) {
+	const { data, error } = useQuery(yaziQuery(id));
+	if (data) return <Editor key={id} yazi={data} />;
+	if (!error) return null;
+	return (
+		<>
+			<p role="alert">{error.message}</p>
+			<BackToList />
+		</>
+	);
+}
+
+function BackToList() {
+	return (
+		<Link to="/yonetim/yazilar" className="mt-4 inline-block text-sm underline">
+			{messages.yazi.backToList}
+		</Link>
+	);
+}
+
+type Write = { publish: boolean; body: YaziInput };
+
+function Editor({ yazi }: { yazi: Yazi }) {
+	const queryClient = useQueryClient();
+	const navigate = useNavigate();
+	const [initial] = useState(() => formValues(yazi));
+	const form = useForm({ defaultValues: initial });
+	const values = useStore(form.store, (state) => state.values);
+	// What the server last took, as sent: it may tidy what it keeps.
+	const [saved, setSaved] = useState(() => JSON.stringify(content(initial)));
+	const current = JSON.stringify(content(values));
+	const dirty = current !== saved;
+	const valid = savable(values);
+	const deleted = useRef(false);
+	// One at a time, in the order asked for.
+	const scope = { id: `yazi-${yazi.id}` };
+
+	/** `slug` is the server's when the request was made. */
+	function written(next: Yazi, body: YaziInput, slug: string) {
+		queryClient.setQueryData(yaziKey(next.id), next);
+		queryClient.invalidateQueries({ queryKey: yaziListKey });
+		const { slug: _, ...sent } = body;
+		setSaved(JSON.stringify(sent));
+		// Unless it has been typed in since.
+		const typed = form.getFieldValue("slug");
+		if (typed === slug || typed === body.slug) {
+			form.setFieldValue("slug", next.slug);
+		}
+	}
+
+	const write = useMutation({
+		scope,
+		mutationFn: ({ publish, body }: Write) =>
+			publish
+				? browserYazilar().publish(yazi.id, body)
+				: browserYazilar().save(yazi.id, body),
+		onMutate: () => ({ slug: yazi.slug }),
+		onSuccess: (next, { body }, context) => written(next, body, context.slug),
+	});
+	const unpublish = useMutation({
+		scope,
+		mutationFn: () => browserYazilar().unpublish(yazi.id),
+		onSuccess: (next) => {
+			queryClient.setQueryData(yaziKey(next.id), next);
+			queryClient.invalidateQueries({ queryKey: yaziListKey });
+		},
+	});
+	const remove = useMutation({
+		scope,
+		mutationFn: () => browserYazilar().remove(yazi.id),
+		onSuccess: async () => {
+			deleted.current = true;
+			queryClient.removeQueries({ queryKey: yaziListKey });
+			await navigate({ to: "/yonetim/yazilar" });
+		},
+	});
+	const { mutate } = write;
+
+	// Autosave. A failed save is not repeated until something changes.
+	useEffect(() => {
+		if (current === saved || !valid) return;
+		const timer = setTimeout(() => {
+			mutate({ publish: false, body: JSON.parse(current) });
+		}, AUTOSAVE_MS);
+		return () => clearTimeout(timer);
+	}, [current, saved, valid, mutate]);
+
+	// What the timer has not sent yet goes when the page is left.
+	const unsent = useRef<YaziInput | null>(null);
+	unsent.current = dirty && valid ? content(values) : null;
+	useEffect(
+		() => () => {
+			if (unsent.current && !deleted.current) {
+				mutate({ publish: false, body: unsent.current });
+			}
+		},
+		[mutate],
+	);
+
+	// Only what cannot be saved is worth a question; the rest is being saved.
+	const stuck = dirty && (!valid || write.isError);
+	useBlocker({
+		shouldBlockFn: () =>
+			stuck && !deleted.current && !window.confirm(messages.yazi.leave),
+		enableBeforeUnload: () => dirty,
+	});
+
+	function send(publish: boolean) {
+		mutate({ publish, body: payload(values, yazi.slug) });
+	}
+
+	const locked = yazi.published_at !== null;
+	const failed = write.error ?? unpublish.error ?? remove.error;
+
+	return (
+		<div className="max-w-3xl">
+			<BackToList />
+			<h1 className="mt-2 text-2xl font-bold">{messages.yazi.editHeading}</h1>
+			<div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+				<YaziStatus
+					yazi={{
+						published: yazi.published,
+						has_changes: yazi.published && (yazi.has_changes || dirty),
+					}}
+				/>
+				<output>
+					{write.isPending
+						? messages.yazi.saving
+						: dirty
+							? messages.yazi.notSaved
+							: messages.yazi.saved}
+				</output>
+			</div>
+			<dl className="mt-2 flex flex-wrap gap-x-4 text-sm text-muted-foreground">
+				<div>
+					<dt className="inline">{messages.yazi.publishedAt}: </dt>
+					<dd className="inline">{formatDate(yazi.published_at)}</dd>
+				</div>
+				<div>
+					<dt className="inline">{messages.yazi.updatedAt}: </dt>
+					<dd className="inline">{formatDate(yazi.updated_at)}</dd>
+				</div>
+			</dl>
+
+			<form
+				method="post"
+				noValidate
+				onSubmit={(event) => {
+					event.preventDefault();
+					send(false);
+				}}
+				className="mt-4 flex flex-col gap-4"
+			>
+				<form.Field name="title">
+					{(field) => (
+						<Field
+							label={messages.yazi.fields.title}
+							problem={titleProblem(field.state.value)}
+						>
+							{(props) => (
+								<Input
+									{...props}
+									maxLength={200}
+									value={field.state.value}
+									onBlur={field.handleBlur}
+									onChange={(event) => field.handleChange(event.target.value)}
+								/>
+							)}
+						</Field>
+					)}
+				</form.Field>
+				<form.Field name="slug">
+					{(field) => (
+						<Field
+							label={messages.yazi.fields.slug}
+							hint={locked ? messages.yazi.slugLocked : messages.yazi.slugHint}
+						>
+							{(props) => (
+								<Input
+									{...props}
+									maxLength={200}
+									readOnly={locked}
+									value={field.state.value}
+									onChange={(event) => field.handleChange(event.target.value)}
+									onBlur={() => {
+										field.handleBlur();
+										if (field.state.value !== yazi.slug && valid) send(false);
+									}}
+								/>
+							)}
+						</Field>
+					)}
+				</form.Field>
+				<form.Field name="summary">
+					{(field) => (
+						<Field label={messages.yazi.fields.summary}>
+							{(props) => (
+								<Textarea
+									{...props}
+									maxLength={500}
+									value={field.state.value}
+									onBlur={field.handleBlur}
+									onChange={(event) => field.handleChange(event.target.value)}
+								/>
+							)}
+						</Field>
+					)}
+				</form.Field>
+				<form.Field name="body">
+					{(field) => (
+						<Field
+							label={messages.yazi.fields.body}
+							hint={messages.yazi.bodyHint}
+						>
+							{(props) => (
+								<Textarea
+									{...props}
+									className="min-h-64 font-mono"
+									maxLength={200_000}
+									value={field.state.value}
+									onBlur={field.handleBlur}
+									onChange={(event) => field.handleChange(event.target.value)}
+								/>
+							)}
+						</Field>
+					)}
+				</form.Field>
+				<form.Field name="cover_image">
+					{(field) => (
+						<Field
+							label={messages.yazi.fields.cover}
+							problem={coverProblem(field.state.value)}
+						>
+							{(props) => (
+								<Input
+									{...props}
+									maxLength={500}
+									value={field.state.value}
+									onBlur={field.handleBlur}
+									onChange={(event) => field.handleChange(event.target.value)}
+								/>
+							)}
+						</Field>
+					)}
+				</form.Field>
+				<form.Field name="source_url">
+					{(field) => (
+						<Field
+							label={messages.yazi.fields.sourceUrl}
+							problem={sourceUrlProblem(field.state.value)}
+						>
+							{(props) => (
+								<Input
+									{...props}
+									type="url"
+									maxLength={1000}
+									value={field.state.value}
+									onBlur={field.handleBlur}
+									onChange={(event) => field.handleChange(event.target.value)}
+								/>
+							)}
+						</Field>
+					)}
+				</form.Field>
+				<form.Field name="codes">
+					{(field) => (
+						<LinkedCodes
+							linked={yazi.codes}
+							codes={field.state.value}
+							onChange={(codes) => field.handleChange(codes)}
+						/>
+					)}
+				</form.Field>
+			</form>
+
+			{failed && (
+				<p role="alert" className="mt-4 text-sm font-medium">
+					{failed.message}
+				</p>
+			)}
+			<div className="mt-6 flex flex-wrap gap-2">
+				<Button
+					type="button"
+					disabled={
+						// Not while saving: the writes queue, and a click that
+						// blurs the slug would be lost.
+						!valid || (yazi.published && !yazi.has_changes && !dirty)
+					}
+					onClick={() => send(true)}
+				>
+					{yazi.published ? messages.yazi.update : messages.yazi.publish}
+				</Button>
+				{dirty && write.isError && (
+					<Button
+						type="button"
+						variant="outline"
+						disabled={!valid}
+						onClick={() => send(false)}
+					>
+						{messages.error.retry}
+					</Button>
+				)}
+				{yazi.published && (
+					<Button
+						type="button"
+						variant="outline"
+						disabled={unpublish.isPending}
+						onClick={() => unpublish.mutate()}
+					>
+						{messages.yazi.unpublish}
+					</Button>
+				)}
+				<AlertDialog>
+					<AlertDialogTrigger asChild>
+						<Button type="button" variant="destructive">
+							{messages.yazi.delete}
+						</Button>
+					</AlertDialogTrigger>
+					<AlertDialogContent>
+						<AlertDialogTitle>{messages.yazi.deleteTitle}</AlertDialogTitle>
+						<AlertDialogDescription>
+							{messages.yazi.deleteWarning}
+						</AlertDialogDescription>
+						<AlertDialogFooter>
+							<AlertDialogCancel>{messages.yazi.cancel}</AlertDialogCancel>
+							<AlertDialogAction onClick={() => remove.mutate()}>
+								{messages.yazi.confirmDelete}
+							</AlertDialogAction>
+						</AlertDialogFooter>
+					</AlertDialogContent>
+				</AlertDialog>
+			</div>
+		</div>
+	);
+}
+
+/** A label, its control, and what to say under it. */
+function Field({
+	label,
+	hint,
+	problem,
+	children,
+}: {
+	label: string;
+	hint?: string;
+	problem?: string;
+	children: (props: {
+		id: string;
+		"aria-invalid": boolean;
+		"aria-describedby": string | undefined;
+	}) => ReactNode;
+}) {
+	const id = useId();
+	const note = problem ?? hint;
+
+	return (
+		<div className="flex flex-col gap-2">
+			<Label htmlFor={id}>{label}</Label>
+			{children({
+				id,
+				"aria-invalid": problem !== undefined,
+				"aria-describedby": note ? `${id}-note` : undefined,
+			})}
+			{note && (
+				<p id={`${id}-note`} className="text-sm text-muted-foreground">
+					{note}
+				</p>
+			)}
+		</div>
+	);
+}
+
+/** The Kods a Yazı is linked to. Only one that exists can be added. */
+function LinkedCodes({
+	linked,
+	codes,
+	onChange,
+}: {
+	linked: Yazi["codes"];
+	codes: string[];
+	onChange: (codes: string[]) => void;
+}) {
+	const id = useId();
+	const [typed, setTyped] = useState("");
+	// Names of the Kods added since the last save.
+	const [added, setAdded] = useState<Record<string, string>>({});
+	const latest = useRef(codes);
+	latest.current = codes;
+	const find = useMutation({
+		mutationFn: async (code: string) => {
+			const { data, response } = await apiClient().GET(
+				"/api/v1/nodes/{code}/",
+				{ params: { path: { code } }, signal: AbortSignal.timeout(10_000) },
+			);
+			if (data) return data;
+			throw new Error(
+				response.status === 404
+					? messages.yazi.unknownCode
+					: messages.yazi.failed,
+			);
+		},
+		onSuccess: (node) => {
+			setAdded((names) => ({ ...names, [node.code]: node.name }));
+			setTyped("");
+			if (!latest.current.includes(node.code)) {
+				onChange([...latest.current, node.code]);
+			}
+		},
+	});
+
+	function add() {
+		const code = normalizeCode(typed);
+		if (code) find.mutate(code);
+	}
+
+	const nameOf = (code: string) =>
+		added[code] ?? linked.find((kod) => kod.code === code)?.name;
+
+	return (
+		<div className="flex flex-col gap-2">
+			<Label htmlFor={id}>{messages.yazi.fields.codes}</Label>
+			{codes.length > 0 && (
+				<ul
+					className="flex flex-col gap-1"
+					aria-label={messages.yazi.fields.codes}
+				>
+					{codes.map((code) => (
+						<li key={code} className="flex items-center gap-2 text-sm">
+							<span className="font-mono">{formatCode(code)}</span>
+							<span className="min-w-0 flex-1">
+								{nameOf(code) ?? messages.yazi.vanishedCode}
+							</span>
+							<Button
+								type="button"
+								variant="ghost"
+								size="icon-sm"
+								aria-label={`${formatCode(code)} ${messages.yazi.removeCode}`}
+								onClick={() => onChange(codes.filter((c) => c !== code))}
+							>
+								<X aria-hidden="true" />
+							</Button>
+						</li>
+					))}
+				</ul>
+			)}
+			<div className="flex gap-2">
+				<Input
+					id={id}
+					inputMode="numeric"
+					value={typed}
+					onChange={(event) => {
+						setTyped(event.target.value);
+						find.reset();
+					}}
+					onKeyDown={(event) => {
+						if (event.key !== "Enter") return;
+						event.preventDefault();
+						add();
+					}}
+				/>
+				<Button
+					type="button"
+					variant="outline"
+					disabled={!normalizeCode(typed) || find.isPending}
+					onClick={add}
+				>
+					{messages.yazi.addCode}
+				</Button>
+			</div>
+			{find.error && (
+				<p role="alert" className="text-sm font-medium">
+					{find.error.message}
+				</p>
+			)}
+		</div>
+	);
+}

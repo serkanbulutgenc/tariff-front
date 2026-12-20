@@ -1,0 +1,226 @@
+/**
+ * The panel's side of /api/v1/yonetim/yazilar/. Call it in the browser only; the
+ * SSR server has no token.
+ */
+import { queryOptions } from "@tanstack/react-query";
+import createClient from "openapi-fetch";
+import type { components, paths } from "./api/schema.gen";
+import { TOKEN_KEY } from "./auth";
+import { messages } from "./messages";
+
+export type Yazi = components["schemas"]["YaziOut"];
+export type YaziSummary = components["schemas"]["YaziSummary"];
+export type YaziPage = components["schemas"]["YaziPage"];
+export type YaziInput = components["schemas"]["YaziIn"];
+
+/** The fields that the form holds. */
+export type YaziValues = {
+	title: string;
+	summary: string;
+	body: string;
+	cover_image: string;
+	source_url: string;
+	codes: string[];
+	slug: string;
+};
+
+export const formValues = (yazi: Yazi): YaziValues => ({
+	title: yazi.title,
+	summary: yazi.summary,
+	body: yazi.body,
+	cover_image: yazi.cover_image,
+	source_url: yazi.source_url,
+	codes: yazi.codes.map(({ code }) => code),
+	slug: yazi.slug,
+});
+
+/** What autosave sends: all but the slug, which is not saved while typed. */
+export function content({ slug: _, ...fields }: YaziValues): YaziInput {
+	return fields;
+}
+
+/** The request body; the slug only if it was changed from the server's. */
+export function payload(values: YaziValues, serverSlug: string): YaziInput {
+	return values.slug === serverSlug
+		? content(values)
+		: { ...content(values), slug: values.slug };
+}
+
+function isWebUrl(value: string): boolean {
+	return /^https?:\/\/[^\s/]+\.[^\s]*$/i.test(value.trim());
+}
+
+export const titleProblem = (title: string) =>
+	title.trim() ? undefined : messages.yazi.problems.title;
+
+export const sourceUrlProblem = (url: string) =>
+	!url.trim() || isWebUrl(url) ? undefined : messages.yazi.problems.url;
+
+export const coverProblem = (url: string) =>
+	/^\/(?![/\\])/.test(url.trim())
+		? undefined
+		: sourceUrlProblem(url) && messages.yazi.problems.cover;
+
+/** Whether the server would accept these, as far as the browser can tell. */
+export const savable = (values: YaziValues) =>
+	!titleProblem(values.title) &&
+	!sourceUrlProblem(values.source_url) &&
+	!coverProblem(values.cover_image);
+
+export class YaziError extends Error {
+	constructor(
+		readonly status: number,
+		readonly code: string,
+		message: string,
+	) {
+		super(message);
+	}
+}
+
+type Dependencies = {
+	/** Empty in a browser: the API is on the page's own origin. */
+	baseUrl: string;
+	fetch: (request: Request) => Promise<Response>;
+	storage: Pick<Storage, "getItem">;
+};
+
+type Reply<T> = {
+	data?: T;
+	error?: {
+		code?: string;
+		message?: string;
+		details?: { [key: string]: unknown }[] | null;
+	};
+	response: Response;
+};
+
+/** How pydantic starts the message of a validator written here. */
+const OWN_DETAIL = "Value error, ";
+
+type Options = { headers: Record<string, string>; signal: AbortSignal };
+
+export function yaziClient({ baseUrl, fetch, storage }: Dependencies) {
+	const api = createClient<paths>({ baseUrl, fetch });
+
+	/** Throws a YaziError with something to tell. */
+	async function send<T>(
+		request: (options: Options) => Promise<Reply<T>>,
+	): Promise<T> {
+		let reply: Reply<T>;
+		try {
+			reply = await request({
+				headers: { "X-Session-Token": storage.getItem(TOKEN_KEY) ?? "" },
+				signal: AbortSignal.timeout(20_000),
+			});
+		} catch {
+			throw new YaziError(0, "unreachable", messages.yazi.failed);
+		}
+		const { response, data, error } = reply;
+		if (response.ok) return data as T;
+		// Only the API's own explanations are in Turkish; pydantic's are not.
+		const detail = String(error?.details?.[0]?.msg ?? "");
+		const message = detail.startsWith(OWN_DETAIL)
+			? detail.slice(OWN_DETAIL.length)
+			: error?.message;
+		throw new YaziError(
+			response.status,
+			error?.code ?? "",
+			// The guard's 404: the Oturum is no longer a Yönetici's.
+			error?.code === "not_found"
+				? messages.yazi.noAccess
+				: message || messages.yazi.failed,
+		);
+	}
+
+	const path = (id: number) => ({ path: { yazi_id: id } });
+
+	return {
+		list: (page: number) =>
+			send<YaziPage>((options) =>
+				api.GET("/api/v1/yonetim/yazilar/", {
+					params: { query: { page } },
+					...options,
+				}),
+			),
+		get: (id: number) =>
+			send<Yazi>((options) =>
+				api.GET("/api/v1/yonetim/yazilar/{yazi_id}/", {
+					params: path(id),
+					...options,
+				}),
+			),
+		create: (title: string) =>
+			send<Yazi>((options) =>
+				api.POST("/api/v1/yonetim/yazilar/", { body: { title }, ...options }),
+			),
+		save: (id: number, body: YaziInput) =>
+			send<Yazi>((options) =>
+				api.PUT("/api/v1/yonetim/yazilar/{yazi_id}/", {
+					params: path(id),
+					body,
+					...options,
+				}),
+			),
+		publish: (id: number, body: YaziInput) =>
+			send<Yazi>((options) =>
+				api.POST("/api/v1/yonetim/yazilar/{yazi_id}/publish/", {
+					params: path(id),
+					body,
+					...options,
+				}),
+			),
+		unpublish: (id: number) =>
+			send<Yazi>((options) =>
+				api.POST("/api/v1/yonetim/yazilar/{yazi_id}/unpublish/", {
+					params: path(id),
+					...options,
+				}),
+			),
+		remove: (id: number) =>
+			send<void>((options) =>
+				api.DELETE("/api/v1/yonetim/yazilar/{yazi_id}/", {
+					params: path(id),
+					...options,
+				}),
+			),
+	};
+}
+
+export const browserYazilar = () =>
+	yaziClient({
+		baseUrl: "",
+		fetch: (request) => window.fetch(request),
+		storage: window.localStorage,
+	});
+
+export const yaziListKey = ["yonetim", "yazilar"];
+export const yaziKey = (id: number) => ["yonetim", "yazi", id];
+
+export const yaziListQuery = (page: number) =>
+	queryOptions({
+		queryKey: [...yaziListKey, page],
+		queryFn: () => browserYazilar().list(page),
+		staleTime: 0,
+		gcTime: 0,
+		retry: false,
+	});
+
+/** Read once: the form is the newer of the two while it is open. */
+export const yaziQuery = (id: number) =>
+	queryOptions({
+		queryKey: yaziKey(id),
+		queryFn: () => browserYazilar().get(id),
+		staleTime: Number.POSITIVE_INFINITY,
+		gcTime: 0,
+		refetchOnWindowFocus: false,
+		refetchOnReconnect: false,
+		retry: false,
+	});
+
+const dates = new Intl.DateTimeFormat("tr-TR", {
+	dateStyle: "medium",
+	timeStyle: "short",
+});
+
+export const formatDate = (value: string | null) =>
+	value ? dates.format(new Date(value)) : "—";
