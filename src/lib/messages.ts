@@ -103,6 +103,8 @@ export const messages = {
 					drive:
 						"Veritabanının yedeği, yurt dışında bulunan Google Drive'da şifreli olarak tutulur.",
 					mail: "Doğrulama kodu, parola sıfırlama ve Hesap bildirimi e-postaları GoDaddy'nin e-posta hizmeti aracılığıyla gönderilir; bunun için e-posta adresiniz ve iletinin içeriği GoDaddy'ye aktarılır.",
+					errors:
+						"Sitede bir hata oluştuğunda sunucularımız hata kaydını yurt dışındaki Sentry hizmetine (Avrupa Birliği, Almanya) gönderir; kullanıcı bilgisi, çerezler ve istek içeriği gönderilmeden önce çıkarılır.",
 					mailAbroad:
 						"GoDaddy, Amerika Birleşik Devletleri merkezli bir şirkettir ve verileri ülkeler arasında aktarabileceğini belirtir; dolayısıyla veriler yurt dışına aktarılır.",
 				},
