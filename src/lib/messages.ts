@@ -65,8 +65,7 @@ export const messages = {
 			controller: {
 				heading: "Veri sorumlusu ve iletişim",
 				body: {
-					controller:
-						"Veri sorumlusu, siteyi işleten gerçek kişidir (şirket kurulursa şirket): <VERİ-SORUMLUSU>.",
+					controller: "Veri sorumlusu: GtipTr.net.",
 					contact: "İletişim e-postası: bilgi@gtiptr.net.",
 					requests:
 						"Kişisel verilerinizle ilgili erişim, silme ve düzeltme başvurularınızı bu adrese gönderebilirsiniz; 30 gün içinde yanıtlanır.",
@@ -84,7 +83,7 @@ export const messages = {
 					complaint:
 						"Başvurunuz reddedilirse, yanıt yetersiz bulunursa ya da süresinde yanıtlanmazsa Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsiniz: yanıtı öğrendiğiniz tarihten itibaren 30 gün ve her durumda başvuru tarihinden itibaren 60 gün içinde.",
 					transfer:
-						"Yedekleme, e-posta gönderimi ve hata takibi için veriler yurt dışındaki hizmet sağlayıcılara aktarılır; ayrıntılar “Yedekler ve yurt dışı” bölümündedir. Aktarımın dayanağı (KVKK m.9): <AKTARIM-DAYANAĞI>.",
+						"Sunucu barındırma, yedekleme, e-posta gönderimi ve hata takibi için veriler yurt dışındaki hizmet sağlayıcılara aktarılır; ayrıntılar “Yedekler ve yurt dışı” bölümündedir. Aktarımın dayanağı (KVKK m.9): <AKTARIM-DAYANAĞI>.",
 				},
 			},
 			retention: {
@@ -107,6 +106,8 @@ export const messages = {
 			backups: {
 				heading: "Yedekler ve yurt dışı",
 				body: {
+					server:
+						"Sitenin sunucusu yurt dışındadır; Hesap verileriniz bu sunucudaki veritabanında tutulur.",
 					drive:
 						"Veritabanının yedeği, yurt dışında bulunan Google Drive'da şifreli olarak tutulur.",
 					mail: "Doğrulama kodu, parola sıfırlama ve Hesap bildirimi e-postaları GoDaddy'nin e-posta hizmeti aracılığıyla gönderilir; bunun için e-posta adresiniz ve iletinin içeriği GoDaddy'ye aktarılır.",
