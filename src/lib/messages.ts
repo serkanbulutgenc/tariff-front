@@ -65,8 +65,7 @@ export const messages = {
 			controller: {
 				heading: "Veri sorumlusu ve iletişim",
 				body: {
-					controller:
-						"Veri sorumlusu, siteyi işleten gerçek kişidir (şirket kurulursa şirket): <VERİ-SORUMLUSU>.",
+					controller: "Veri sorumlusu: GtipTr.net.",
 					contact: "İletişim e-postası: bilgi@gtiptr.net.",
 					requests:
 						"Kişisel verilerinizle ilgili erişim, silme ve düzeltme başvurularınızı bu adrese gönderebilirsiniz; 30 gün içinde yanıtlanır.",
@@ -75,9 +74,16 @@ export const messages = {
 			legal: {
 				heading: "Hukuki sebep ve haklarınız",
 				body: {
-					basis: "<HUKUKİ-SEBEP>",
-					rights: "<İLGİLİ-KİŞİ-HAKLARI>",
-					transfer: "<YURT-DIŞI-AKTARIM-AÇIKLAMASI>",
+					basis:
+						"E-posta adresiniz, parolanızın özeti, Favorileriniz, Listeleriniz ve Son Ziyaretleriniz, kayıt formu ve sitedeki işlemleriniz yoluyla elektronik ortamda toplanır. Bunlar, Hesabınızı açmak ve üyelik özelliklerini sunmak için, bir sözleşmenin kurulması ve ifası sebebine (KVKK m.5/2-c) dayanarak işlenir.",
+					security:
+						"Kötüye kullanımı sınırlamak için kayıt, giriş ve parola sıfırlama denemelerinde IP adresiniz bir deneme sayacında en çok 1 saat tutulur; hataları gidermek için de teknik hata kayıtları tutulur. Bunlar meşru menfaat sebebine (KVKK m.5/2-f) dayanarak işlenir.",
+					rights:
+						"KVKK'nın 11. maddesine göre; verilerinizin işlenip işlenmediğini öğrenme, işlenmişse bilgi isteme, işlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme, yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilme, eksik veya yanlış işlenmişse düzeltilmesini, silinmesini veya yok edilmesini ve bu işlemlerin aktarılan üçüncü kişilere bildirilmesini isteme, yalnızca otomatik sistemlerle analiz sonucu aleyhinize çıkan bir sonuca itiraz etme ve kanuna aykırı işleme nedeniyle uğradığınız zararın giderilmesini isteme haklarına sahipsiniz.",
+					complaint:
+						"Başvurunuz reddedilirse, yanıt yetersiz bulunursa ya da süresinde yanıtlanmazsa Kişisel Verileri Koruma Kurulu'na şikâyette bulunabilirsiniz: yanıtı öğrendiğiniz tarihten itibaren 30 gün ve her durumda başvuru tarihinden itibaren 60 gün içinde.",
+					transfer:
+						"Sunucu barındırma, yedekleme, e-posta gönderimi ve hata takibi için veriler yurt dışındaki hizmet sağlayıcılara aktarılır; ayrıntılar “Yedekler ve yurt dışı” bölümündedir. Aktarımın dayanağı (KVKK m.9): <AKTARIM-DAYANAĞI>.",
 				},
 			},
 			retention: {
@@ -100,6 +106,8 @@ export const messages = {
 			backups: {
 				heading: "Yedekler ve yurt dışı",
 				body: {
+					server:
+						"Sitenin sunucusu yurt dışındadır; Hesap verileriniz bu sunucudaki veritabanında tutulur.",
 					drive:
 						"Veritabanının yedeği, yurt dışında bulunan Google Drive'da şifreli olarak tutulur.",
 					mail: "Doğrulama kodu, parola sıfırlama ve Hesap bildirimi e-postaları GoDaddy'nin e-posta hizmeti aracılığıyla gönderilir; bunun için e-posta adresiniz ve iletinin içeriği GoDaddy'ye aktarılır.",
