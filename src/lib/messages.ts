@@ -102,9 +102,9 @@ export const messages = {
 				body: {
 					drive:
 						"Veritabanının yedeği, yurt dışında bulunan Google Drive'da şifreli olarak tutulur.",
-					mail: "Doğrulama kodu, parola sıfırlama ve Hesap bildirimi e-postaları Brevo (Sendinblue SAS, Paris, Fransa) aracılığıyla gönderilir; bunun için e-posta adresiniz ve iletinin içeriği Brevo'ya aktarılır.",
+					mail: "Doğrulama kodu, parola sıfırlama ve Hesap bildirimi e-postaları GoDaddy'nin e-posta hizmeti aracılığıyla gönderilir; bunun için e-posta adresiniz ve iletinin içeriği GoDaddy'ye aktarılır.",
 					mailAbroad:
-						"Brevo, verileri Avrupa Birliği'ndeki sunucularda sakladığını, bazı verilerin Amerika Birleşik Devletleri ve Hindistan gibi ülkelere de aktarılabileceğini belirtir. Bu ülkelerin hepsi Türkiye dışındadır; dolayısıyla veriler yurt dışına aktarılır.",
+						"GoDaddy, Amerika Birleşik Devletleri merkezli bir şirkettir ve verileri ülkeler arasında aktarabileceğini belirtir; dolayısıyla veriler yurt dışına aktarılır.",
 				},
 			},
 			storage: {
