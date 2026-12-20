@@ -158,7 +158,13 @@ export function authClient({ fetch, storage }: Dependencies) {
 			return added.status === 200 ? { status: "added" } : added.result;
 		},
 		signup: (credentials: Credentials) => anew("auth/signup", credentials),
-		login: (credentials: Credentials) => anew("auth/login", credentials),
+		async login(credentials: Credentials): Promise<AuthResult> {
+			const result = await anew("auth/login", credentials);
+			// The password was right, yet nothing follows: the Hesap is disabled.
+			return result.status === "anonymous"
+				? { status: "invalid", errors: [{ code: "account_inactive" }] }
+				: result;
+		},
 		verify: async (code: string) =>
 			(await send("POST", "auth/email/verify", { key: code })).result,
 		resend: async () => (await send("POST", "auth/email/verify/resend")).result,
@@ -227,6 +233,7 @@ export function authErrorMessage({ code, param }: AuthError): string {
 		incorrect_password: errors.wrongPassword,
 		duplicate_email: errors.sameEmail,
 		email_taken: errors.emailTaken,
+		account_inactive: errors.inactive,
 		required: errors.required,
 	};
 	return known[code] ?? errors.other;

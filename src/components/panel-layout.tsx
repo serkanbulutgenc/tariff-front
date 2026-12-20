@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, Outlet, useNavigate } from "@tanstack/react-router";
-import { LayoutDashboard } from "lucide-react";
+import { LayoutDashboard, Users } from "lucide-react";
 import { useState } from "react";
 import { NotFound } from "#/components/fallbacks";
 import { Button } from "#/components/ui/button";
@@ -87,6 +87,14 @@ function Panel({ yonetici }: { yonetici: Yonetici }) {
 											<Link to="/yonetim" activeOptions={{ exact: true }}>
 												<LayoutDashboard aria-hidden="true" />
 												<span>{messages.panel.overview}</span>
+											</Link>
+										</SidebarMenuButton>
+									</SidebarMenuItem>
+									<SidebarMenuItem>
+										<SidebarMenuButton asChild>
+											<Link to="/yonetim/uyeler">
+												<Users aria-hidden="true" />
+												<span>{messages.uyeler.heading}</span>
 											</Link>
 										</SidebarMenuButton>
 									</SidebarMenuItem>

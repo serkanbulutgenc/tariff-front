@@ -207,6 +207,20 @@ const resetPending = (token?: string) => ({
 	},
 });
 const anonymous = { status: 401, body: { meta: { is_authenticated: false } } };
+describe("a disabled Hesap", () => {
+	it("is said so: the password was right and nothing follows", async () => {
+		const { client } = setup([anonymous]);
+
+		expect(await client.login(credentials)).toEqual({
+			status: "invalid",
+			errors: [{ code: "account_inactive" }],
+		});
+		expect(authErrorMessage({ code: "account_inactive" })).toBe(
+			"Bu Hesap devre dışı bırakılmış.",
+		);
+	});
+});
+
 const addresses = (...data: { email: string; verified: boolean }[]) => ({
 	status: 200,
 	body: { data },
