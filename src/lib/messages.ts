@@ -157,6 +157,32 @@ export const messages = {
 		added:
 			"Doğrulayıcı uygulama kuruldu. Yönetim paneli için yeniden giriş yapın.",
 	},
+	uyeler: {
+		heading: "Üyeler",
+		searchLabel: "E-posta ile ara",
+		/** Follows how many. */
+		count: "Üye",
+		empty: "Üye bulunamadı.",
+		joinedAt: "Kayıt tarihi",
+		lastLogin: "Son giriş",
+		never: "—",
+		status: "Durum",
+		statuses: {
+			active: "Etkin",
+			unverified: "Doğrulanmamış",
+			disabled: "Devre dışı",
+		},
+		actions: "İşlemler",
+		disable: "Devre dışı bırak",
+		enable: "Yeniden aç",
+		delete: "Sil",
+		deleteTitle: "Hesap silinsin mi?",
+		deleteWarning:
+			"Hesap, kayıtlı her şeyi ve bütün oturumlarıyla kalıcı olarak silinir; bu işlem geri alınamaz.",
+		confirmDelete: "Kalıcı olarak sil",
+		failed: "İşlem tamamlanamadı. Biraz sonra yeniden deneyin.",
+		noAccess: "Yönetici oturumunuz sona ermiş. Yeniden giriş yapın.",
+	},
 	auth: {
 		account: "Hesap",
 		login: "Giriş yap",
@@ -194,6 +220,7 @@ export const messages = {
 			wrongPassword: "Mevcut parola hatalı.",
 			sameEmail: "Bu adres zaten hesabınızın adresi.",
 			emailTaken: "Bu e-posta adresi kullanılamıyor.",
+			inactive: "Bu Hesap devre dışı bırakılmış.",
 			other: "İstek işlenemedi, lütfen yeniden deneyin.",
 		},
 	},
