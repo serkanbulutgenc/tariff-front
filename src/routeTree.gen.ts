@@ -29,6 +29,7 @@ import { Route as TarifeKodRouteImport } from './routes/tarife.$kod'
 import { Route as YonetimPanelRouteImport } from './routes/yonetim._panel'
 import { Route as YonetimKurulumRouteImport } from './routes/yonetim.kurulum'
 import { Route as YonetimPanelIndexRouteImport } from './routes/yonetim._panel.index'
+import { Route as YonetimPanelTarifeRouteImport } from './routes/yonetim._panel.tarife'
 import { Route as YonetimPanelUyelerRouteImport } from './routes/yonetim._panel.uyeler'
 import { Route as YonetimPanelYazilarIndexRouteImport } from './routes/yonetim._panel.yazilar.index'
 import { Route as YonetimPanelYazilarIdRouteImport } from './routes/yonetim._panel.yazilar.$id'
@@ -132,6 +133,11 @@ const YonetimPanelIndexRoute = YonetimPanelIndexRouteImport.update({
   path: '/',
   getParentRoute: () => YonetimPanelRoute,
 } as any)
+const YonetimPanelTarifeRoute = YonetimPanelTarifeRouteImport.update({
+  id: '/tarife',
+  path: '/tarife',
+  getParentRoute: () => YonetimPanelRoute,
+} as any)
 const YonetimPanelUyelerRoute = YonetimPanelUyelerRouteImport.update({
   id: '/uyeler',
   path: '/uyeler',
@@ -168,6 +174,7 @@ export interface FileRoutesByFullPath {
   '/sitemaps/$file': typeof SitemapsFileRoute
   '/tarife/$kod': typeof TarifeKodRoute
   '/yonetim/kurulum': typeof YonetimKurulumRoute
+  '/yonetim/tarife': typeof YonetimPanelTarifeRoute
   '/yonetim/uyeler': typeof YonetimPanelUyelerRoute
   '/yonetim/': typeof YonetimPanelIndexRoute
   '/yonetim/yazilar/$id': typeof YonetimPanelYazilarIdRoute
@@ -192,6 +199,7 @@ export interface FileRoutesByTo {
   '/sitemaps/$file': typeof SitemapsFileRoute
   '/tarife/$kod': typeof TarifeKodRoute
   '/yonetim/kurulum': typeof YonetimKurulumRoute
+  '/yonetim/tarife': typeof YonetimPanelTarifeRoute
   '/yonetim/uyeler': typeof YonetimPanelUyelerRoute
   '/yonetim/yazilar/$id': typeof YonetimPanelYazilarIdRoute
   '/yonetim/yazilar': typeof YonetimPanelYazilarIndexRoute
@@ -217,6 +225,7 @@ export interface FileRoutesById {
   '/tarife/$kod': typeof TarifeKodRoute
   '/yonetim/_panel': typeof YonetimPanelRouteWithChildren
   '/yonetim/kurulum': typeof YonetimKurulumRoute
+  '/yonetim/_panel/tarife': typeof YonetimPanelTarifeRoute
   '/yonetim/_panel/uyeler': typeof YonetimPanelUyelerRoute
   '/yonetim/_panel/': typeof YonetimPanelIndexRoute
   '/yonetim/_panel/yazilar/$id': typeof YonetimPanelYazilarIdRoute
@@ -243,6 +252,7 @@ export interface FileRouteTypes {
     | '/sitemaps/$file'
     | '/tarife/$kod'
     | '/yonetim/kurulum'
+    | '/yonetim/tarife'
     | '/yonetim/uyeler'
     | '/yonetim/'
     | '/yonetim/yazilar/$id'
@@ -267,6 +277,7 @@ export interface FileRouteTypes {
     | '/sitemaps/$file'
     | '/tarife/$kod'
     | '/yonetim/kurulum'
+    | '/yonetim/tarife'
     | '/yonetim/uyeler'
     | '/yonetim/yazilar/$id'
     | '/yonetim/yazilar'
@@ -291,6 +302,7 @@ export interface FileRouteTypes {
     | '/tarife/$kod'
     | '/yonetim/_panel'
     | '/yonetim/kurulum'
+    | '/yonetim/_panel/tarife'
     | '/yonetim/_panel/uyeler'
     | '/yonetim/_panel/'
     | '/yonetim/_panel/yazilar/$id'
@@ -459,6 +471,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof YonetimPanelIndexRouteImport
       parentRoute: typeof YonetimPanelRoute
     }
+    '/yonetim/_panel/tarife': {
+      id: '/yonetim/_panel/tarife'
+      path: '/tarife'
+      fullPath: '/yonetim/tarife'
+      preLoaderRoute: typeof YonetimPanelTarifeRouteImport
+      parentRoute: typeof YonetimPanelRoute
+    }
     '/yonetim/_panel/uyeler': {
       id: '/yonetim/_panel/uyeler'
       path: '/uyeler'
@@ -484,6 +503,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface YonetimPanelRouteChildren {
+  YonetimPanelTarifeRoute: typeof YonetimPanelTarifeRoute
   YonetimPanelUyelerRoute: typeof YonetimPanelUyelerRoute
   YonetimPanelIndexRoute: typeof YonetimPanelIndexRoute
   YonetimPanelYazilarIdRoute: typeof YonetimPanelYazilarIdRoute
@@ -491,6 +511,7 @@ interface YonetimPanelRouteChildren {
 }
 
 const YonetimPanelRouteChildren: YonetimPanelRouteChildren = {
+  YonetimPanelTarifeRoute: YonetimPanelTarifeRoute,
   YonetimPanelUyelerRoute: YonetimPanelUyelerRoute,
   YonetimPanelIndexRoute: YonetimPanelIndexRoute,
   YonetimPanelYazilarIdRoute: YonetimPanelYazilarIdRoute,
