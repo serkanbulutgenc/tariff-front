@@ -45,6 +45,35 @@ const job = (extra: Partial<TarifeJob>): TarifeJob => ({
 });
 
 describe("tarifeClient", () => {
+	it("asks to publish with the year typed and the code, with the token", async () => {
+		const { api, fetch } = client(201, { id: 9 });
+
+		await api.publish({ year: 2027, typedYear: "2027", code: "123456" });
+
+		const sent = request(fetch);
+		expect(sent.method).toBe("POST");
+		expect(sent.url).toBe("http://site/api/v1/yonetim/tarife/yayinlar/");
+		expect(sent.headers.get("x-session-token")).toBe("t1");
+		expect(await sent.json()).toEqual({
+			year: 2027,
+			confirm_year: "2027",
+			code: "123456",
+		});
+	});
+
+	it.each([
+		"bad_code",
+		"year_mismatch",
+		"too_many_codes",
+		"edition_current",
+	])("tells the server's own words for %s", async (code) => {
+		const { api } = client(422, { code, message: "Sunucunun sözü." });
+
+		await expect(
+			api.publish({ year: 2027, typedYear: "2027", code: "123456" }),
+		).rejects.toThrow("Sunucunun sözü.");
+	});
+
 	it("uploads the chosen files as a form, with the token", async () => {
 		const { api, fetch } = client(201, { id: 5 });
 		const tree = new File(['{"tariffs": []}'], "yerel-ad.json");
