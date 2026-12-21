@@ -11,12 +11,29 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AraRouteImport } from './routes/ara'
+import { Route as GirisRouteImport } from './routes/giris'
 import { Route as HakkindaRouteImport } from './routes/hakkinda'
+import { Route as KayitRouteImport } from './routes/kayit'
+import { Route as ProfilRouteImport } from './routes/profil'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as YonetimRouteImport } from './routes/yonetim'
 import { Route as BolumNoRouteImport } from './routes/bolum.$no'
+import { Route as ProfilIndexRouteImport } from './routes/profil.index'
+import { Route as ProfilAyarlarRouteImport } from './routes/profil.ayarlar'
+import { Route as ProfilHesaplamalarRouteImport } from './routes/profil.hesaplamalar'
+import { Route as ProfilListelerRouteImport } from './routes/profil.listeler'
+import { Route as ProfilYazilarRouteImport } from './routes/profil.yazilar'
 import { Route as SitemapsFileRouteImport } from './routes/sitemaps.$file'
 import { Route as TarifeKodRouteImport } from './routes/tarife.$kod'
+import { Route as YazilarIndexRouteImport } from './routes/yazilar.index'
+import { Route as YazilarSlugRouteImport } from './routes/yazilar.$slug'
+import { Route as YonetimIndexRouteImport } from './routes/yonetim.index'
+import { Route as YonetimKullanicilarRouteImport } from './routes/yonetim.kullanicilar'
+import { Route as YonetimVeriRouteImport } from './routes/yonetim.veri'
+import { Route as YonetimYazilarIndexRouteImport } from './routes/yonetim.yazilar.index'
+import { Route as YonetimYazilarIdRouteImport } from './routes/yonetim.yazilar.$id'
+import { Route as YonetimYazilarYeniRouteImport } from './routes/yonetim.yazilar.yeni'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,9 +45,24 @@ const AraRoute = AraRouteImport.update({
   path: '/ara',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GirisRoute = GirisRouteImport.update({
+  id: '/giris',
+  path: '/giris',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HakkindaRoute = HakkindaRouteImport.update({
   id: '/hakkinda',
   path: '/hakkinda',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KayitRoute = KayitRouteImport.update({
+  id: '/kayit',
+  path: '/kayit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfilRoute = ProfilRouteImport.update({
+  id: '/profil',
+  path: '/profil',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -43,10 +75,40 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const YonetimRoute = YonetimRouteImport.update({
+  id: '/yonetim',
+  path: '/yonetim',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BolumNoRoute = BolumNoRouteImport.update({
   id: '/bolum/$no',
   path: '/bolum/$no',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ProfilIndexRoute = ProfilIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ProfilRoute,
+} as any)
+const ProfilAyarlarRoute = ProfilAyarlarRouteImport.update({
+  id: '/ayarlar',
+  path: '/ayarlar',
+  getParentRoute: () => ProfilRoute,
+} as any)
+const ProfilHesaplamalarRoute = ProfilHesaplamalarRouteImport.update({
+  id: '/hesaplamalar',
+  path: '/hesaplamalar',
+  getParentRoute: () => ProfilRoute,
+} as any)
+const ProfilListelerRoute = ProfilListelerRouteImport.update({
+  id: '/listeler',
+  path: '/listeler',
+  getParentRoute: () => ProfilRoute,
+} as any)
+const ProfilYazilarRoute = ProfilYazilarRouteImport.update({
+  id: '/yazilar',
+  path: '/yazilar',
+  getParentRoute: () => ProfilRoute,
 } as any)
 const SitemapsFileRoute = SitemapsFileRouteImport.update({
   id: '/sitemaps/$file',
@@ -58,80 +120,224 @@ const TarifeKodRoute = TarifeKodRouteImport.update({
   path: '/tarife/$kod',
   getParentRoute: () => rootRouteImport,
 } as any)
+const YazilarIndexRoute = YazilarIndexRouteImport.update({
+  id: '/yazilar/',
+  path: '/yazilar/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const YazilarSlugRoute = YazilarSlugRouteImport.update({
+  id: '/yazilar/$slug',
+  path: '/yazilar/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const YonetimIndexRoute = YonetimIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => YonetimRoute,
+} as any)
+const YonetimKullanicilarRoute = YonetimKullanicilarRouteImport.update({
+  id: '/kullanicilar',
+  path: '/kullanicilar',
+  getParentRoute: () => YonetimRoute,
+} as any)
+const YonetimVeriRoute = YonetimVeriRouteImport.update({
+  id: '/veri',
+  path: '/veri',
+  getParentRoute: () => YonetimRoute,
+} as any)
+const YonetimYazilarIndexRoute = YonetimYazilarIndexRouteImport.update({
+  id: '/yazilar/',
+  path: '/yazilar/',
+  getParentRoute: () => YonetimRoute,
+} as any)
+const YonetimYazilarIdRoute = YonetimYazilarIdRouteImport.update({
+  id: '/yazilar/$id',
+  path: '/yazilar/$id',
+  getParentRoute: () => YonetimRoute,
+} as any)
+const YonetimYazilarYeniRoute = YonetimYazilarYeniRouteImport.update({
+  id: '/yazilar/yeni',
+  path: '/yazilar/yeni',
+  getParentRoute: () => YonetimRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ara': typeof AraRoute
+  '/giris': typeof GirisRoute
   '/hakkinda': typeof HakkindaRoute
+  '/kayit': typeof KayitRoute
+  '/profil': typeof ProfilRouteWithChildren
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/yonetim': typeof YonetimRouteWithChildren
   '/bolum/$no': typeof BolumNoRoute
+  '/profil/ayarlar': typeof ProfilAyarlarRoute
+  '/profil/hesaplamalar': typeof ProfilHesaplamalarRoute
+  '/profil/listeler': typeof ProfilListelerRoute
+  '/profil/yazilar': typeof ProfilYazilarRoute
   '/sitemaps/$file': typeof SitemapsFileRoute
   '/tarife/$kod': typeof TarifeKodRoute
+  '/yazilar/$slug': typeof YazilarSlugRoute
+  '/yonetim/kullanicilar': typeof YonetimKullanicilarRoute
+  '/yonetim/veri': typeof YonetimVeriRoute
+  '/profil/': typeof ProfilIndexRoute
+  '/yazilar/': typeof YazilarIndexRoute
+  '/yonetim/': typeof YonetimIndexRoute
+  '/yonetim/yazilar/$id': typeof YonetimYazilarIdRoute
+  '/yonetim/yazilar/yeni': typeof YonetimYazilarYeniRoute
+  '/yonetim/yazilar/': typeof YonetimYazilarIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ara': typeof AraRoute
+  '/giris': typeof GirisRoute
   '/hakkinda': typeof HakkindaRoute
+  '/kayit': typeof KayitRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/bolum/$no': typeof BolumNoRoute
+  '/profil/ayarlar': typeof ProfilAyarlarRoute
+  '/profil/hesaplamalar': typeof ProfilHesaplamalarRoute
+  '/profil/listeler': typeof ProfilListelerRoute
+  '/profil/yazilar': typeof ProfilYazilarRoute
   '/sitemaps/$file': typeof SitemapsFileRoute
   '/tarife/$kod': typeof TarifeKodRoute
+  '/yazilar/$slug': typeof YazilarSlugRoute
+  '/yonetim/kullanicilar': typeof YonetimKullanicilarRoute
+  '/yonetim/veri': typeof YonetimVeriRoute
+  '/profil': typeof ProfilIndexRoute
+  '/yazilar': typeof YazilarIndexRoute
+  '/yonetim': typeof YonetimIndexRoute
+  '/yonetim/yazilar/$id': typeof YonetimYazilarIdRoute
+  '/yonetim/yazilar/yeni': typeof YonetimYazilarYeniRoute
+  '/yonetim/yazilar': typeof YonetimYazilarIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/ara': typeof AraRoute
+  '/giris': typeof GirisRoute
   '/hakkinda': typeof HakkindaRoute
+  '/kayit': typeof KayitRoute
+  '/profil': typeof ProfilRouteWithChildren
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/yonetim': typeof YonetimRouteWithChildren
   '/bolum/$no': typeof BolumNoRoute
+  '/profil/ayarlar': typeof ProfilAyarlarRoute
+  '/profil/hesaplamalar': typeof ProfilHesaplamalarRoute
+  '/profil/listeler': typeof ProfilListelerRoute
+  '/profil/yazilar': typeof ProfilYazilarRoute
   '/sitemaps/$file': typeof SitemapsFileRoute
   '/tarife/$kod': typeof TarifeKodRoute
+  '/yazilar/$slug': typeof YazilarSlugRoute
+  '/yonetim/kullanicilar': typeof YonetimKullanicilarRoute
+  '/yonetim/veri': typeof YonetimVeriRoute
+  '/profil/': typeof ProfilIndexRoute
+  '/yazilar/': typeof YazilarIndexRoute
+  '/yonetim/': typeof YonetimIndexRoute
+  '/yonetim/yazilar/$id': typeof YonetimYazilarIdRoute
+  '/yonetim/yazilar/yeni': typeof YonetimYazilarYeniRoute
+  '/yonetim/yazilar/': typeof YonetimYazilarIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/ara'
+    | '/giris'
     | '/hakkinda'
+    | '/kayit'
+    | '/profil'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/yonetim'
     | '/bolum/$no'
+    | '/profil/ayarlar'
+    | '/profil/hesaplamalar'
+    | '/profil/listeler'
+    | '/profil/yazilar'
     | '/sitemaps/$file'
     | '/tarife/$kod'
+    | '/yazilar/$slug'
+    | '/yonetim/kullanicilar'
+    | '/yonetim/veri'
+    | '/profil/'
+    | '/yazilar/'
+    | '/yonetim/'
+    | '/yonetim/yazilar/$id'
+    | '/yonetim/yazilar/yeni'
+    | '/yonetim/yazilar/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/ara'
+    | '/giris'
     | '/hakkinda'
+    | '/kayit'
     | '/robots.txt'
     | '/sitemap.xml'
     | '/bolum/$no'
+    | '/profil/ayarlar'
+    | '/profil/hesaplamalar'
+    | '/profil/listeler'
+    | '/profil/yazilar'
     | '/sitemaps/$file'
     | '/tarife/$kod'
+    | '/yazilar/$slug'
+    | '/yonetim/kullanicilar'
+    | '/yonetim/veri'
+    | '/profil'
+    | '/yazilar'
+    | '/yonetim'
+    | '/yonetim/yazilar/$id'
+    | '/yonetim/yazilar/yeni'
+    | '/yonetim/yazilar'
   id:
     | '__root__'
     | '/'
     | '/ara'
+    | '/giris'
     | '/hakkinda'
+    | '/kayit'
+    | '/profil'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/yonetim'
     | '/bolum/$no'
+    | '/profil/ayarlar'
+    | '/profil/hesaplamalar'
+    | '/profil/listeler'
+    | '/profil/yazilar'
     | '/sitemaps/$file'
     | '/tarife/$kod'
+    | '/yazilar/$slug'
+    | '/yonetim/kullanicilar'
+    | '/yonetim/veri'
+    | '/profil/'
+    | '/yazilar/'
+    | '/yonetim/'
+    | '/yonetim/yazilar/$id'
+    | '/yonetim/yazilar/yeni'
+    | '/yonetim/yazilar/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AraRoute: typeof AraRoute
+  GirisRoute: typeof GirisRoute
   HakkindaRoute: typeof HakkindaRoute
+  KayitRoute: typeof KayitRoute
+  ProfilRoute: typeof ProfilRouteWithChildren
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  YonetimRoute: typeof YonetimRouteWithChildren
   BolumNoRoute: typeof BolumNoRoute
   SitemapsFileRoute: typeof SitemapsFileRoute
   TarifeKodRoute: typeof TarifeKodRoute
+  YazilarSlugRoute: typeof YazilarSlugRoute
+  YazilarIndexRoute: typeof YazilarIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -150,11 +356,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AraRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/giris': {
+      id: '/giris'
+      path: '/giris'
+      fullPath: '/giris'
+      preLoaderRoute: typeof GirisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/hakkinda': {
       id: '/hakkinda'
       path: '/hakkinda'
       fullPath: '/hakkinda'
       preLoaderRoute: typeof HakkindaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kayit': {
+      id: '/kayit'
+      path: '/kayit'
+      fullPath: '/kayit'
+      preLoaderRoute: typeof KayitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profil': {
+      id: '/profil'
+      path: '/profil'
+      fullPath: '/profil'
+      preLoaderRoute: typeof ProfilRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -171,12 +398,54 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/yonetim': {
+      id: '/yonetim'
+      path: '/yonetim'
+      fullPath: '/yonetim'
+      preLoaderRoute: typeof YonetimRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/bolum/$no': {
       id: '/bolum/$no'
       path: '/bolum/$no'
       fullPath: '/bolum/$no'
       preLoaderRoute: typeof BolumNoRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/profil/': {
+      id: '/profil/'
+      path: '/'
+      fullPath: '/profil/'
+      preLoaderRoute: typeof ProfilIndexRouteImport
+      parentRoute: typeof ProfilRoute
+    }
+    '/profil/ayarlar': {
+      id: '/profil/ayarlar'
+      path: '/ayarlar'
+      fullPath: '/profil/ayarlar'
+      preLoaderRoute: typeof ProfilAyarlarRouteImport
+      parentRoute: typeof ProfilRoute
+    }
+    '/profil/hesaplamalar': {
+      id: '/profil/hesaplamalar'
+      path: '/hesaplamalar'
+      fullPath: '/profil/hesaplamalar'
+      preLoaderRoute: typeof ProfilHesaplamalarRouteImport
+      parentRoute: typeof ProfilRoute
+    }
+    '/profil/listeler': {
+      id: '/profil/listeler'
+      path: '/listeler'
+      fullPath: '/profil/listeler'
+      preLoaderRoute: typeof ProfilListelerRouteImport
+      parentRoute: typeof ProfilRoute
+    }
+    '/profil/yazilar': {
+      id: '/profil/yazilar'
+      path: '/yazilar'
+      fullPath: '/profil/yazilar'
+      preLoaderRoute: typeof ProfilYazilarRouteImport
+      parentRoute: typeof ProfilRoute
     }
     '/sitemaps/$file': {
       id: '/sitemaps/$file'
@@ -192,18 +461,120 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TarifeKodRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/yazilar/': {
+      id: '/yazilar/'
+      path: '/yazilar'
+      fullPath: '/yazilar/'
+      preLoaderRoute: typeof YazilarIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/yazilar/$slug': {
+      id: '/yazilar/$slug'
+      path: '/yazilar/$slug'
+      fullPath: '/yazilar/$slug'
+      preLoaderRoute: typeof YazilarSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/yonetim/': {
+      id: '/yonetim/'
+      path: '/'
+      fullPath: '/yonetim/'
+      preLoaderRoute: typeof YonetimIndexRouteImport
+      parentRoute: typeof YonetimRoute
+    }
+    '/yonetim/kullanicilar': {
+      id: '/yonetim/kullanicilar'
+      path: '/kullanicilar'
+      fullPath: '/yonetim/kullanicilar'
+      preLoaderRoute: typeof YonetimKullanicilarRouteImport
+      parentRoute: typeof YonetimRoute
+    }
+    '/yonetim/veri': {
+      id: '/yonetim/veri'
+      path: '/veri'
+      fullPath: '/yonetim/veri'
+      preLoaderRoute: typeof YonetimVeriRouteImport
+      parentRoute: typeof YonetimRoute
+    }
+    '/yonetim/yazilar/': {
+      id: '/yonetim/yazilar/'
+      path: '/yazilar'
+      fullPath: '/yonetim/yazilar/'
+      preLoaderRoute: typeof YonetimYazilarIndexRouteImport
+      parentRoute: typeof YonetimRoute
+    }
+    '/yonetim/yazilar/$id': {
+      id: '/yonetim/yazilar/$id'
+      path: '/yazilar/$id'
+      fullPath: '/yonetim/yazilar/$id'
+      preLoaderRoute: typeof YonetimYazilarIdRouteImport
+      parentRoute: typeof YonetimRoute
+    }
+    '/yonetim/yazilar/yeni': {
+      id: '/yonetim/yazilar/yeni'
+      path: '/yazilar/yeni'
+      fullPath: '/yonetim/yazilar/yeni'
+      preLoaderRoute: typeof YonetimYazilarYeniRouteImport
+      parentRoute: typeof YonetimRoute
+    }
   }
 }
+
+interface ProfilRouteChildren {
+  ProfilAyarlarRoute: typeof ProfilAyarlarRoute
+  ProfilHesaplamalarRoute: typeof ProfilHesaplamalarRoute
+  ProfilListelerRoute: typeof ProfilListelerRoute
+  ProfilYazilarRoute: typeof ProfilYazilarRoute
+  ProfilIndexRoute: typeof ProfilIndexRoute
+}
+
+const ProfilRouteChildren: ProfilRouteChildren = {
+  ProfilAyarlarRoute: ProfilAyarlarRoute,
+  ProfilHesaplamalarRoute: ProfilHesaplamalarRoute,
+  ProfilListelerRoute: ProfilListelerRoute,
+  ProfilYazilarRoute: ProfilYazilarRoute,
+  ProfilIndexRoute: ProfilIndexRoute,
+}
+
+const ProfilRouteWithChildren =
+  ProfilRoute._addFileChildren(ProfilRouteChildren)
+
+interface YonetimRouteChildren {
+  YonetimKullanicilarRoute: typeof YonetimKullanicilarRoute
+  YonetimVeriRoute: typeof YonetimVeriRoute
+  YonetimIndexRoute: typeof YonetimIndexRoute
+  YonetimYazilarIdRoute: typeof YonetimYazilarIdRoute
+  YonetimYazilarYeniRoute: typeof YonetimYazilarYeniRoute
+  YonetimYazilarIndexRoute: typeof YonetimYazilarIndexRoute
+}
+
+const YonetimRouteChildren: YonetimRouteChildren = {
+  YonetimKullanicilarRoute: YonetimKullanicilarRoute,
+  YonetimVeriRoute: YonetimVeriRoute,
+  YonetimIndexRoute: YonetimIndexRoute,
+  YonetimYazilarIdRoute: YonetimYazilarIdRoute,
+  YonetimYazilarYeniRoute: YonetimYazilarYeniRoute,
+  YonetimYazilarIndexRoute: YonetimYazilarIndexRoute,
+}
+
+const YonetimRouteWithChildren =
+  YonetimRoute._addFileChildren(YonetimRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AraRoute: AraRoute,
+  GirisRoute: GirisRoute,
   HakkindaRoute: HakkindaRoute,
+  KayitRoute: KayitRoute,
+  ProfilRoute: ProfilRouteWithChildren,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  YonetimRoute: YonetimRouteWithChildren,
   BolumNoRoute: BolumNoRoute,
   SitemapsFileRoute: SitemapsFileRoute,
   TarifeKodRoute: TarifeKodRoute,
+  YazilarSlugRoute: YazilarSlugRoute,
+  YazilarIndexRoute: YazilarIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

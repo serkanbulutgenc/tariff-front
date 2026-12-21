@@ -1,7 +1,10 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
+import { Sheet } from "#/components/box";
 import { Calculator } from "#/components/calculator";
+import { RelatedPosts } from "#/components/post-card";
 import { RatesTable } from "#/components/rates-table";
+import { SavePanel } from "#/components/save-panel";
 import { ChildList, TariffPage } from "#/components/tariff-page";
 import { calculationQuery, metaQuery, nodeQuery } from "#/lib/api/queries";
 import {
@@ -20,12 +23,7 @@ import {
 	nodeTitle,
 	pageHead,
 } from "#/lib/seo";
-import {
-	breadcrumbOf,
-	formatCode,
-	fullDefinition,
-	normalizeCode,
-} from "#/lib/tariff";
+import { breadcrumbOf, fullDefinition, normalizeCode } from "#/lib/tariff";
 
 export const Route = createFileRoute("/tarife/$kod")({
 	validateSearch: parseCalculatorSearch,
@@ -82,13 +80,22 @@ function NodePage() {
 		<TariffPage
 			edition={data.edition}
 			crumbs={breadcrumbOf(data.ancestors)}
-			name={
-				<>
-					<span className="font-mono">{formatCode(data.code)}</span> {data.name}
-				</>
-			}
+			code={data.code}
+			name={data.name}
 			definition={fullDefinition(data.ancestors, data.name)}
 			listLabel={messages.tariff.children}
+			aside={
+				<>
+					<SavePanel code={data.code} />
+					<Sheet
+						id="related-heading"
+						label={messages.posts.related}
+						copy="pink"
+					>
+						<RelatedPosts code={data.code} />
+					</Sheet>
+				</>
+			}
 			after={data.rates && <Gtip code={data.code} rates={data.rates} />}
 		>
 			<ChildList rows={data.children} />

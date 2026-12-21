@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { Stamp } from "#/components/box";
 import { metaQuery } from "#/lib/api/queries";
 import { messages } from "#/lib/messages";
 
@@ -10,13 +11,16 @@ export function SiteFooter() {
 	const disclaimer = data?.disclaimer || messages.footer.disclaimerFallback;
 
 	return (
-		<footer className="mt-8 border-t text-sm text-muted-foreground">
-			<p className="mx-auto max-w-3xl px-4 py-6 sm:px-8">
-				{disclaimer}{" "}
-				<Link to="/hakkinda" className="underline">
-					{messages.footer.aboutLink}
-				</Link>
-			</p>
+		<footer className="mt-12 border-t border-input bg-copy-pink text-sm">
+			<div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-6 sm:px-8">
+				<Stamp />
+				<p className="max-w-[70ch] flex-1">
+					{disclaimer}{" "}
+					<Link to="/hakkinda" className="underline">
+						{messages.footer.aboutLink}
+					</Link>
+				</p>
+			</div>
 		</footer>
 	);
 }

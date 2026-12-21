@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-21T18:45:48.824670Z",
+  "title": "Design System: GTİP Tarife Bilgi",
+  "extensions": {
+    "colorMeta": {
+      "ink-blue": {
+        "role": "primary",
+        "displayName": "Ink Blue",
+        "canonical": "oklch(0.27 0.07 265)"
+      },
+      "copy-blue": {
+        "role": "secondary",
+        "displayName": "Blue Copy",
+        "canonical": "oklch(0.93 0.035 240)"
+      },
+      "copy-green": {
+        "role": "secondary",
+        "displayName": "Green Copy",
+        "canonical": "oklch(0.94 0.04 150)"
+      },
+      "copy-pink": {
+        "role": "secondary",
+        "displayName": "Pink Copy",
+        "canonical": "oklch(0.94 0.035 18)"
+      },
+      "stamp-red": {
+        "role": "tertiary",
+        "displayName": "Stamp Red",
+        "canonical": "oklch(0.5 0.19 27)"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "GTİP, rates, amounts."
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "reduced-motion",
+        "value": "transition-duration: 0.01ms",
+        "purpose": "All motion collapses under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Sheet",
+      "kind": "card",
+      "refersTo": "sheet",
+      "description": "Boxed sheet with a tinted label strip.",
+      "html": "<section class=\"ds-sheet\"><div class=\"ds-label\">Gümrük Vergisi oranları</div><div class=\"ds-body\">Diğer Ülkeler %12</div></section>",
+      "css": ".ds-sheet{background:oklch(0.992 0.005 245);border:1px solid oklch(0.8 0.03 255);border-radius:3px;color:oklch(0.27 0.07 265);font-family:Archivo,sans-serif}.ds-label{background:oklch(0.93 0.035 240);padding:8px 16px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid oklch(0.8 0.03 255)}.ds-body{padding:16px}"
+    },
+    {
+      "name": "Comb",
+      "kind": "custom",
+      "refersTo": "sheet",
+      "description": "A GTİP in comb cells.",
+      "html": "<span class=\"ds-comb\"><span>8703</span><span>23</span><span>19</span><span>00</span><span>00</span></span>",
+      "css": ".ds-comb{display:inline-flex;border:1px solid oklch(0.55 0.07 262);border-radius:2px;background:oklch(0.992 0.005 245);color:oklch(0.27 0.07 265);font-family:'JetBrains Mono',monospace;font-weight:700;letter-spacing:.04em}.ds-comb span{padding:3px 9px}.ds-comb span+span{border-left:1px solid oklch(0.8 0.03 255)}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Main action.",
+      "html": "<button class=\"ds-btn\">Hesapla</button>",
+      "css": ".ds-btn{height:40px;padding:8px 16px;border:0;border-radius:2px;background:oklch(0.37 0.13 265);color:oklch(0.985 0.005 250);font:600 14px Archivo,sans-serif}.ds-btn:hover{opacity:.9}.ds-btn:focus-visible{outline:2px solid oklch(0.48 0.16 265);outline-offset:2px}"
+    },
+    {
+      "name": "Stamp",
+      "kind": "chip",
+      "refersTo": "sheet",
+      "description": "Informational-only stamp.",
+      "html": "<span class=\"ds-stamp\">Bilgi amaçlıdır</span>",
+      "css": ".ds-stamp{display:inline-block;border:2px solid oklch(0.5 0.19 27);border-radius:2px;color:oklch(0.5 0.19 27);padding:2px 8px;font:800 12px Archivo,sans-serif;letter-spacing:.1em;text-transform:uppercase;transform:rotate(-2deg)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Declaration Set",
+    "overview": "A customs declaration comes as a set of copies: pale blue, green and pink, each boxed into labelled cells. This system keeps that grammar and makes it work as a screen.",
+    "keyCharacteristics": [
+      "Hairline-boxed sheets with small-caps label strips; square corners.",
+      "Three copy tints, each tied to a job, never decorative.",
+      "GTİP codes always in comb cells or monospace, with tabular figures.",
+      "A stamp marks every figure as informational.",
+      "Dense, scannable tables; no shadows."
+    ],
+    "rules": [
+      {
+        "name": "The Copy Rule",
+        "body": "A tint means a job: blue reads, green calculates, pink warns or publishes. Never use a tint for decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Red Rule",
+        "body": "Red belongs to the stamp and to destruction. It is never an accent.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do tint a sheet's label strip by its job (blue, green, pink).",
+      "Do set codes, rates and amounts in JetBrains Mono with tabular figures.",
+      "Do keep destructive actions alone, below the content they affect, outlined until hovered.",
+      "Do label every page that runs on synthetic data with the \"Örnek veri\" note."
+    ],
+    "donts": [
+      "Don't add shadows, gradients or glass.",
+      "Don't put official-looking form numbers or seals on any sheet.",
+      "Don't use red for anything but the stamp and destruction.",
+      "Don't nest sheets inside sheets."
+    ]
+  }
+}
