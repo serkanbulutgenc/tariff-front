@@ -18,7 +18,10 @@ export function Sheet({
 	children,
 	className,
 	bodyClassName,
+	as: Heading = "h2",
 }: {
+	/** The page's own title is an h1; every other sheet is an h2. */
+	as?: "h1" | "h2";
 	id: string;
 	label: ReactNode;
 	copy?: Copy;
@@ -35,9 +38,12 @@ export function Sheet({
 			aria-labelledby={id}
 		>
 			<div className="sheet-label">
-				<h2 id={id} className="text-xs font-bold tracking-[0.06em] uppercase">
+				<Heading
+					id={id}
+					className="text-xs font-bold tracking-[0.06em] uppercase"
+				>
 					{label}
-				</h2>
+				</Heading>
 				{aside}
 			</div>
 			<div className={cn("p-4 sm:p-5", bodyClassName)}>{children}</div>
@@ -94,3 +100,32 @@ export const pageClass = "mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8";
 
 export const linkClass =
 	"underline decoration-input underline-offset-4 hover:decoration-current";
+
+export const pageNarrowClass =
+	"mx-auto w-full max-w-3xl px-4 py-6 sm:px-8 sm:py-8";
+
+/**
+ * A form cell: a hairline box with its small-caps label in the top-left
+ * corner and the control inside, as on a declaration form.
+ */
+export function Field({
+	label,
+	htmlFor,
+	hint,
+	children,
+}: {
+	label: ReactNode;
+	htmlFor: string;
+	hint?: ReactNode;
+	children: ReactNode;
+}) {
+	return (
+		<div>
+			<div className="field">
+				<label htmlFor={htmlFor}>{label}</label>
+				{children}
+			</div>
+			{hint && <p className="mt-1 text-sm text-muted-foreground">{hint}</p>}
+		</div>
+	);
+}

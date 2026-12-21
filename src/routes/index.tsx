@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { pageClass, Sheet, Stamp } from "#/components/box";
+import { pageClass, Sheet } from "#/components/box";
 import { PostCard } from "#/components/post-card";
 import { sectionsQuery } from "#/lib/api/queries";
 import { messages } from "#/lib/messages";
@@ -34,14 +34,13 @@ function Home() {
 		<main className={pageClass}>
 			<header className="mb-6 flex flex-wrap items-end justify-between gap-4">
 				<div>
-					<p className="text-sm text-muted-foreground">
-						{messages.tariff.edition}: {data.edition}
-					</p>
-					<h1 className="mt-1 text-3xl font-extrabold sm:text-4xl">
+					<h1 className="text-3xl font-extrabold sm:text-4xl">
 						{messages.home.heading}
 					</h1>
+					<p className="mt-1 text-sm text-muted-foreground">
+						{messages.tariff.edition}: {data.edition}
+					</p>
 				</div>
-				<Stamp />
 			</header>
 			<div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
 				<Sheet id="sections-heading" label={messages.home.sections}>

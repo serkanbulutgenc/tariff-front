@@ -1,10 +1,10 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { AccountMenu } from "#/components/account-menu";
 import { SearchForm } from "#/components/search-form";
+import { ThemeSelect } from "#/components/theme-select";
 import { messages } from "#/lib/messages";
 import { parseSearchParams } from "#/lib/search";
-import { parseTheme, type Theme } from "#/lib/theme";
-import { chooseTheme } from "#/lib/theme-store";
+import type { Theme } from "#/lib/theme";
 
 const navLink =
 	"rounded-md px-2 py-1.5 text-sm font-semibold underline-offset-8 hover:underline aria-[current=page]:underline";
@@ -38,20 +38,9 @@ export function SiteHeader({ theme }: { theme: Theme | null }) {
 					</Link>
 				</nav>
 				<div className="ml-auto flex flex-wrap items-center gap-3">
-					<label className="flex items-center gap-2 text-sm">
-						<span className="sr-only sm:not-sr-only">
-							{messages.theme.label}
-						</span>
-						<select
-							className="h-9 rounded-md border border-input bg-card px-2 text-sm"
-							defaultValue={theme ?? "system"}
-							onChange={(event) => chooseTheme(parseTheme(event.target.value))}
-						>
-							<option value="system">{messages.theme.system}</option>
-							<option value="light">{messages.theme.light}</option>
-							<option value="dark">{messages.theme.dark}</option>
-						</select>
-					</label>
+					<div className="hidden sm:block">
+						<ThemeSelect theme={theme} />
+					</div>
 					<AccountMenu />
 				</div>
 				{/* A row of its own, so that it has room on a narrow screen. */}

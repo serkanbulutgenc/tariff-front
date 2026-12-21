@@ -23,6 +23,7 @@ function PostPage() {
 
 	return (
 		<main className={pageClass}>
+			<title>{`${post.title} | ${messages.app.title}`}</title>
 			<Link to="/yazilar" className="text-sm underline">
 				{messages.posts.back}
 			</Link>

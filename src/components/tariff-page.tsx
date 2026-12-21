@@ -36,13 +36,13 @@ export function TariffPage({
 			<div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
 				<div className="min-w-0 space-y-6">
 					<header>
-						<p className="text-sm text-muted-foreground">
-							{messages.tariff.edition}: {edition}
-						</p>
-						{code && <Comb code={code} className="mt-2 text-lg sm:text-xl" />}
+						{code && <Comb code={code} className="text-lg sm:text-xl" />}
 						<h1 className="mt-2 max-w-[40ch] text-2xl font-extrabold sm:text-3xl">
 							{name}
 						</h1>
+						<p className="mt-1 text-sm text-muted-foreground">
+							{messages.tariff.edition}: {edition}
+						</p>
 						{definition && (
 							<p className="mt-3 max-w-[70ch]">
 								<span className="font-semibold">

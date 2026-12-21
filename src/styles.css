@@ -227,3 +227,40 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+/* A form cell. Unlayered, so that it wins over the control's own utilities. */
+.field {
+  border: 1px solid var(--input);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  padding: 0.3rem 0.65rem 0.15rem;
+}
+.field:focus-within {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.field > label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.field input,
+.field select {
+  display: block;
+  width: 100%;
+  height: 2rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+  outline: none;
+  font-size: 1rem;
+}
+.field input:focus-visible,
+.field select:focus-visible {
+  box-shadow: none;
+}

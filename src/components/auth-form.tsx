@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useId, useState } from "react";
-import { labelClass, MockNote, pageClass, Sheet } from "#/components/box";
+import { Field, MockNote, pageNarrowClass, Sheet } from "#/components/box";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { messages } from "#/lib/messages";
@@ -19,11 +19,12 @@ export function AuthForm({
 	const text = messages.auth;
 
 	return (
-		<main className={`${pageClass} max-w-lg`}>
+		<main className={`${pageNarrowClass} max-w-lg`}>
 			<Sheet
 				id={`${id}-heading`}
 				label={register ? text.registerHeading : text.loginHeading}
 				copy="blue"
+				as="h1"
 			>
 				<form
 					className="space-y-4"
@@ -41,17 +42,11 @@ export function AuthForm({
 					}}
 				>
 					{register && (
-						<div>
-							<label htmlFor={`${id}-name`} className={labelClass}>
-								{text.name}
-							</label>
+						<Field label={text.name} htmlFor={`${id}-name`}>
 							<Input id={`${id}-name`} name="name" autoComplete="name" />
-						</div>
+						</Field>
 					)}
-					<div>
-						<label htmlFor={`${id}-email`} className={labelClass}>
-							{text.email}
-						</label>
+					<Field label={text.email} htmlFor={`${id}-email`}>
 						<Input
 							id={`${id}-email`}
 							name="email"
@@ -60,11 +55,12 @@ export function AuthForm({
 							aria-invalid={error}
 							aria-describedby={error ? `${id}-error` : undefined}
 						/>
-					</div>
-					<div>
-						<label htmlFor={`${id}-password`} className={labelClass}>
-							{text.password}
-						</label>
+					</Field>
+					<Field
+						label={text.password}
+						htmlFor={`${id}-password`}
+						hint={<span id={`${id}-hint`}>{text.passwordHint}</span>}
+					>
 						<Input
 							id={`${id}-password`}
 							name="password"
@@ -73,10 +69,7 @@ export function AuthForm({
 							aria-invalid={error}
 							aria-describedby={`${id}-hint`}
 						/>
-						<p id={`${id}-hint`} className="mt-1 text-sm text-muted-foreground">
-							{text.passwordHint}
-						</p>
-					</div>
+					</Field>
 					{error && (
 						<p
 							id={`${id}-error`}

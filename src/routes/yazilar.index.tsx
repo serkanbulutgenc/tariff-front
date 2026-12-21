@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { labelClass, MockNote, pageClass, Sheet } from "#/components/box";
+import { Field, MockNote, pageClass, Sheet } from "#/components/box";
 import { PostCard } from "#/components/post-card";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
@@ -44,7 +44,7 @@ function Posts() {
 					{shown.length === 0 ? (
 						<p>{messages.posts.empty}</p>
 					) : (
-						<ul className="space-y-6">
+						<ul className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
 							{shown.map((post) => (
 								<li key={post.id}>
 									<PostCard post={post} />
@@ -55,22 +55,21 @@ function Posts() {
 				</Sheet>
 				<Sheet
 					id="posts-filter"
-					label={messages.posts.filterLabel}
+					label={messages.posts.filterHeading}
 					className="self-start"
 				>
 					<form method="get" action="/yazilar" className="space-y-3">
-						<label htmlFor="kod" className={labelClass}>
-							{messages.posts.filterLabel}
-						</label>
-						<Input
-							id="kod"
-							name="kod"
-							inputMode="numeric"
-							defaultValue={kod}
-							placeholder={messages.posts.filterPlaceholder}
-						/>
+						<Field label={messages.posts.filterLabel} htmlFor="kod">
+							<Input
+								id="kod"
+								name="kod"
+								inputMode="numeric"
+								defaultValue={kod}
+								placeholder={messages.posts.filterPlaceholder}
+							/>
+						</Field>
 						<div className="flex gap-2">
-							<Button type="submit">{messages.search.submit}</Button>
+							<Button type="submit">{messages.posts.filterSubmit}</Button>
 							{kod && (
 								<Link
 									to="/yazilar"

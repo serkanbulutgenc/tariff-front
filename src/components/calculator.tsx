@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useId } from "react";
-import { labelClass, Sheet, Stamp, selectClass } from "#/components/box";
+import { Field, Sheet, Stamp } from "#/components/box";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { calculationQuery } from "#/lib/api/queries";
@@ -60,14 +60,10 @@ export function Calculator({
 						action={`/tarife/${code}#hesap`}
 						className="grid gap-4 sm:grid-cols-2"
 					>
-						<div>
-							<label htmlFor={`${id}-group`} className={labelClass}>
-								{text.group}
-							</label>
+						<Field label={text.group} htmlFor={`${id}-group`}>
 							<select
 								id={`${id}-group`}
 								name="grup"
-								className={selectClass}
 								defaultValue={selectedGroup(offered, search.grup)}
 							>
 								{offered.map((group) => (
@@ -76,11 +72,8 @@ export function Calculator({
 									</option>
 								))}
 							</select>
-						</div>
-						<div>
-							<label htmlFor={`${id}-cif`} className={labelClass}>
-								{text.cif}
-							</label>
+						</Field>
+						<Field label={text.cif} htmlFor={`${id}-cif`}>
 							<Input
 								id={`${id}-cif`}
 								name="cif"
@@ -89,15 +82,11 @@ export function Calculator({
 								maxLength={MAX_VALUE_LENGTH}
 								defaultValue={search.cif}
 							/>
-						</div>
-						<div>
-							<label htmlFor={`${id}-kdv`} className={labelClass}>
-								{text.kdvRate}
-							</label>
+						</Field>
+						<Field label={text.kdvRate} htmlFor={`${id}-kdv`}>
 							<select
 								id={`${id}-kdv`}
 								name="kdv"
-								className={selectClass}
 								defaultValue={
 									meta.kdv_rates.includes(search.kdv ?? "")
 										? search.kdv
@@ -110,11 +99,8 @@ export function Calculator({
 									</option>
 								))}
 							</select>
-						</div>
-						<div>
-							<label htmlFor={`${id}-igv`} className={labelClass}>
-								{text.igvRate}
-							</label>
+						</Field>
+						<Field label={text.igvRate} htmlFor={`${id}-igv`}>
 							<Input
 								id={`${id}-igv`}
 								name="igv"
@@ -122,7 +108,7 @@ export function Calculator({
 								maxLength={MAX_VALUE_LENGTH}
 								defaultValue={search.igv}
 							/>
-						</div>
+						</Field>
 						<div className="sm:col-span-2">
 							<Button type="submit">{text.submit}</Button>
 						</div>

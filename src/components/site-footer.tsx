@@ -1,10 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Stamp } from "#/components/box";
+import { ThemeSelect } from "#/components/theme-select";
 import { metaQuery } from "#/lib/api/queries";
 import { messages } from "#/lib/messages";
+import type { Theme } from "#/lib/theme";
 
-export function SiteFooter() {
+export function SiteFooter({ theme }: { theme: Theme | null }) {
 	// The wording is the API's. This runs in the document shell, on error pages
 	// too, so it must not suspend or throw.
 	const { data } = useQuery(metaQuery());
@@ -20,6 +22,9 @@ export function SiteFooter() {
 						{messages.footer.aboutLink}
 					</Link>
 				</p>
+				<div className="sm:hidden">
+					<ThemeSelect theme={theme} />
+				</div>
 			</div>
 		</footer>
 	);

@@ -66,14 +66,22 @@ function Data() {
 								</td>
 								<td className="py-2 text-right">
 									{edition.status === "draft" && (
-										<Button
-											variant="outline"
-											size="sm"
-											disabled
-											title={t.publishDisabled}
-										>
-											{messages.admin.posts.publish}
-										</Button>
+										<>
+											<Button
+												variant="outline"
+												size="sm"
+												disabled
+												aria-describedby={`why-${edition.year}`}
+											>
+												{messages.admin.posts.publish}
+											</Button>
+											<p
+												id={`why-${edition.year}`}
+												className="mt-1 text-xs text-muted-foreground"
+											>
+												{t.publishDisabled}
+											</p>
+										</>
 									)}
 								</td>
 							</tr>

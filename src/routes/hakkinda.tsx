@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { pageClass, Sheet } from "#/components/box";
+import { pageNarrowClass, Sheet } from "#/components/box";
 import { messages } from "#/lib/messages";
 import { siteOriginQuery } from "#/lib/origin";
 import { aboutTitle, canonicalUrl, pageHead } from "#/lib/seo";
@@ -17,7 +17,7 @@ export const Route = createFileRoute("/hakkinda")({
 
 function About() {
 	return (
-		<main className={`${pageClass} max-w-3xl`}>
+		<main className={pageNarrowClass}>
 			<h1 className="text-3xl font-extrabold">{messages.about.heading}</h1>
 			<p className="mt-4 max-w-[70ch]">{messages.about.intro}</p>
 			<div className="mt-6 space-y-6">
