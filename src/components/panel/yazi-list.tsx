@@ -28,6 +28,8 @@ import { messages } from "#/lib/messages";
 import {
 	browserYazilar,
 	formatDate,
+	formatDay,
+	type YaziSource,
 	type YaziSummary,
 	yaziListKey,
 	yaziListQuery,
@@ -52,6 +54,10 @@ const columns = helper.columns([
 		header: messages.yazi.status,
 		cell: ({ row }) => <YaziStatus yazi={row.original} />,
 	}),
+	helper.accessor("gazette_date", {
+		header: messages.yazi.gazetteDate,
+		cell: ({ getValue }) => formatDay(getValue()),
+	}),
 	helper.accessor("published_at", {
 		header: messages.yazi.publishedAt,
 		cell: ({ getValue }) => formatDate(getValue()),
@@ -66,6 +72,11 @@ const columns = helper.columns([
 	}),
 ]);
 const none: YaziSummary[] = [];
+const sources: [YaziSource | undefined, string][] = [
+	[undefined, messages.yazi.sources.all],
+	["own", messages.yazi.sources.own],
+	["gazette", messages.yazi.sources.gazette],
+];
 
 export function YaziStatus({
 	yazi,
@@ -86,8 +97,9 @@ export function YaziStatus({
 
 export function YaziList() {
 	const [page, setPage] = useState(1);
+	const [source, setSource] = useState<YaziSource | undefined>(undefined);
 	const { data, error, refetch } = useQuery({
-		...yaziListQuery(page),
+		...yaziListQuery(page, source),
 		placeholderData: keepPreviousData,
 	});
 	const table = useTable({
@@ -102,6 +114,27 @@ export function YaziList() {
 		<>
 			<h1 className="text-2xl font-bold">{messages.yazi.heading}</h1>
 			<NewYazi />
+			<fieldset className="mt-6 flex flex-wrap items-center gap-2">
+				<legend className="sr-only">{messages.yazi.sources.label}</legend>
+				{sources.map(([value, label]) => (
+					<Button
+						key={label}
+						type="button"
+						size="sm"
+						variant={source === value ? "default" : "outline"}
+						aria-pressed={source === value}
+						onClick={() => {
+							setSource(value);
+							setPage(1);
+						}}
+					>
+						{label}
+					</Button>
+				))}
+			</fieldset>
+			{source === "gazette" && (
+				<p className="mt-2 text-sm">{messages.yazi.gazetteHint}</p>
+			)}
 			{error && (
 				<p role="alert" className="mt-4">
 					{error.message}{" "}
@@ -110,7 +143,13 @@ export function YaziList() {
 					</button>
 				</p>
 			)}
-			{data?.count === 0 && <p className="mt-6">{messages.yazi.empty}</p>}
+			{data?.count === 0 && (
+				<p className="mt-6">
+					{source === "gazette"
+						? messages.yazi.gazetteEmpty
+						: messages.yazi.empty}
+				</p>
+			)}
 			{data !== undefined && data.count > 0 && (
 				<div className="mt-6">
 					<Table>

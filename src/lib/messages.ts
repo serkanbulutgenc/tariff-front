@@ -152,6 +152,16 @@ export const messages = {
 		newTitle: "Yeni Yazı'nın başlığı",
 		create: "Yazı oluştur",
 		empty: "Henüz Yazı yok.",
+		sources: {
+			label: "Gösterilecek Yazılar",
+			all: "Tümü",
+			own: "Kendi Yazılarım",
+			gazette: "Resmî Gazete önerileri",
+		},
+		gazetteEmpty: "Resmî Gazete'den çekilmiş öneri yok.",
+		gazetteHint:
+			"Günlük olarak Resmî Gazete fihristinden çekilen başlıklar. Metni siz yazarsınız; silinen öneri yeniden gelmez.",
+		gazetteDate: "Gazete tarihi",
 		backToList: "Yazılara dön",
 		status: "Durum",
 		published: "Yayında",
