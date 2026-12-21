@@ -170,7 +170,7 @@ export const messages = {
 			slug: "Adres (slug)",
 			summary: "Özet",
 			body: "Metin",
-			cover: "Kapak görseli adresi",
+			cover: "Kapak görseli",
 			sourceUrl: "Kaynak bağlantısı",
 			codes: "Bağlı Kodlar",
 		},
@@ -195,7 +195,19 @@ export const messages = {
 		problems: {
 			title: "Başlık boş olamaz.",
 			url: "http:// ya da https:// ile başlayan bir adres girin.",
-			cover: "/ ile başlayan bir yol ya da https adresi girin.",
+			cover:
+				"Kapak görseli yüklenmiş bir görsel olmalı. Kaldırıp yeniden yükleyin.",
+		},
+		upload: {
+			file: "Dosya ekle",
+			fileHint:
+				"JPEG, PNG, WebP, PDF, DOCX ya da XLSX; en çok 10 MB. Metinde imlecin olduğu yere eklenir.",
+			uploading: "Yükleniyor…",
+			tooLarge: "Dosya en çok 10 MB olabilir.",
+			coverChoose: "Kapak görseli yükle",
+			coverHint: "JPEG, PNG ya da WebP; en çok 10 MB.",
+			coverRemove: "Kapak görselini kaldır",
+			coverNone: "Kapak görseli yok.",
 		},
 	},
 	totp: {

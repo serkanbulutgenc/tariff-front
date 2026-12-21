@@ -21,6 +21,11 @@ const config = defineConfig({
 					target: process.env.API_INTERNAL_URL || "http://127.0.0.1:8000",
 					changeOrigin: true,
 				},
+				// What the panel uploaded; Caddy sends it to Django in production.
+				"/media/**": {
+					target: process.env.API_INTERNAL_URL || "http://127.0.0.1:8000",
+					changeOrigin: true,
+				},
 			},
 		}),
 		viteReact(),

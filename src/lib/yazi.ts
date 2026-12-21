@@ -12,6 +12,14 @@ export type Yazi = components["schemas"]["YaziOut"];
 export type YaziSummary = components["schemas"]["YaziSummary"];
 export type YaziPage = components["schemas"]["YaziPage"];
 export type YaziInput = components["schemas"]["YaziIn"];
+export type Upload = components["schemas"]["DosyaOut"];
+
+/** What the server takes; the same limit is checked here to save the upload. */
+export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+export const UPLOAD_TYPES =
+	".jpg,.jpeg,.png,.webp,.pdf,.docx,.xlsx,image/jpeg,image/png,image/webp,application/pdf";
+export const COVER_TYPES =
+	".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp";
 
 /** The fields that the form holds. */
 export type YaziValues = {
@@ -56,10 +64,46 @@ export const titleProblem = (title: string) =>
 export const sourceUrlProblem = (url: string) =>
 	!url.trim() || isWebUrl(url) ? undefined : messages.yazi.problems.url;
 
-export const coverProblem = (url: string) =>
-	/^\/(?![/\\])/.test(url.trim())
-		? undefined
-		: sourceUrlProblem(url) && messages.yazi.problems.cover;
+/** An uploaded picture: the page's CSP loads images from this site only. */
+const COVER_PATH = /^\/media\/[0-9a-f]{32}\.(?:jpg|png|webp)$/;
+
+export const coverProblem = (path: string) =>
+	!path || COVER_PATH.test(path) ? undefined : messages.yazi.problems.cover;
+
+export const uploadProblem = (file: File) =>
+	file.size > MAX_UPLOAD_BYTES ? messages.yazi.upload.tooLarge : undefined;
+
+/** What goes in the text for an upload: a picture, or a link to the file. */
+export function markdownFor(upload: Upload, filename: string): string {
+	const name = filename
+		.replace(/\.[^.]*$/, "")
+		.replace(/[[\]()\\<>`*_!]/g, " ")
+		.replace(/\s+/g, " ")
+		.trim();
+	return upload.image
+		? `![${name}](${upload.url})`
+		: `[${name || filename}](${upload.url})`;
+}
+
+/** `text` with `insert` at `at`, as a paragraph of its own. */
+export function insertAt(text: string, at: number, insert: string) {
+	const before = text.slice(0, at);
+	const after = text.slice(at);
+	const lead =
+		before === "" || before.endsWith("\n\n")
+			? ""
+			: before.endsWith("\n")
+				? "\n"
+				: "\n\n";
+	const trail =
+		after === "" || after.startsWith("\n\n")
+			? ""
+			: after.startsWith("\n")
+				? "\n"
+				: "\n\n";
+	const head = `${before}${lead}${insert}${trail}`;
+	return { text: head + after, caret: head.length };
+}
 
 /** Whether the server would accept these, as far as the browser can tell. */
 export const savable = (values: YaziValues) =>
@@ -135,6 +179,22 @@ export function yaziClient({ baseUrl, fetch, storage }: Dependencies) {
 	const path = (id: number) => ({ path: { yazi_id: id } });
 
 	return {
+		/** A picture or an attachment; its `url` goes in the text or the cover. */
+		upload: (file: File) =>
+			send<Upload>((options) =>
+				api.POST("/api/v1/yonetim/dosyalar/", {
+					// The browser writes the multipart boundary itself.
+					body: { file: file as unknown as string },
+					bodySerializer: () => {
+						const form = new FormData();
+						form.append("file", file);
+						return form;
+					},
+					...options,
+					// A 10 MB file takes longer than a save.
+					signal: AbortSignal.timeout(120_000),
+				}),
+			),
 		list: (page: number) =>
 			send<YaziPage>((options) =>
 				api.GET("/api/v1/yonetim/yazilar/", {

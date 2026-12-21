@@ -23,14 +23,20 @@ import { messages } from "#/lib/messages";
 import { formatCode, normalizeCode } from "#/lib/tariff";
 import {
 	browserYazilar,
+	COVER_TYPES,
 	content,
 	coverProblem,
 	formatDate,
 	formValues,
+	insertAt,
+	markdownFor,
 	payload,
 	savable,
 	sourceUrlProblem,
 	titleProblem,
+	UPLOAD_TYPES,
+	type Upload,
+	uploadProblem,
 	type Yazi,
 	type YaziInput,
 	yaziKey,
@@ -75,6 +81,7 @@ function Editor({ yazi }: { yazi: Yazi }) {
 	const dirty = current !== saved;
 	const valid = savable(values);
 	const deleted = useRef(false);
+	const bodyBox = useRef<HTMLTextAreaElement>(null);
 	// One at a time, in the order asked for.
 	const scope = { id: `yazi-${yazi.id}` };
 
@@ -150,6 +157,18 @@ function Editor({ yazi }: { yazi: Yazi }) {
 
 	function send(publish: boolean) {
 		mutate({ publish, body: payload(values, yazi.slug) });
+	}
+
+	/** Puts the upload in the text where the caret was, or at the end. */
+	function addToBody(file: Upload, filename: string) {
+		const text = form.getFieldValue("body");
+		const box = bodyBox.current;
+		const at = Math.min(box?.selectionEnd ?? text.length, text.length);
+		const next = insertAt(text, at, markdownFor(file, filename));
+		form.setFieldValue("body", next.text);
+		requestAnimationFrame(() => {
+			box?.setSelectionRange(next.caret, next.caret);
+		});
 	}
 
 	const locked = yazi.published_at !== null;
@@ -258,6 +277,7 @@ function Editor({ yazi }: { yazi: Yazi }) {
 							{(props) => (
 								<Textarea
 									{...props}
+									ref={bodyBox}
 									className="min-h-64 font-mono"
 									maxLength={200_000}
 									value={field.state.value}
@@ -268,22 +288,18 @@ function Editor({ yazi }: { yazi: Yazi }) {
 						</Field>
 					)}
 				</form.Field>
+				<FilePicker
+					label={messages.yazi.upload.file}
+					hint={messages.yazi.upload.fileHint}
+					accept={UPLOAD_TYPES}
+					onUploaded={addToBody}
+				/>
 				<form.Field name="cover_image">
 					{(field) => (
-						<Field
-							label={messages.yazi.fields.cover}
-							problem={coverProblem(field.state.value)}
-						>
-							{(props) => (
-								<Input
-									{...props}
-									maxLength={500}
-									value={field.state.value}
-									onBlur={field.handleBlur}
-									onChange={(event) => field.handleChange(event.target.value)}
-								/>
-							)}
-						</Field>
+						<CoverImage
+							path={field.state.value}
+							onChange={(path) => field.handleChange(path)}
+						/>
 					)}
 				</form.Field>
 				<form.Field name="source_url">
@@ -409,6 +425,108 @@ function Field({
 					{note}
 				</p>
 			)}
+		</div>
+	);
+}
+
+/** Uploads a file the moment it is chosen. The file's address goes to `onUploaded`. */
+function FilePicker({
+	label,
+	hint,
+	accept,
+	onUploaded,
+}: {
+	label: string;
+	hint: string;
+	accept: string;
+	onUploaded: (file: Upload, filename: string) => void;
+}) {
+	const [refused, setRefused] = useState<string>();
+	const upload = useMutation({
+		mutationFn: (file: File) => browserYazilar().upload(file),
+		onSuccess: (done, file) => onUploaded(done, file.name),
+	});
+
+	return (
+		<Field label={label} hint={hint}>
+			{(props) => (
+				<>
+					<Input
+						{...props}
+						type="file"
+						accept={accept}
+						disabled={upload.isPending}
+						onChange={(event) => {
+							const input = event.currentTarget;
+							const file = input.files?.[0];
+							input.value = "";
+							upload.reset();
+							const problem = file && uploadProblem(file);
+							setRefused(problem);
+							if (file && !problem) upload.mutate(file);
+						}}
+					/>
+					{upload.isPending && (
+						<output className="text-sm">
+							{messages.yazi.upload.uploading}
+						</output>
+					)}
+					{(refused ?? upload.error?.message) && (
+						<p role="alert" className="text-sm font-medium">
+							{refused ?? upload.error?.message}
+						</p>
+					)}
+				</>
+			)}
+		</Field>
+	);
+}
+
+/** The cover: uploaded here, shown as it will be, removable. */
+function CoverImage({
+	path,
+	onChange,
+}: {
+	path: string;
+	onChange: (path: string) => void;
+}) {
+	return (
+		<div className="flex flex-col gap-2">
+			{path ? (
+				<div className="flex items-start gap-3">
+					<img
+						src={path}
+						alt=""
+						className="h-24 w-40 rounded-md border object-cover"
+					/>
+					<div className="flex min-w-0 flex-col items-start gap-1">
+						<code className="max-w-full break-all text-xs">{path}</code>
+						<Button
+							type="button"
+							variant="outline"
+							size="sm"
+							onClick={() => onChange("")}
+						>
+							{messages.yazi.upload.coverRemove}
+						</Button>
+					</div>
+				</div>
+			) : (
+				<p className="text-sm text-muted-foreground">
+					{messages.yazi.upload.coverNone}
+				</p>
+			)}
+			{coverProblem(path) && (
+				<p role="alert" className="text-sm font-medium">
+					{coverProblem(path)}
+				</p>
+			)}
+			<FilePicker
+				label={messages.yazi.upload.coverChoose}
+				hint={messages.yazi.upload.coverHint}
+				accept={COVER_TYPES}
+				onUploaded={(file) => onChange(file.url)}
+			/>
 		</div>
 	);
 }
