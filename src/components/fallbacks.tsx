@@ -3,6 +3,7 @@ import {
 	Link,
 	useRouter,
 } from "@tanstack/react-router";
+import { pageNarrowClass } from "#/components/box";
 import { SearchForm } from "#/components/search-form";
 import { Button } from "#/components/ui/button";
 import { messages } from "#/lib/messages";
@@ -22,13 +23,13 @@ function NotFoundSearch() {
 
 export function NotFound() {
 	return (
-		<div className="p-8">
-			<h1 className="text-2xl font-bold">{messages.notFound.heading}</h1>
+		<main className={pageNarrowClass}>
+			<h1 className="text-3xl font-extrabold">{messages.notFound.heading}</h1>
 			<NotFoundSearch />
 			<Link to="/" className="mt-4 inline-block underline">
 				{messages.notFound.homeLink}
 			</Link>
-		</div>
+		</main>
 	);
 }
 
@@ -39,8 +40,8 @@ export function ErrorFallback({ error }: ErrorComponentProps) {
 	reportError(error);
 
 	return (
-		<div className="p-8" role="alert">
-			<h1 className="text-2xl font-bold">{messages.error.heading}</h1>
+		<main className={pageNarrowClass} role="alert">
+			<h1 className="text-3xl font-extrabold">{messages.error.heading}</h1>
 			<Button
 				className="mt-4"
 				variant="outline"
@@ -48,6 +49,6 @@ export function ErrorFallback({ error }: ErrorComponentProps) {
 			>
 				{messages.error.retry}
 			</Button>
-		</div>
+		</main>
 	);
 }

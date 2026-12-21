@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { pageNarrowClass, Sheet } from "#/components/box";
 import { YaziList } from "#/components/public-yazi";
 import { messages } from "#/lib/messages";
 import { siteOriginQuery } from "#/lib/origin";
@@ -42,15 +43,20 @@ function YazilarPage() {
 	const last = Math.ceil(data.count / data.page_size);
 
 	return (
-		<main className="mx-auto max-w-3xl px-4 py-6 sm:p-8">
-			<h1 className="text-2xl font-bold">{messages.yazilar.heading}</h1>
-			<div className="mt-6">
+		<main className={pageNarrowClass}>
+			<h1 className="text-3xl font-extrabold">{messages.yazilar.heading}</h1>
+			<Sheet
+				id="yazilar-liste"
+				label={messages.yazilar.heading}
+				copy="pink"
+				className="mt-6"
+			>
 				{data.results.length === 0 ? (
 					<p>{messages.yazilar.empty}</p>
 				) : (
 					<YaziList items={data.results} label={messages.yazilar.heading} />
 				)}
-			</div>
+			</Sheet>
 			{last > 1 && (
 				<nav
 					className="mt-8 flex items-center gap-4"

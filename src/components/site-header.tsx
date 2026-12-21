@@ -2,11 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { AccountNav } from "#/components/account-nav";
 import { SearchForm } from "#/components/search-form";
+import { ThemeSelect } from "#/components/theme-select";
 import { messages } from "#/lib/messages";
 import { yaziEnabledQuery } from "#/lib/public-yazi";
 import { parseSearchParams } from "#/lib/search";
-import { parseTheme, type Theme } from "#/lib/theme";
-import { chooseTheme } from "#/lib/theme-store";
+import type { Theme } from "#/lib/theme";
 
 /** The header of every page. */
 export function SiteHeader({ theme }: { theme: Theme | null }) {
@@ -22,31 +22,32 @@ export function SiteHeader({ theme }: { theme: Theme | null }) {
 	const { data: yazilar } = useQuery(yaziEnabledQuery());
 
 	return (
-		<header className="border-b">
-			<div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8">
-				<Link to="/" className="font-semibold">
+		<header className="border-b border-input bg-card">
+			<div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-8">
+				<Link to="/" className="flex items-center gap-2 text-lg font-extrabold">
+					<span className="comb text-sm" aria-hidden="true">
+						<span>GT</span>
+						<span>İP</span>
+					</span>
 					{messages.app.title}
 				</Link>
 				{yazilar && (
-					<Link to="/yazilar" search={{}} className="underline">
+					<Link
+						to="/yazilar"
+						search={{}}
+						className="rounded-md px-2 py-1.5 text-sm font-semibold underline-offset-8 hover:underline aria-[current=page]:underline"
+					>
 						{messages.yazilar.navLabel}
 					</Link>
 				)}
-				<AccountNav />
-				<label className="flex items-center gap-2 text-sm">
-					{messages.theme.label}
-					<select
-						className="h-9 rounded-md border border-input bg-background px-2"
-						defaultValue={theme ?? "system"}
-						onChange={(event) => chooseTheme(parseTheme(event.target.value))}
-					>
-						<option value="system">{messages.theme.system}</option>
-						<option value="light">{messages.theme.light}</option>
-						<option value="dark">{messages.theme.dark}</option>
-					</select>
-				</label>
+				<div className="ml-auto flex flex-wrap items-center gap-3">
+					<div className="hidden sm:block">
+						<ThemeSelect theme={theme} />
+					</div>
+					<AccountNav />
+				</div>
 				{/* A row of its own, so that it has room on a narrow screen. */}
-				<div className="w-full">
+				<div className="w-full lg:order-last">
 					<SearchForm defaultValue={query} />
 				</div>
 			</div>

@@ -2,6 +2,35 @@
 
 @import 'tw-animate-css';
 
+@font-face {
+  font-family: 'Archivo';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./assets/fonts/archivo-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Archivo';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./assets/fonts/archivo-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('./assets/fonts/jetbrains-mono-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('./assets/fonts/jetbrains-mono-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 /* Dark when chosen, or when the system asks for it and light is not chosen. */
 @custom-variant dark {
   &:where([data-theme='dark'], [data-theme='dark'] *) {
@@ -19,27 +48,34 @@
 :root {
   color-scheme: light dark;
 
-  --background: light-dark(oklch(1 0 0), oklch(0.141 0.005 285.823));
-  --foreground: light-dark(oklch(0.141 0.005 285.823), oklch(0.985 0 0));
-  --popover: light-dark(oklch(1 0 0), oklch(0.21 0.006 285.885));
+  /* The declaration set: ink-blue print on tinted copies. */
+  --background: light-dark(oklch(0.955 0.016 245), oklch(0.19 0.03 258));
+  --card: light-dark(oklch(0.992 0.005 245), oklch(0.235 0.035 258));
+  --foreground: light-dark(oklch(0.27 0.07 265), oklch(0.94 0.012 250));
+  --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --primary: light-dark(oklch(0.21 0.006 285.885), oklch(0.92 0.004 286.32));
-  --primary-foreground: light-dark(oklch(0.985 0 0), oklch(0.21 0.006 285.885));
-  --secondary: light-dark(oklch(0.967 0.001 286.375), oklch(0.274 0.006 286.033));
+  --primary: light-dark(oklch(0.37 0.13 265), oklch(0.82 0.09 250));
+  --primary-foreground: light-dark(oklch(0.985 0.005 250), oklch(0.2 0.04 258));
+  --secondary: light-dark(oklch(0.93 0.025 245), oklch(0.3 0.04 258));
   --secondary-foreground: var(--foreground);
   --muted: var(--secondary);
-  --muted-foreground: light-dark(oklch(0.5 0.016 285.938), oklch(0.73 0.015 286.067));
-  --accent: var(--secondary);
+  --muted-foreground: light-dark(oklch(0.46 0.05 262), oklch(0.78 0.03 255));
+  --accent: light-dark(oklch(0.91 0.04 245), oklch(0.33 0.05 258));
   --accent-foreground: var(--foreground);
-  --destructive: light-dark(oklch(0.52 0.22 27), oklch(0.7 0.19 22));
-  --border: light-dark(oklch(0.9 0.004 286.32), oklch(0.3 0.006 286));
-  /* Control outlines and focus rings keep 3:1 against the background. */
-  --input: light-dark(oklch(0.62 0.015 286), oklch(0.55 0.015 286));
-  --ring: light-dark(oklch(0.5 0.016 286), oklch(0.7 0.015 286));
-  /* The management panel's Sidebar. */
-  --sidebar: light-dark(oklch(0.985 0 0), oklch(0.21 0.006 285.885));
+  --destructive: light-dark(oklch(0.5 0.21 27), oklch(0.74 0.17 24));
+  --border: light-dark(oklch(0.8 0.03 255), oklch(0.42 0.04 258));
+  /* Control outlines and focus rings keep 3:1 against the sheet. */
+  --input: light-dark(oklch(0.55 0.07 262), oklch(0.66 0.05 255));
+  --ring: light-dark(oklch(0.48 0.16 265), oklch(0.78 0.11 250));
+  /* The three copies of a declaration, and its rubber stamp. */
+  --copy-blue: light-dark(oklch(0.93 0.035 240), oklch(0.29 0.05 245));
+  --copy-green: light-dark(oklch(0.94 0.04 150), oklch(0.29 0.05 155));
+  --copy-pink: light-dark(oklch(0.94 0.035 18), oklch(0.3 0.05 15));
+  --stamp: light-dark(oklch(0.5 0.19 27), oklch(0.76 0.16 25));
+  /* The management panel's Sidebar: a copy of the sheet, with the blue copy for the current item. */
+  --sidebar: var(--card);
   --sidebar-foreground: var(--foreground);
-  --sidebar-accent: var(--secondary);
+  --sidebar-accent: var(--copy-blue);
   --sidebar-accent-foreground: var(--foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
@@ -55,6 +91,22 @@
 
 @theme inline {
   --color-background: var(--background);
+  --color-card: var(--card);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-copy-blue: var(--copy-blue);
+  --color-copy-green: var(--copy-green);
+  --color-copy-pink: var(--copy-pink);
+  --color-stamp: var(--stamp);
+  --font-sans: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --radius-sm: 1px;
+  --radius-md: 2px;
+  --radius-lg: 3px;
   --color-foreground: var(--foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
@@ -70,12 +122,6 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
 }
 
 @layer base {
@@ -97,4 +143,137 @@
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    font-variant-numeric: lining-nums;
+  }
+  ::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  :root {
+    scrollbar-color: var(--input) var(--background);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  a {
+    text-decoration-thickness: 1px;
+  }
+}
+
+@layer components {
+  /* A boxed sheet of the declaration: a label strip, then the entries. */
+  .sheet {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+  .sheet[data-copy='blue'] > .sheet-label {
+    background: var(--copy-blue);
+  }
+  .sheet[data-copy='green'] > .sheet-label {
+    background: var(--copy-green);
+  }
+  .sheet[data-copy='pink'] > .sheet-label {
+    background: var(--copy-pink);
+  }
+  .sheet-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--border);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  /* A GTİP in comb cells, one cell per group of digits. */
+  .comb {
+    display: inline-flex;
+    flex-wrap: wrap;
+    border: 1px solid var(--input);
+    border-radius: var(--radius-md);
+    background: var(--card);
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .comb > span {
+    padding: 0.2em 0.55em;
+  }
+  .comb > span + span {
+    border-left: 1px solid var(--border);
+  }
+  /* The rubber stamp: red outline, slight tilt, never on a control. */
+  .stamp {
+    display: inline-block;
+    border: 2px solid var(--stamp);
+    border-radius: var(--radius-md);
+    color: var(--stamp);
+    padding: 0.15rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transform: rotate(-2deg);
+  }
+  .tab-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* A form cell. Unlayered, so that it wins over the control's own utilities. */
+.field {
+  border: 1px solid var(--input);
+  border-radius: var(--radius-md);
+  background: var(--card);
+  padding: 0.3rem 0.65rem 0.15rem;
+}
+.field:focus-within {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.field > label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.field input,
+.field select {
+  display: block;
+  width: 100%;
+  height: 2rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+  outline: none;
+  font-size: 1rem;
+}
+.field input:focus-visible,
+.field select:focus-visible {
+  box-shadow: none;
 }

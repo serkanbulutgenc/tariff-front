@@ -25,12 +25,7 @@ import {
 	nodeTitle,
 	pageHead,
 } from "#/lib/seo";
-import {
-	breadcrumbOf,
-	formatCode,
-	fullDefinition,
-	normalizeCode,
-} from "#/lib/tariff";
+import { breadcrumbOf, fullDefinition, normalizeCode } from "#/lib/tariff";
 
 export const Route = createFileRoute("/tarife/$kod")({
 	validateSearch: parseCalculatorSearch,
@@ -98,11 +93,8 @@ function NodePage() {
 		<TariffPage
 			edition={data.edition}
 			crumbs={breadcrumbOf(data.ancestors)}
-			name={
-				<>
-					<span className="font-mono">{formatCode(data.code)}</span> {data.name}
-				</>
-			}
+			code={data.code}
+			name={data.name}
 			actions={
 				<>
 					<RecordVisit code={data.code} name={data.name} />

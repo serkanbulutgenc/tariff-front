@@ -84,7 +84,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				<div id="icerik" tabIndex={-1} className="flex-1">
 					{children}
 				</div>
-				{!panel && <SiteFooter />}
+				{!panel && <SiteFooter theme={theme} />}
 				<TanStackDevtools
 					config={{
 						position: "bottom-right",

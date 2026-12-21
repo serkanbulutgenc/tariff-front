@@ -1,5 +1,6 @@
 /** Every user-facing UI string lives here. */
 export const messages = {
+	stamp: "Bilgi amaçlıdır",
 	app: {
 		title: "GTİP Tarife Bilgi",
 		skipToContent: "İçeriğe geç",

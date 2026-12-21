@@ -1,3 +1,4 @@
+import { Sheet, Stamp } from "#/components/box";
 import { messages } from "#/lib/messages";
 import { formatPercent, hasEmy, type Rate } from "#/lib/rates";
 
@@ -15,66 +16,73 @@ export function RatesTable({
 	const emy = hasEmy(rates);
 
 	return (
-		<section className="mt-8" aria-labelledby="rates-heading">
-			<h2 id="rates-heading" className="text-xl font-bold">
-				{messages.rates.heading}
-			</h2>
-			<p role="note" className="mt-2 rounded-md border p-3 text-sm">
+		<Sheet
+			id="rates-heading"
+			label={messages.rates.heading}
+			copy="blue"
+			aside={<Stamp />}
+		>
+			<p
+				role="note"
+				className="max-w-[70ch] rounded-md border border-border bg-copy-pink p-3 text-sm"
+			>
 				{disclaimer}
 			</p>
-			<table
-				className="mt-4 w-full text-left wrap-anywhere"
-				aria-labelledby="rates-heading"
-			>
-				<thead>
-					<tr className="border-b">
-						<th scope="col" className="py-2 pr-4">
-							{messages.rates.group}
-						</th>
-						<th scope="col" className="py-2 pr-4">
-							{messages.rates.rate}
-						</th>
-						{emy && (
-							<th scope="col" className="py-2">
-								{messages.rates.emy}
+			<div className="mt-4 overflow-x-auto">
+				<table
+					className="w-full min-w-[28rem] text-left wrap-anywhere"
+					aria-labelledby="rates-heading"
+				>
+					<thead>
+						<tr className="border-b border-input text-sm">
+							<th scope="col" className="py-2 pr-4">
+								{messages.rates.group}
 							</th>
-						)}
-					</tr>
-				</thead>
-				<tbody>
-					{rates.map(({ group, calculable, rate, raw, emy_rate }) => (
-						<tr key={group.code} className="border-b align-top">
-							<th scope="row" className="py-2 pr-4 font-normal">
-								<span className="font-semibold">{group.name}</span>
-								{group.description && (
-									<span className="block text-sm text-muted-foreground">
-										{group.description}
-									</span>
-								)}
+							<th scope="col" className="py-2 pr-4">
+								{messages.rates.rate}
 							</th>
-							<td className="py-2 pr-4">
-								{calculable && rate !== null ? (
-									formatPercent(rate)
-								) : (
-									<>
-										<span className="block text-sm text-muted-foreground">
-											{messages.rates.notCalculable}
-										</span>
-										{raw}
-									</>
-								)}
-							</td>
 							{emy && (
-								<td className="py-2">
-									{emy_rate === null
-										? messages.rates.none
-										: formatPercent(emy_rate)}
-								</td>
+								<th scope="col" className="py-2">
+									{messages.rates.emy}
+								</th>
 							)}
 						</tr>
-					))}
-				</tbody>
-			</table>
-		</section>
+					</thead>
+					<tbody>
+						{rates.map(({ group, calculable, rate, raw, emy_rate }) => (
+							<tr key={group.code} className="border-b border-border align-top">
+								<th scope="row" className="py-2 pr-4 font-normal">
+									<span className="font-semibold">{group.name}</span>
+									{group.description && (
+										<span className="block text-sm text-muted-foreground">
+											{group.description}
+										</span>
+									)}
+								</th>
+								<td className="py-2 pr-4 font-mono font-bold tab-nums">
+									{calculable && rate !== null ? (
+										formatPercent(rate)
+									) : (
+										<span className="font-sans font-normal">
+											<span className="block text-sm text-muted-foreground">
+												{messages.rates.notCalculable}
+											</span>
+											{raw}
+										</span>
+									)}
+								</td>
+								{emy && (
+									<td className="py-2 font-mono tab-nums">
+										{emy_rate === null
+											? messages.rates.none
+											: formatPercent(emy_rate)}
+									</td>
+								)}
+							</tr>
+						))}
+					</tbody>
+				</table>
+			</div>
+		</Sheet>
 	);
 }
