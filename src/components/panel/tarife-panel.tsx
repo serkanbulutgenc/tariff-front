@@ -6,6 +6,7 @@ import {
 	useTable,
 } from "@tanstack/react-table";
 import { type ReactNode, useId, useState } from "react";
+import { PublishDialog } from "#/components/panel/yayin-dialog";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
@@ -31,8 +32,8 @@ import {
 	type FileKind,
 	formatSize,
 	isActive,
-	type Kind,
 	type Overview,
+	type RunKind,
 	type TarifeJob,
 	tarifeJobQuery,
 	tarifeKey,
@@ -84,7 +85,7 @@ export function TarifePanel() {
 			)}
 			{data && (
 				<>
-					<Editions editions={data.editions} />
+					<Editions editions={data.editions} busy={data.jobs.some(isActive)} />
 					<UploadForm limits={data.limits} />
 					<Uploads uploads={data.uploads} jobs={data.jobs} />
 					<RunForm data={data} />
@@ -95,15 +96,21 @@ export function TarifePanel() {
 	);
 }
 
-function Editions({ editions }: { editions: Overview["editions"] }) {
+function Editions({
+	editions,
+	busy,
+}: {
+	editions: Overview["editions"];
+	busy: boolean;
+}) {
 	return (
 		<Section title={t.editions}>
 			{editions.length === 0 ? (
 				<p className="mt-2">{t.noEditions}</p>
 			) : (
-				<ul className="mt-2 flex flex-wrap gap-2">
+				<ul className="mt-2 flex flex-wrap gap-3">
 					{editions.map((edition) => (
-						<li key={edition.year}>
+						<li key={edition.year} className="flex items-center gap-2">
 							<Badge variant={edition.is_current ? "default" : "secondary"}>
 								{edition.year}:{" "}
 								{edition.is_current
@@ -112,6 +119,13 @@ function Editions({ editions }: { editions: Overview["editions"] }) {
 										? t.published
 										: t.draft}
 							</Badge>
+							{!edition.is_current && (
+								<PublishDialog
+									year={edition.year}
+									rollback={edition.published}
+									disabled={busy}
+								/>
+							)}
 						</li>
 					))}
 				</ul>
@@ -294,7 +308,7 @@ function RunForm({ data }: { data: Overview }) {
 	const form = useForm({
 		defaultValues: {
 			upload: "",
-			kind: "tree" as Kind,
+			kind: "tree" as RunKind,
 			year: String(new Date().getFullYear() + 1),
 		},
 		onSubmit: () => undefined,
@@ -351,7 +365,7 @@ function RunForm({ data }: { data: Overview }) {
 							<Label htmlFor={`${id}-kind`}>{t.operation}</Label>
 							<Select
 								value={field.state.value}
-								onValueChange={(value) => field.handleChange(value as Kind)}
+								onValueChange={(value) => field.handleChange(value as RunKind)}
 							>
 								<SelectTrigger id={`${id}-kind`}>
 									<SelectValue />
@@ -435,9 +449,11 @@ function Jobs({ jobs }: { jobs: TarifeJob[] }) {
 			id: "what",
 			header: t.what,
 			cell: ({ row }) =>
-				`${t.kinds[row.original.kind]} ${row.original.year}, ${
-					row.original.dry_run ? t.dryRunKind : t.importKind
-				}`,
+				row.original.kind === "publish" || row.original.kind === "rollback"
+					? `${t.kinds[row.original.kind]} ${row.original.year}`
+					: `${t.kinds[row.original.kind]} ${row.original.year}, ${
+							row.original.dry_run ? t.dryRunKind : t.importKind
+						}`,
 		}),
 		jobHelper.accessor("state", {
 			header: messages.uyeler.status,

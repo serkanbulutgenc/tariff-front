@@ -14,6 +14,8 @@ export type TarifeJob = components["schemas"]["TariffJobOut"];
 export type TarifeJobDetail = components["schemas"]["TariffJobDetail"];
 export type Upload = components["schemas"]["UploadOut"];
 export type Kind = TarifeJob["kind"];
+/** What the import form offers; the others are made by publishing. */
+export type RunKind = "tree" | "rates";
 export type FileKind = "tree" | "rates" | "groups";
 
 type Dependencies = {
@@ -43,6 +45,11 @@ const TOLD = new Set([
 	"job_not_queued",
 	"tariff_job_running",
 	"dry_run_required",
+	"year_mismatch",
+	"bad_code",
+	"too_many_codes",
+	"edition_not_found",
+	"edition_current",
 ]);
 
 const REQUEST_MS = 20_000;
@@ -130,7 +137,7 @@ export function tarifeClient({ baseUrl, fetch, storage }: Dependencies) {
 			),
 		start: (body: {
 			upload: number;
-			kind: Kind;
+			kind: RunKind;
 			year: number;
 			dryRun: boolean;
 		}) =>
@@ -141,6 +148,17 @@ export function tarifeClient({ baseUrl, fetch, storage }: Dependencies) {
 						kind: body.kind,
 						year: body.year,
 						dry_run: body.dryRun,
+					},
+					...options,
+				}),
+			),
+		publish: (body: { year: number; typedYear: string; code: string }) =>
+			send<TarifeJob>((options) =>
+				api.POST("/api/v1/yonetim/tarife/yayinlar/", {
+					body: {
+						year: body.year,
+						confirm_year: body.typedYear,
+						code: body.code,
 					},
 					...options,
 				}),
