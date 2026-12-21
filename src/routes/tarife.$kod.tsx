@@ -1,8 +1,9 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { Calculator } from "#/components/calculator";
 import { FavoriteButton } from "#/components/favorite-button";
 import { ListButton } from "#/components/list-button";
+import { YaziSection } from "#/components/public-yazi";
 import { RatesTable } from "#/components/rates-table";
 import { RecordVisit } from "#/components/record-visit";
 import { ChildList, TariffPage } from "#/components/tariff-page";
@@ -15,6 +16,7 @@ import {
 } from "#/lib/calculator";
 import { messages } from "#/lib/messages";
 import { siteOriginQuery } from "#/lib/origin";
+import { publicYaziForCodeQuery, yaziEnabledQuery } from "#/lib/public-yazi";
 import type { Rate } from "#/lib/rates";
 import {
 	canonicalUrl,
@@ -62,6 +64,12 @@ export const Route = createFileRoute("/tarife/$kod")({
 				await context.queryClient.ensureQueryData(calculationQuery(request));
 			}
 		}
+		// The Yazılar linked to the Kod come with the server render.
+		if (await context.queryClient.ensureQueryData(yaziEnabledQuery())) {
+			await context.queryClient.ensureQueryData(
+				publicYaziForCodeQuery(params.kod),
+			);
+		}
 		const origin = await context.queryClient.ensureQueryData(siteOriginQuery());
 		return { ...node, origin };
 	},
@@ -80,6 +88,11 @@ export const Route = createFileRoute("/tarife/$kod")({
 function NodePage() {
 	const { kod } = Route.useParams();
 	const { data } = useSuspenseQuery(nodeQuery(kod));
+	const { data: enabled } = useQuery(yaziEnabledQuery());
+	const { data: yazilar } = useQuery({
+		...publicYaziForCodeQuery(kod),
+		enabled: enabled === true,
+	});
 
 	return (
 		<TariffPage
@@ -99,7 +112,15 @@ function NodePage() {
 			}
 			definition={fullDefinition(data.ancestors, data.name)}
 			listLabel={messages.tariff.children}
-			after={data.rates && <Gtip code={data.code} rates={data.rates} />}
+			after={
+				<>
+					{data.rates && <Gtip code={data.code} rates={data.rates} />}
+					<YaziSection
+						heading={messages.yazilar.related}
+						items={yazilar ?? []}
+					/>
+				</>
+			}
 		>
 			<ChildList rows={data.children} />
 		</TariffPage>

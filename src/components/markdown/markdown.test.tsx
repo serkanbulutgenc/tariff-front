@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { Markdown } from "./markdown";
+import { kodCardCodes } from "#/lib/markdown-directives";
+import { type KodCards, Markdown } from "./markdown";
 
 const render = (source: string) =>
 	renderToStaticMarkup(<Markdown source={source} />);
@@ -172,5 +173,47 @@ describe("Markdown", () => {
 			const html = render(`:::accordion{title="${"a".repeat(500)}"}\nx\n:::`);
 			expect(html).not.toContain("a".repeat(121));
 		});
+	});
+});
+
+describe("Kod card", () => {
+	const source = 'Önce.\n\n:::kod{code="010121000000"}\n:::\n';
+	const draw = (cards: KodCards) =>
+		renderToStaticMarkup(<Markdown source={source} kodCards={cards} />);
+
+	it("shows the loaded name and links to the Kod", () => {
+		const html = draw({ "010121000000": { name: "Damızlıklar" } });
+		expect(html).toContain("Damızlıklar");
+		expect(html).toContain('href="/tarife/010121000000"');
+		expect(html).not.toContain("data-gone");
+	});
+
+	it("fades a Kod that has left the Geçerli Sürüm", () => {
+		const html = draw({ "010121000000": null });
+		expect(html).toContain("data-gone");
+		expect(html).toContain("Geçerli Sürüm");
+		expect(html).not.toContain("href=");
+	});
+
+	it("shows only the number where nothing was loaded", () => {
+		const html = draw({});
+		expect(html).toContain("0101.21.00.00.00");
+		expect(html).toContain('href="/tarife/010121000000"');
+	});
+
+	it("keeps a card with a bad code as typed", () => {
+		const html = renderToStaticMarkup(
+			<Markdown source={':::kod{code="x<script>"}\n:::'} />,
+		);
+		expect(html).not.toContain("data-kod");
+		expect(html).not.toContain("<script");
+	});
+
+	it("names the Kods to load, once each", () => {
+		expect(
+			kodCardCodes(
+				':::kod{code="0101"}\n:::\n\n:::kod{code="0101"}\n:::\n:::kod{code="x"}\n:::\n  :::kod{title="a" code="02"}\n:::',
+			),
+		).toEqual(["0101", "02"]);
 	});
 });

@@ -15,3 +15,11 @@ export const fetchNodeIndex = (page: number, pageSize = SITEMAP_PAGE_SIZE) =>
 			signal: timeout(),
 		}),
 	);
+
+export const fetchPublicYazilar = () =>
+	unwrap(
+		apiClient().GET("/api/v1/yazilar/", {
+			params: { query: { page: 1, page_size: SITEMAP_PAGE_SIZE } },
+			signal: timeout(),
+		}),
+	);

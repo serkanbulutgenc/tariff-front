@@ -14,6 +14,7 @@ import { yoneticiQuery } from "../lib/admin";
 import { metaQuery } from "../lib/api/queries";
 import { membershipQuery } from "../lib/membership";
 import { messages } from "../lib/messages";
+import { yaziEnabledQuery } from "../lib/public-yazi";
 import { useSession } from "../lib/session";
 import { readTheme } from "../lib/theme-store";
 import appCss from "../styles.css?url";
@@ -50,6 +51,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 		Promise.all([
 			context.queryClient.prefetchQuery(metaQuery()),
 			context.queryClient.prefetchQuery(membershipQuery()),
+			context.queryClient.prefetchQuery(yaziEnabledQuery()),
 		]),
 	shellComponent: RootDocument,
 });
