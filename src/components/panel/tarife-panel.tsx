@@ -6,6 +6,7 @@ import {
 	useTable,
 } from "@tanstack/react-table";
 import { type ReactNode, useId, useState } from "react";
+import { type Copy, Sheet } from "#/components/box";
 import { PublishDialog } from "#/components/panel/yayin-dialog";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
@@ -59,12 +60,20 @@ function Problem({ error }: { error: Error | null }) {
 	) : null;
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({
+	title,
+	copy,
+	children,
+}: {
+	title: string;
+	copy?: Copy;
+	children: ReactNode;
+}) {
+	const id = useId();
 	return (
-		<section className="mt-8">
-			<h2 className="text-xl font-semibold">{title}</h2>
+		<Sheet id={id} label={title} copy={copy} className="mt-6">
 			{children}
-		</section>
+		</Sheet>
 	);
 }
 
@@ -74,7 +83,7 @@ export function TarifePanel() {
 
 	return (
 		<>
-			<h1 className="text-2xl font-bold">{t.heading}</h1>
+			<h1 className="text-2xl font-extrabold">{t.heading}</h1>
 			{error && (
 				<p role="alert" className="mt-4">
 					{error.message}{" "}
@@ -327,7 +336,7 @@ function RunForm({ data }: { data: Overview }) {
 	});
 
 	return (
-		<Section title={t.runHeading}>
+		<Section title={t.runHeading} copy="green">
 			<p className="mt-2 max-w-2xl text-sm">{t.runHint}</p>
 			<form
 				method="post"

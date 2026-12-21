@@ -202,6 +202,9 @@ export const messages = {
 	},
 	yazi: {
 		heading: "Yazılar",
+		newLabel: "Yeni Yazı",
+		listLabel: "Yazı listesi",
+		contentLabel: "İçerik",
 		editHeading: "Yazıyı düzenle",
 		newTitle: "Yeni Yazı'nın başlığı",
 		create: "Yazı oluştur",
@@ -288,6 +291,7 @@ export const messages = {
 	},
 	uyeler: {
 		heading: "Üyeler",
+		listLabel: "Üye listesi",
 		searchLabel: "E-posta ile ara",
 		/** Follows how many. */
 		count: "Üye",

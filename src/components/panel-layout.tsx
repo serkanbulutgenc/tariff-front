@@ -83,7 +83,10 @@ function Panel({ yonetici }: { yonetici: Yonetici }) {
 							<SidebarGroupContent>
 								<SidebarMenu>
 									<SidebarMenuItem>
-										<SidebarMenuButton asChild>
+										<SidebarMenuButton
+											asChild
+											className="data-[status=active]:bg-sidebar-accent data-[status=active]:font-semibold data-[status=active]:text-sidebar-accent-foreground"
+										>
 											<Link to="/yonetim" activeOptions={{ exact: true }}>
 												<LayoutDashboard aria-hidden="true" />
 												<span>{messages.panel.overview}</span>
@@ -91,7 +94,10 @@ function Panel({ yonetici }: { yonetici: Yonetici }) {
 										</SidebarMenuButton>
 									</SidebarMenuItem>
 									<SidebarMenuItem>
-										<SidebarMenuButton asChild>
+										<SidebarMenuButton
+											asChild
+											className="data-[status=active]:bg-sidebar-accent data-[status=active]:font-semibold data-[status=active]:text-sidebar-accent-foreground"
+										>
 											<Link to="/yonetim/uyeler">
 												<Users aria-hidden="true" />
 												<span>{messages.uyeler.heading}</span>
@@ -99,7 +105,10 @@ function Panel({ yonetici }: { yonetici: Yonetici }) {
 										</SidebarMenuButton>
 									</SidebarMenuItem>
 									<SidebarMenuItem>
-										<SidebarMenuButton asChild>
+										<SidebarMenuButton
+											asChild
+											className="data-[status=active]:bg-sidebar-accent data-[status=active]:font-semibold data-[status=active]:text-sidebar-accent-foreground"
+										>
 											<Link to="/yonetim/yazilar">
 												<Newspaper aria-hidden="true" />
 												<span>{messages.yazi.heading}</span>
@@ -107,7 +116,10 @@ function Panel({ yonetici }: { yonetici: Yonetici }) {
 										</SidebarMenuButton>
 									</SidebarMenuItem>
 									<SidebarMenuItem>
-										<SidebarMenuButton asChild>
+										<SidebarMenuButton
+											asChild
+											className="data-[status=active]:bg-sidebar-accent data-[status=active]:font-semibold data-[status=active]:text-sidebar-accent-foreground"
+										>
 											<Link to="/yonetim/tarife">
 												<Database aria-hidden="true" />
 												<span>{messages.tarife.heading}</span>

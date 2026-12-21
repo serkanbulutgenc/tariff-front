@@ -11,6 +11,7 @@ import {
 	useTable,
 } from "@tanstack/react-table";
 import { useId, useState } from "react";
+import { Sheet } from "#/components/box";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -99,81 +100,87 @@ export function UyeList() {
 
 	return (
 		<>
-			<h1 className="text-2xl font-bold">{messages.uyeler.heading}</h1>
-			<SearchForm onSearch={(next) => setSearch({ q: next, page: 1 })} />
-			{error && (
-				<p role="alert" className="mt-4">
-					{error.message}{" "}
-					<button type="button" className="underline" onClick={() => refetch()}>
-						{messages.error.retry}
-					</button>
-				</p>
-			)}
-			{data && (
-				<>
-					<output className="mt-4 block text-sm">
-						{data.count === 0
-							? messages.uyeler.empty
-							: `${data.count} ${messages.uyeler.count}`}
-					</output>
-					{data.count > 0 && (
-						<div className="mt-2">
-							<Table>
-								<TableHeader>
-									{table.getHeaderGroups().map((group) => (
-										<TableRow key={group.id}>
-											{group.headers.map((header) => (
-												<TableHead key={header.id}>
-													<table.FlexRender header={header} />
-												</TableHead>
-											))}
-										</TableRow>
-									))}
-								</TableHeader>
-								<TableBody>
-									{table.getRowModel().rows.map((row) => (
-										<TableRow key={row.id}>
-											{row.getAllCells().map((cell) => (
-												<TableCell key={cell.id}>
-													<table.FlexRender cell={cell} />
-												</TableCell>
-											))}
-										</TableRow>
-									))}
-								</TableBody>
-							</Table>
-						</div>
-					)}
-					{pages > 1 && (
-						<nav
-							aria-label={messages.search.pagination}
-							className="mt-4 flex items-center gap-3"
+			<h1 className="text-2xl font-extrabold">{messages.uyeler.heading}</h1>
+			<Sheet id="uye-list" label={messages.uyeler.listLabel} className="mt-4">
+				<SearchForm onSearch={(next) => setSearch({ q: next, page: 1 })} />
+				{error && (
+					<p role="alert" className="mt-4">
+						{error.message}{" "}
+						<button
+							type="button"
+							className="underline"
+							onClick={() => refetch()}
 						>
-							<Button
-								type="button"
-								variant="outline"
-								size="sm"
-								disabled={page === 1}
-								onClick={() => setSearch({ q, page: page - 1 })}
+							{messages.error.retry}
+						</button>
+					</p>
+				)}
+				{data && (
+					<>
+						<output className="mt-4 block text-sm">
+							{data.count === 0
+								? messages.uyeler.empty
+								: `${data.count} ${messages.uyeler.count}`}
+						</output>
+						{data.count > 0 && (
+							<div className="mt-2">
+								<Table>
+									<TableHeader>
+										{table.getHeaderGroups().map((group) => (
+											<TableRow key={group.id}>
+												{group.headers.map((header) => (
+													<TableHead key={header.id}>
+														<table.FlexRender header={header} />
+													</TableHead>
+												))}
+											</TableRow>
+										))}
+									</TableHeader>
+									<TableBody>
+										{table.getRowModel().rows.map((row) => (
+											<TableRow key={row.id}>
+												{row.getAllCells().map((cell) => (
+													<TableCell key={cell.id}>
+														<table.FlexRender cell={cell} />
+													</TableCell>
+												))}
+											</TableRow>
+										))}
+									</TableBody>
+								</Table>
+							</div>
+						)}
+						{pages > 1 && (
+							<nav
+								aria-label={messages.search.pagination}
+								className="mt-4 flex items-center gap-3"
 							>
-								{messages.search.previous}
-							</Button>
-							<span className="text-sm">
-								{messages.search.page} {page} / {pages}
-							</span>
-							<Button
-								type="button"
-								variant="outline"
-								size="sm"
-								disabled={page >= pages}
-								onClick={() => setSearch({ q, page: page + 1 })}
-							>
-								{messages.search.next}
-							</Button>
-						</nav>
-					)}
-				</>
-			)}
+								<Button
+									type="button"
+									variant="outline"
+									size="sm"
+									disabled={page === 1}
+									onClick={() => setSearch({ q, page: page - 1 })}
+								>
+									{messages.search.previous}
+								</Button>
+								<span className="text-sm">
+									{messages.search.page} {page} / {pages}
+								</span>
+								<Button
+									type="button"
+									variant="outline"
+									size="sm"
+									disabled={page >= pages}
+									onClick={() => setSearch({ q, page: page + 1 })}
+								>
+									{messages.search.next}
+								</Button>
+							</nav>
+						)}
+					</>
+				)}
+			</Sheet>
 		</>
 	);
 }

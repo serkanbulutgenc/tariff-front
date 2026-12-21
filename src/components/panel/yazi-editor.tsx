@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useBlocker, useNavigate } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { Sheet } from "#/components/box";
 import type { MarkdownEditorHandle } from "#/components/panel/markdown-editor";
 import { YaziBody } from "#/components/panel/yazi-body";
 import { YaziStatus } from "#/components/panel/yazi-list";
@@ -174,7 +175,9 @@ function Editor({ yazi }: { yazi: Yazi }) {
 	return (
 		<div className="max-w-3xl">
 			<BackToList />
-			<h1 className="mt-2 text-2xl font-bold">{messages.yazi.editHeading}</h1>
+			<h1 className="mt-2 text-2xl font-extrabold">
+				{messages.yazi.editHeading}
+			</h1>
 			<div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
 				<YaziStatus
 					yazi={{
@@ -201,126 +204,134 @@ function Editor({ yazi }: { yazi: Yazi }) {
 				</div>
 			</dl>
 
-			<form
-				method="post"
-				noValidate
-				onSubmit={(event) => {
-					event.preventDefault();
-					send(false);
-				}}
-				className="mt-4 flex flex-col gap-4"
+			<Sheet
+				id="yazi-content"
+				label={messages.yazi.contentLabel}
+				className="mt-4"
 			>
-				<form.Field name="title">
-					{(field) => (
-						<Field
-							label={messages.yazi.fields.title}
-							problem={titleProblem(field.state.value)}
-						>
-							{(props) => (
-								<Input
-									{...props}
-									maxLength={200}
-									value={field.state.value}
-									onBlur={field.handleBlur}
-									onChange={(event) => field.handleChange(event.target.value)}
-								/>
-							)}
-						</Field>
-					)}
-				</form.Field>
-				<form.Field name="slug">
-					{(field) => (
-						<Field
-							label={messages.yazi.fields.slug}
-							hint={locked ? messages.yazi.slugLocked : messages.yazi.slugHint}
-						>
-							{(props) => (
-								<Input
-									{...props}
-									maxLength={200}
-									readOnly={locked}
-									value={field.state.value}
-									onChange={(event) => field.handleChange(event.target.value)}
-									onBlur={() => {
-										field.handleBlur();
-										if (field.state.value !== yazi.slug && valid) send(false);
-									}}
-								/>
-							)}
-						</Field>
-					)}
-				</form.Field>
-				<form.Field name="summary">
-					{(field) => (
-						<Field label={messages.yazi.fields.summary}>
-							{(props) => (
-								<Textarea
-									{...props}
-									maxLength={500}
-									value={field.state.value}
-									onBlur={field.handleBlur}
-									onChange={(event) => field.handleChange(event.target.value)}
-								/>
-							)}
-						</Field>
-					)}
-				</form.Field>
-				<form.Field name="body">
-					{(field) => (
-						<YaziBody
-							editorRef={editorRef}
-							label={messages.yazi.fields.body}
-							hint={messages.yazi.bodyHint}
-							maxLength={200_000}
-							value={field.state.value}
-							onBlur={field.handleBlur}
-							onChange={(body) => field.handleChange(body)}
-						/>
-					)}
-				</form.Field>
-				<FilePicker
-					label={messages.yazi.upload.file}
-					hint={messages.yazi.upload.fileHint}
-					accept={UPLOAD_TYPES}
-					onUploaded={addToBody}
-				/>
-				<form.Field name="cover_image">
-					{(field) => (
-						<CoverImage
-							path={field.state.value}
-							onChange={(path) => field.handleChange(path)}
-						/>
-					)}
-				</form.Field>
-				<form.Field name="source_url">
-					{(field) => (
-						<Field
-							label={messages.yazi.fields.sourceUrl}
-							problem={sourceUrlProblem(field.state.value)}
-						>
-							{(props) => (
-								<Input
-									{...props}
-									type="url"
-									maxLength={1000}
-									value={field.state.value}
-									onBlur={field.handleBlur}
-									onChange={(event) => field.handleChange(event.target.value)}
-								/>
-							)}
-						</Field>
-					)}
-				</form.Field>
-				<form.Field name="codes">
-					{(field) => (
-						<LinkedCodes
-							linked={yazi.codes}
-							codes={field.state.value}
-							onChange={(codes) => field.handleChange(codes)}
-						/>
-					)}
-				</form.Field>
-			</form>
+				<form
+					method="post"
+					noValidate
+					onSubmit={(event) => {
+						event.preventDefault();
+						send(false);
+					}}
+					className="flex flex-col gap-4"
+				>
+					<form.Field name="title">
+						{(field) => (
+							<Field
+								label={messages.yazi.fields.title}
+								problem={titleProblem(field.state.value)}
+							>
+								{(props) => (
+									<Input
+										{...props}
+										maxLength={200}
+										value={field.state.value}
+										onBlur={field.handleBlur}
+										onChange={(event) => field.handleChange(event.target.value)}
+									/>
+								)}
+							</Field>
+						)}
+					</form.Field>
+					<form.Field name="slug">
+						{(field) => (
+							<Field
+								label={messages.yazi.fields.slug}
+								hint={
+									locked ? messages.yazi.slugLocked : messages.yazi.slugHint
+								}
+							>
+								{(props) => (
+									<Input
+										{...props}
+										maxLength={200}
+										readOnly={locked}
+										value={field.state.value}
+										onChange={(event) => field.handleChange(event.target.value)}
+										onBlur={() => {
+											field.handleBlur();
+											if (field.state.value !== yazi.slug && valid) send(false);
+										}}
+									/>
+								)}
+							</Field>
+						)}
+					</form.Field>
+					<form.Field name="summary">
+						{(field) => (
+							<Field label={messages.yazi.fields.summary}>
+								{(props) => (
+									<Textarea
+										{...props}
+										maxLength={500}
+										value={field.state.value}
+										onBlur={field.handleBlur}
+										onChange={(event) => field.handleChange(event.target.value)}
+									/>
+								)}
+							</Field>
+						)}
+					</form.Field>
+					<form.Field name="body">
+						{(field) => (
+							<YaziBody
+								editorRef={editorRef}
+								label={messages.yazi.fields.body}
+								hint={messages.yazi.bodyHint}
+								maxLength={200_000}
+								value={field.state.value}
+								onBlur={field.handleBlur}
+								onChange={(body) => field.handleChange(body)}
+							/>
+						)}
+					</form.Field>
+					<FilePicker
+						label={messages.yazi.upload.file}
+						hint={messages.yazi.upload.fileHint}
+						accept={UPLOAD_TYPES}
+						onUploaded={addToBody}
+					/>
+					<form.Field name="cover_image">
+						{(field) => (
+							<CoverImage
+								path={field.state.value}
+								onChange={(path) => field.handleChange(path)}
+							/>
+						)}
+					</form.Field>
+					<form.Field name="source_url">
+						{(field) => (
+							<Field
+								label={messages.yazi.fields.sourceUrl}
+								problem={sourceUrlProblem(field.state.value)}
+							>
+								{(props) => (
+									<Input
+										{...props}
+										type="url"
+										maxLength={1000}
+										value={field.state.value}
+										onBlur={field.handleBlur}
+										onChange={(event) => field.handleChange(event.target.value)}
+									/>
+								)}
+							</Field>
+						)}
+					</form.Field>
+					<form.Field name="codes">
+						{(field) => (
+							<LinkedCodes
+								linked={yazi.codes}
+								codes={field.state.value}
+								onChange={(codes) => field.handleChange(codes)}
+							/>
+						)}
+					</form.Field>
+				</form>
+			</Sheet>
 
 			{failed && (
 				<p role="alert" className="mt-4 text-sm font-medium">
