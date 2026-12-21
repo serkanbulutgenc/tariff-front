@@ -136,6 +136,27 @@ export const messages = {
 		sections: "Bölümler",
 		notPublished: "Tarife verisi henüz yayınlanmadı.",
 	},
+	/** The public Yazı pages. */
+	yazilar: {
+		heading: "Yazılar",
+		navLabel: "Yazılar",
+		latest: "Son Yazılar",
+		all: "Tüm Yazılar",
+		empty: "Henüz yayımlanmış Yazı yok.",
+		published: "Yayın tarihi",
+		updated: "Güncelleme tarihi",
+		source: "Kaynak",
+		sourceLink: "Kaynağa git",
+		notBinding:
+			"Bu Yazı bilgilendirme amaçlıdır; bağlayıcı değildir. Kesin bilgi için resmî kaynağa bakın.",
+		linkedCodes: "Bağlı Kodlar",
+		related: "İlgili Yazılar",
+		pagination: "Yazı sayfaları",
+		previous: "Önceki",
+		next: "Sonraki",
+		kodCard: "Kod kartı",
+		notInEdition: "Bu Kod Geçerli Sürüm'de yok.",
+	},
 	panel: {
 		title: "Yönetim",
 		overview: "Genel bakış",
@@ -164,6 +185,7 @@ export const messages = {
 			warning: { label: "Uyarı kutusu", detail: "Dikkat çeken uyarı" },
 			table: { label: "Tablo", detail: "Satır ve sütunlu tablo" },
 			footnote: { label: "Dipnot", detail: "Sayfa sonuna not ekler" },
+			kod: { label: "Kod kartı", detail: "Bir Kod'un adı ve bağlantısı" },
 		},
 		snippets: {
 			firstTab: "Birinci sekme",

@@ -87,6 +87,11 @@ export const defaultSlashCommands: SlashCommand[] = [
 		apply: `| \${1:${t.column} 1} | \${2:${t.column} 2} |\n| --- | --- |\n| \${3:${t.cell}} | \${4:${t.cell}} |\n`,
 	},
 	{
+		...messages.markdown.slash.kod,
+		keywords: "kod kart gtip",
+		apply: `:::kod{code="\${1:0101}"}\n:::\n`,
+	},
+	{
 		...messages.markdown.slash.footnote,
 		keywords: "footnote dipnot",
 		apply: footnoteEdit,

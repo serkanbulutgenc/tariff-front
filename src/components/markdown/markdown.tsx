@@ -7,9 +7,11 @@ import { Info, TriangleAlert } from "lucide-react";
 import {
 	Children,
 	type ComponentProps,
+	createContext,
 	isValidElement,
 	type ReactElement,
 	type ReactNode,
+	useContext,
 } from "react";
 import ReactMarkdown, { type Components, type Options } from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
@@ -34,7 +36,17 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { remarkBlocks, remarkContainers } from "#/lib/markdown-directives";
 import { sanitizeSchema } from "#/lib/markdown-schema";
 import { messages } from "#/lib/messages";
+import { formatCode, plainName } from "#/lib/tariff";
 import { cn } from "#/lib/utils";
+
+/**
+ * What a Kod card shows of its Kod, loaded by the page's loader: the Kod's name,
+ * or null if the Geçerli Sürüm no longer has it. A Kod that is not among them
+ * (the editor's preview loads nothing) shows only its number.
+ */
+export type KodCards = Record<string, { name: string } | null>;
+
+const KodCardsContext = createContext<KodCards>({});
 
 type BlockProps = { title?: string; kind?: string; children?: ReactNode };
 
@@ -113,6 +125,39 @@ function MdCallout({ kind, title, children }: BlockProps) {
 	);
 }
 
+/** The card of a Kod. A Kod that has gone is faded, not removed. */
+function MdKod({ code }: { code?: string }) {
+	const cards = useContext(KodCardsContext);
+	if (!code) return null;
+	const card = cards[code];
+	const gone = card === null;
+	return (
+		<div
+			data-kod={code}
+			data-gone={gone ? "" : undefined}
+			className={cn(
+				"my-4 rounded-lg border p-4",
+				gone && "border-dashed bg-muted/40 text-muted-foreground",
+			)}
+		>
+			<p className="text-sm text-muted-foreground">
+				{messages.yazilar.kodCard}
+			</p>
+			<p className="mt-1 font-semibold">
+				{gone ? (
+					<span className="font-mono">{formatCode(code)}</span>
+				) : (
+					<a href={`/tarife/${code}`} className="underline underline-offset-2">
+						<span className="font-mono">{formatCode(code)}</span>
+						{card ? ` ${plainName(card.name)}` : null}
+					</a>
+				)}
+			</p>
+			{gone && <p className="mt-1 text-sm">{messages.yazilar.notInEdition}</p>}
+		</div>
+	);
+}
+
 function isExternal(href: string | undefined) {
 	return href !== undefined && /^https?:\/\//i.test(href);
 }
@@ -122,6 +167,7 @@ const components = {
 	"md-tab": MdTab,
 	"md-accordion": MdAccordion,
 	"md-callout": MdCallout,
+	"md-kod": MdKod,
 	h1: ({ node: _, className, ...props }) => (
 		<h1 className={cn("mt-8 mb-3 text-3xl font-bold", className)} {...props} />
 	),
@@ -218,13 +264,17 @@ const options: Options = {
 export function Markdown({
 	source,
 	className,
+	kodCards = {},
 }: {
 	source: string;
 	className?: string;
+	kodCards?: KodCards;
 }) {
 	return (
 		<div className={className}>
-			<ReactMarkdown {...options}>{source}</ReactMarkdown>
+			<KodCardsContext.Provider value={kodCards}>
+				<ReactMarkdown {...options}>{source}</ReactMarkdown>
+			</KodCardsContext.Provider>
 		</div>
 	);
 }

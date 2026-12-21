@@ -1,7 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { fetchNodeIndex, fetchSections } from "#/lib/api/sitemap";
+import {
+	fetchNodeIndex,
+	fetchPublicYazilar,
+	fetchSections,
+} from "#/lib/api/sitemap";
 import { siteOrigin } from "#/lib/origin";
-import { pageUrls, parseSitemapFile, urlSet } from "#/lib/sitemap";
+import { yaziEnabled } from "#/lib/public-yazi-server";
+import { pageUrls, parseSitemapFile, urlSet, yaziUrls } from "#/lib/sitemap";
 import { sitemapResponse } from "#/lib/sitemap-response";
 
 export const Route = createFileRoute("/sitemaps/$file")({
@@ -21,6 +26,18 @@ async function sitemap(file: string): Promise<string | null> {
 	if (requested.kind === "pages") {
 		const { sections } = await fetchSections();
 		return urlSet(pageUrls(origin, sections));
+	}
+
+	if (requested.kind === "yazilar") {
+		// No file while the Yazılar are not shown.
+		if (!yaziEnabled()) return null;
+		const { results } = await fetchPublicYazilar();
+		return urlSet(
+			yaziUrls(
+				origin,
+				results.map(({ slug }) => slug),
+			),
+		);
 	}
 
 	// A page past the end is empty; one past the API's limit fails validation.

@@ -1,19 +1,28 @@
 /** The URL limit of one sitemap file; also the page size asked of the API. */
 export const SITEMAP_PAGE_SIZE = 5000;
 
-/** The files of the sitemap index, for a number of coded nodes. */
-export function sitemapFiles(nodeCount: number): string[] {
+/**
+ * The files of the sitemap index, for a number of coded nodes. The Yazılar have
+ * a file only while they are shown.
+ */
+export function sitemapFiles(nodeCount: number, yazilar = false): string[] {
 	const pages = Math.ceil(nodeCount / SITEMAP_PAGE_SIZE);
 	return [
 		"pages.xml",
+		...(yazilar ? ["yazilar.xml"] : []),
 		...Array.from({ length: pages }, (_, i) => `nodes-${i + 1}.xml`),
 	];
 }
 
 export function parseSitemapFile(
 	file: string,
-): { kind: "pages" } | { kind: "nodes"; page: number } | null {
+):
+	| { kind: "pages" }
+	| { kind: "yazilar" }
+	| { kind: "nodes"; page: number }
+	| null {
 	if (file === "pages.xml") return { kind: "pages" };
+	if (file === "yazilar.xml") return { kind: "yazilar" };
 	const page = /^nodes-([1-9]\d*)\.xml$/.exec(file)?.[1];
 	return page ? { kind: "nodes", page: Number(page) } : null;
 }
@@ -24,6 +33,14 @@ export function pageUrls(origin: string, sections: { no: number }[]): string[] {
 		`${origin}/`,
 		`${origin}/hakkinda`,
 		...sections.map((section) => `${origin}/bolum/${section.no}`),
+	];
+}
+
+/** `yazilar.xml`: the Yazı list and every published Yazı. */
+export function yaziUrls(origin: string, slugs: string[]): string[] {
+	return [
+		`${origin}/yazilar`,
+		...slugs.map((slug) => `${origin}/yazilar/${encodeURIComponent(slug)}`),
 	];
 }
 

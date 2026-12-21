@@ -6,6 +6,7 @@ import {
 	sitemapFiles,
 	sitemapIndex,
 	urlSet,
+	yaziUrls,
 } from "./sitemap";
 
 describe("sitemapFiles", () => {
@@ -16,6 +17,29 @@ describe("sitemapFiles", () => {
 		[5001, ["pages.xml", "nodes-1.xml", "nodes-2.xml"]],
 	])("splits %i nodes by 5,000", (count, expected) => {
 		expect(sitemapFiles(count)).toEqual(expected);
+	});
+});
+
+describe("the Yazılar in the sitemap", () => {
+	it("lists their file only while they are shown", () => {
+		expect(sitemapFiles(1, true)).toEqual([
+			"pages.xml",
+			"yazilar.xml",
+			"nodes-1.xml",
+		]);
+		expect(sitemapFiles(1, false)).toEqual(["pages.xml", "nodes-1.xml"]);
+	});
+
+	it("reads the file's name", () => {
+		expect(parseSitemapFile("yazilar.xml")).toEqual({ kind: "yazilar" });
+	});
+
+	it("holds the list and each Yazı", () => {
+		expect(yaziUrls("https://x.test", ["a-b", "c"])).toEqual([
+			"https://x.test/yazilar",
+			"https://x.test/yazilar/a-b",
+			"https://x.test/yazilar/c",
+		]);
 	});
 });
 

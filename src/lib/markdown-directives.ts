@@ -7,7 +7,8 @@
  *   ::::tabs                     :::accordion{title="Başlık"}
  *   :::tab{title="A"}            :::info
  *   :::                          :::warning
- *   ::::
+ *   ::::                         :::kod{code="010121000000"}
+ *                                :::
  */
 import type { Nodes, Parent, Root, RootContent } from "mdast";
 import {
@@ -25,6 +26,7 @@ export const blockTags = {
 	accordion: "md-accordion",
 	info: "md-callout",
 	warning: "md-callout",
+	kod: "md-kod",
 } as const;
 
 /** The only attributes a block keeps, and on which hast element. */
@@ -33,9 +35,19 @@ export const blockAttributes = {
 	"md-tab": ["title"],
 	"md-accordion": ["title"],
 	"md-callout": ["kind", "title"],
+	"md-kod": ["code"],
 } as const;
 
 export const MAX_TITLE = 120;
+
+/** A Kod as the tariff writes it: digits only. */
+const KOD = /^\d{1,12}$/;
+
+/** The Kods that the Kod cards of a text name, in order, once each. */
+export function kodCardCodes(source: string): string[] {
+	const found = source.matchAll(/^[ \t]*:::kod\{[^}\n]*\bcode="(\d{1,12})"/gm);
+	return [...new Set([...found].map((match) => match[1] as string))];
+}
 
 const isBlock = (name: string): name is keyof typeof blockTags =>
 	Object.hasOwn(blockTags, name);
@@ -74,6 +86,7 @@ function tabsAreValid(node: ContainerDirective): boolean {
 function isKnown(node: ContainerDirective, parent: Parent): boolean {
 	if (!isBlock(node.name)) return false;
 	if (node.name === "tabs") return tabsAreValid(node);
+	if (node.name === "kod") return KOD.test(node.attributes?.code ?? "");
 	if (node.name === "tab") {
 		return (
 			parent.type === "containerDirective" &&
@@ -105,6 +118,7 @@ export function remarkBlocks() {
 				const properties: Record<string, string> = {};
 				const label = title(node);
 				if (tag === "md-callout") properties.kind = node.name;
+				if (tag === "md-kod") properties.code = node.attributes?.code ?? "";
 				if (label) properties.title = label;
 				node.data = { ...node.data, hName: tag, hProperties: properties };
 				return CONTINUE;
