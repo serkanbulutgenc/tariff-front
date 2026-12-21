@@ -4,9 +4,14 @@ import { messages } from "./messages";
 import {
 	content,
 	coverProblem,
+	insertAt,
+	MAX_UPLOAD_BYTES,
+	markdownFor,
 	payload,
 	savable,
 	sourceUrlProblem,
+	type Upload,
+	uploadProblem,
 	type YaziValues,
 	yaziClient,
 } from "./yazi";
@@ -38,16 +43,54 @@ describe("validation", () => {
 		expect(savable({ ...values, source_url: url })).toBe(false);
 	});
 
-	it("takes a web address and a path on the site as a cover", () => {
+	it("takes only an uploaded picture as a cover", () => {
+		const name = "0123456789abcdef0123456789abcdef";
 		expect(coverProblem("")).toBeUndefined();
-		expect(coverProblem("/media/a.png")).toBeUndefined();
-		expect(coverProblem("https://example.com/a.png")).toBeUndefined();
-		expect(coverProblem("//example.com/a.png")).toBeDefined();
+		expect(coverProblem(`/media/${name}.png`)).toBeUndefined();
+		expect(coverProblem(`/media/${name}.webp`)).toBeUndefined();
+		// The CSP would not load it, or it is not a picture.
+		for (const path of [
+			"https://example.com/a.png",
+			"//example.com/a.png",
+			"/media/a.png",
+			`/media/${name}.pdf`,
+			`/media/${name}.svg`,
+			`/media/../${name}.png`,
+			"/elsewhere.png",
+		]) {
+			expect(coverProblem(path)).toBe(messages.yazi.problems.cover);
+		}
+	});
+
+	it("refuses a file over 10 MB before sending it", () => {
+		const big = new File([new Uint8Array(MAX_UPLOAD_BYTES + 1)], "a.pdf");
+		expect(uploadProblem(big)).toBe(messages.yazi.upload.tooLarge);
+		expect(uploadProblem(new File(["x"], "a.pdf"))).toBeUndefined();
 	});
 
 	it("needs a title", () => {
 		expect(savable(values)).toBe(true);
 		expect(savable({ ...values, title: " " })).toBe(false);
+	});
+});
+
+describe("text for an upload", () => {
+	const picture = { url: "/media/a.png", image: true } as Upload;
+	const pdf = { url: "/media/a.pdf", image: false } as Upload;
+
+	it("is a picture or a link, named after the file", () => {
+		expect(markdownFor(picture, "Kapak [1].png")).toBe(
+			"![Kapak 1](/media/a.png)",
+		);
+		expect(markdownFor(pdf, "Tebliğ.pdf")).toBe("[Tebliğ](/media/a.pdf)");
+		expect(markdownFor(pdf, "(.pdf")).toBe("[(.pdf](/media/a.pdf)");
+	});
+
+	it("goes in as a paragraph of its own", () => {
+		expect(insertAt("", 0, "X")).toEqual({ text: "X", caret: 1 });
+		expect(insertAt("ab", 1, "X").text).toBe("a\n\nX\n\nb");
+		expect(insertAt("a\n", 2, "X").text).toBe("a\n\nX");
+		expect(insertAt("a\n\nb", 3, "X").text).toBe("a\n\nX\n\nb");
 	});
 });
 
@@ -72,6 +115,22 @@ describe("yaziClient", () => {
 		expect(request.method).toBe("PUT");
 		expect(request.url).toBe("http://site/api/v1/yonetim/yazilar/3/");
 		expect(request.headers.get("x-session-token")).toBe("t1");
+	});
+
+	it("uploads as multipart with the Oturum token", async () => {
+		const reply = { url: "/media/a.png", image: true };
+		const { client, fetch } = answer(201, reply);
+
+		const file = new File(["x"], "a.png", { type: "image/png" });
+		expect(await client.upload(file)).toEqual(reply);
+		const request = fetch.mock.calls[0][0];
+		expect(request.method).toBe("POST");
+		expect(request.url).toBe("http://site/api/v1/yonetim/dosyalar/");
+		expect(request.headers.get("x-session-token")).toBe("t1");
+		expect(request.headers.get("content-type")).toMatch(
+			/^multipart\/form-data/,
+		);
+		expect((await request.formData()).get("file")).toBeInstanceOf(File);
 	});
 
 	it.each([
