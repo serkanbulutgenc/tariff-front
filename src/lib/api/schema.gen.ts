@@ -576,6 +576,9 @@ export interface paths {
         /**
          * List Yazilar
          * @description Last saved first. A page past the end is empty.
+         *
+         *     source=gazette: only the suggestions fetched from the Resmî Gazete;
+         *     source=own: all the others.
          */
         get: operations["list_yazilar"];
         put?: never;
@@ -1284,6 +1287,8 @@ export interface components {
             codes: components["schemas"]["LinkedCode"][];
             /** Cover Image */
             cover_image: string;
+            /** Gazette Date */
+            gazette_date: string | null;
             /** Has Changes */
             has_changes: boolean;
             /** Id */
@@ -1321,6 +1326,8 @@ export interface components {
         };
         /** YaziSummary */
         YaziSummary: {
+            /** Gazette Date */
+            gazette_date: string | null;
             /** Has Changes */
             has_changes: boolean;
             /** Id */
@@ -2954,6 +2961,7 @@ export interface operations {
         parameters: {
             query?: {
                 page?: number;
+                source?: ("gazette" | "own") | null;
             };
             header?: never;
             path?: never;

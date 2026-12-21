@@ -4,6 +4,7 @@ import { messages } from "./messages";
 import {
 	content,
 	coverProblem,
+	formatDay,
 	insertAt,
 	MAX_UPLOAD_BYTES,
 	markdownFor,
@@ -106,6 +107,14 @@ function answer(status: number, body: unknown) {
 	return { client, fetch };
 }
 
+describe("formatDay", () => {
+	it("shows the date itself", () => {
+		expect(formatDay("2030-11-05")).toContain("2030");
+		expect(formatDay("2030-11-05")).toContain("5");
+		expect(formatDay(null)).toBe("—");
+	});
+});
+
 describe("yaziClient", () => {
 	it("saves with the Oturum token", async () => {
 		const { client, fetch } = answer(200, { id: 3 });
@@ -131,6 +140,19 @@ describe("yaziClient", () => {
 			/^multipart\/form-data/,
 		);
 		expect((await request.formData()).get("file")).toBeInstanceOf(File);
+	});
+
+	it("asks for the suggestions from the Resmî Gazete apart", async () => {
+		const { client, fetch } = answer(200, { count: 0, results: [] });
+
+		await client.list(2, "gazette");
+		await client.list(1);
+		expect(fetch.mock.calls[0][0].url).toBe(
+			"http://site/api/v1/yonetim/yazilar/?page=2&source=gazette",
+		);
+		expect(fetch.mock.calls[1][0].url).toBe(
+			"http://site/api/v1/yonetim/yazilar/?page=1",
+		);
 	});
 
 	it.each([

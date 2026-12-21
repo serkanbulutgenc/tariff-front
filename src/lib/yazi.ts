@@ -11,6 +11,9 @@ import { messages } from "./messages";
 export type Yazi = components["schemas"]["YaziOut"];
 export type YaziSummary = components["schemas"]["YaziSummary"];
 export type YaziPage = components["schemas"]["YaziPage"];
+/** Which Yazılar the list shows: all, those fetched from the Resmî Gazete, or the rest. */
+export type YaziSource = "gazette" | "own";
+
 export type YaziInput = components["schemas"]["YaziIn"];
 export type Upload = components["schemas"]["DosyaOut"];
 
@@ -195,10 +198,10 @@ export function yaziClient({ baseUrl, fetch, storage }: Dependencies) {
 					signal: AbortSignal.timeout(120_000),
 				}),
 			),
-		list: (page: number) =>
+		list: (page: number, source?: YaziSource) =>
 			send<YaziPage>((options) =>
 				api.GET("/api/v1/yonetim/yazilar/", {
-					params: { query: { page } },
+					params: { query: { page, source } },
 					...options,
 				}),
 			),
@@ -256,10 +259,10 @@ export const browserYazilar = () =>
 export const yaziListKey = ["yonetim", "yazilar"];
 export const yaziKey = (id: number) => ["yonetim", "yazi", id];
 
-export const yaziListQuery = (page: number) =>
+export const yaziListQuery = (page: number, source?: YaziSource) =>
 	queryOptions({
-		queryKey: [...yaziListKey, page],
-		queryFn: () => browserYazilar().list(page),
+		queryKey: [...yaziListKey, source ?? "all", page],
+		queryFn: () => browserYazilar().list(page, source),
 		staleTime: 0,
 		gcTime: 0,
 		retry: false,
@@ -284,3 +287,12 @@ const dates = new Intl.DateTimeFormat("tr-TR", {
 
 export const formatDate = (value: string | null) =>
 	value ? dates.format(new Date(value)) : "—";
+
+const days = new Intl.DateTimeFormat("tr-TR", {
+	dateStyle: "medium",
+	timeZone: "UTC",
+});
+
+/** A calendar date ("2030-11-05"), shown as it is whatever the browser's zone. */
+export const formatDay = (value: string | null | undefined) =>
+	value ? days.format(new Date(`${value}T00:00:00Z`)) : "—";
