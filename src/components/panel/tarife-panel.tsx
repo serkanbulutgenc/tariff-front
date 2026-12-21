@@ -286,10 +286,14 @@ function RunForm({ data }: { data: Overview }) {
 	const id = useId();
 	const queryClient = useQueryClient();
 	const busy = data.jobs.some(isActive);
-	const newest = data.uploads[0]?.id;
+	// What was chosen, if it is still there; else the newest upload.
+	const effective = (chosen: string) =>
+		data.uploads.some((upload) => String(upload.id) === chosen)
+			? chosen
+			: String(data.uploads[0]?.id ?? "");
 	const form = useForm({
 		defaultValues: {
-			upload: newest === undefined ? "" : String(newest),
+			upload: "",
 			kind: "tree" as Kind,
 			year: String(new Date().getFullYear() + 1),
 		},
@@ -299,7 +303,7 @@ function RunForm({ data }: { data: Overview }) {
 		mutationFn: (dryRun: boolean) => {
 			const { upload, kind, year } = form.state.values;
 			return browserTarife().start({
-				upload: Number(upload),
+				upload: Number(effective(upload)),
 				kind,
 				year: Number(year),
 				dryRun,
@@ -380,7 +384,7 @@ function RunForm({ data }: { data: Overview }) {
 				</form.Field>
 				<form.Subscribe selector={(state) => state.values}>
 					{(values) => {
-						const upload = Number(values.upload);
+						const upload = Number(effective(values.upload));
 						const year = Number(values.year);
 						const ready =
 							Number.isInteger(upload) && upload > 0 && Number.isInteger(year);
