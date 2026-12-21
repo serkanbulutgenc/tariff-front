@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useBlocker, useNavigate } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import type { MarkdownEditorHandle } from "#/components/panel/markdown-editor";
+import { YaziBody } from "#/components/panel/yazi-body";
 import { YaziStatus } from "#/components/panel/yazi-list";
 import {
 	AlertDialog,
@@ -28,7 +30,6 @@ import {
 	coverProblem,
 	formatDate,
 	formValues,
-	insertAt,
 	markdownFor,
 	payload,
 	savable,
@@ -81,7 +82,7 @@ function Editor({ yazi }: { yazi: Yazi }) {
 	const dirty = current !== saved;
 	const valid = savable(values);
 	const deleted = useRef(false);
-	const bodyBox = useRef<HTMLTextAreaElement>(null);
+	const editorRef = useRef<MarkdownEditorHandle>(null);
 	// One at a time, in the order asked for.
 	const scope = { id: `yazi-${yazi.id}` };
 
@@ -159,16 +160,12 @@ function Editor({ yazi }: { yazi: Yazi }) {
 		mutate({ publish, body: payload(values, yazi.slug) });
 	}
 
-	/** Puts the upload in the text where the caret was, or at the end. */
+	/** Puts the upload in the text where the caret was, as a paragraph. */
 	function addToBody(file: Upload, filename: string) {
-		const text = form.getFieldValue("body");
-		const box = bodyBox.current;
-		const at = Math.min(box?.selectionEnd ?? text.length, text.length);
-		const next = insertAt(text, at, markdownFor(file, filename));
-		form.setFieldValue("body", next.text);
-		requestAnimationFrame(() => {
-			box?.setSelectionRange(next.caret, next.caret);
-		});
+		const markdown = markdownFor(file, filename);
+		editorRef.current?.insert(
+			form.getFieldValue("body") === "" ? markdown : `\n\n${markdown}\n\n`,
+		);
 	}
 
 	const locked = yazi.published_at !== null;
@@ -270,22 +267,15 @@ function Editor({ yazi }: { yazi: Yazi }) {
 				</form.Field>
 				<form.Field name="body">
 					{(field) => (
-						<Field
+						<YaziBody
+							editorRef={editorRef}
 							label={messages.yazi.fields.body}
 							hint={messages.yazi.bodyHint}
-						>
-							{(props) => (
-								<Textarea
-									{...props}
-									ref={bodyBox}
-									className="min-h-64 font-mono"
-									maxLength={200_000}
-									value={field.state.value}
-									onBlur={field.handleBlur}
-									onChange={(event) => field.handleChange(event.target.value)}
-								/>
-							)}
-						</Field>
+							maxLength={200_000}
+							value={field.state.value}
+							onBlur={field.handleBlur}
+							onChange={(body) => field.handleChange(body)}
+						/>
 					)}
 				</form.Field>
 				<FilePicker
