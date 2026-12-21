@@ -1,7 +1,6 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { AreaLayout } from "#/components/area";
 import { messages } from "#/lib/messages";
-import { useMock } from "#/lib/mock/store";
 import { pageHead } from "#/lib/seo";
 
 export const Route = createFileRoute("/profil")({
@@ -14,7 +13,6 @@ export const Route = createFileRoute("/profil")({
 });
 
 function ProfileLayout() {
-	const { saved, lists, history, bookmarks } = useMock();
 	const t = messages.profile.tabs;
 	return (
 		<AreaLayout
@@ -22,10 +20,9 @@ function ProfileLayout() {
 			navLabel={messages.profile.nav}
 			need="user"
 			links={[
-				{ to: "/profil", label: t.saved, exact: true, count: saved.length },
-				{ to: "/profil/listeler", label: t.lists, count: lists.length },
-				{ to: "/profil/hesaplamalar", label: t.history, count: history.length },
-				{ to: "/profil/yazilar", label: t.bookmarks, count: bookmarks.length },
+				{ to: "/profil", label: t.saved, exact: true },
+				{ to: "/profil/listeler", label: t.lists },
+				{ to: "/profil/son", label: t.recent },
 				{ to: "/profil/ayarlar", label: t.settings },
 			]}
 		>

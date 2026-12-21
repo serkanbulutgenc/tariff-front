@@ -1,12 +1,15 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { Sheet } from "#/components/box";
 import { Calculator } from "#/components/calculator";
 import { RelatedPosts } from "#/components/post-card";
 import { RatesTable } from "#/components/rates-table";
 import { SavePanel } from "#/components/save-panel";
 import { ChildList, TariffPage } from "#/components/tariff-page";
+import { recordRecent } from "#/lib/api/member-queries";
 import { calculationQuery, metaQuery, nodeQuery } from "#/lib/api/queries";
+import { useAuth } from "#/lib/auth/store";
 import {
 	calculableGroups,
 	calculationRequest,
@@ -72,9 +75,19 @@ export const Route = createFileRoute("/tarife/$kod")({
 	component: NodePage,
 });
 
+/** A signed-in Üye's visit goes to their "son bakılanlar". */
+function useRecordVisit(code: string) {
+	const { token, pending } = useAuth();
+	const signedIn = token !== null && !pending;
+	useEffect(() => {
+		if (signedIn) void recordRecent(code).catch(() => undefined);
+	}, [signedIn, code]);
+}
+
 function NodePage() {
 	const { kod } = Route.useParams();
 	const { data } = useSuspenseQuery(nodeQuery(kod));
+	useRecordVisit(data.code);
 
 	return (
 		<TariffPage

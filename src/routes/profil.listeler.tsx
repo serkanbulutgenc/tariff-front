@@ -1,18 +1,26 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useId, useState } from "react";
-import { Comb, labelClass, Sheet } from "#/components/box";
+import { Field, Sheet } from "#/components/box";
+import { Pager, RecordRows } from "#/components/record-list";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
+import {
+	useListActions,
+	useListEntries,
+	useLists,
+} from "#/lib/api/member-queries";
+import type { components } from "#/lib/api/schema.gen";
 import { messages } from "#/lib/messages";
-import { actions, useMock } from "#/lib/mock/store";
 
 export const Route = createFileRoute("/profil/listeler")({ component: Lists });
 
+const text = messages.profile;
+
 function Lists() {
-	const { lists } = useMock();
 	const id = useId();
+	const { data, isError, isPending } = useLists();
+	const { create } = useListActions();
 	const [name, setName] = useState("");
-	const text = messages.profile;
 
 	return (
 		<>
@@ -22,78 +30,96 @@ function Lists() {
 					onSubmit={(event) => {
 						event.preventDefault();
 						if (!name.trim()) return;
-						actions.createList(name);
-						setName("");
+						create.mutate(name.trim(), { onSuccess: () => setName("") });
 					}}
 				>
 					<div className="min-w-[14rem] flex-1">
-						<label htmlFor={`${id}-name`} className={labelClass}>
-							{text.listName}
-						</label>
-						<Input
-							id={`${id}-name`}
-							value={name}
-							maxLength={60}
-							onChange={(event) => setName(event.target.value)}
-						/>
+						<Field label={text.listName} htmlFor={`${id}-name`}>
+							<Input
+								id={`${id}-name`}
+								value={name}
+								maxLength={60}
+								onChange={(event) => setName(event.target.value)}
+							/>
+						</Field>
 					</div>
-					<Button type="submit">{text.createList}</Button>
+					<Button type="submit" disabled={create.isPending}>
+						{text.createList}
+					</Button>
 				</form>
+				{create.isError && (
+					<p role="alert" className="mt-2 font-semibold text-destructive">
+						{messages.failed}
+					</p>
+				)}
 			</Sheet>
-			{lists.length === 0 ? (
+			{isPending ? (
+				<p>{messages.loading}</p>
+			) : isError || !data ? (
+				<p role="alert">{messages.failed}</p>
+			) : data.results.length === 0 ? (
 				<p>{text.listsEmpty}</p>
 			) : (
-				lists.map((list) => (
-					<Sheet
-						key={list.id}
-						id={`list-${list.id}`}
-						label={list.name}
-						aside={
-							<span className="font-mono text-xs normal-case tab-nums">
-								{list.codes.length} {text.codes}
-							</span>
-						}
-					>
-						{list.codes.length === 0 ? (
-							<p className="text-sm text-muted-foreground">{text.listEmpty}</p>
-						) : (
-							<ul className="divide-y divide-border">
-								{list.codes.map((code) => (
-									<li
-										key={code}
-										className="flex flex-wrap items-center justify-between gap-3 py-2"
-									>
-										<Link
-											to="/tarife/$kod"
-											params={{ kod: code }}
-											aria-label={code}
-										>
-											<Comb code={code} />
-										</Link>
-										<Button
-											variant="outline"
-											size="sm"
-											onClick={() => actions.toggleInList(list.id, code)}
-										>
-											{text.remove}
-										</Button>
-									</li>
-								))}
-							</ul>
-						)}
-						{/* Deleting is set apart from the rows above it. */}
-						<div className="mt-8 border-t border-border pt-4">
-							<Button
-								variant="destructive"
-								size="sm"
-								onClick={() => actions.deleteList(list.id)}
-							>
-								{text.deleteList}
-							</Button>
-						</div>
-					</Sheet>
-				))
+				data.results.map((list) => <ListSheet key={list.id} list={list} />)
 			)}
 		</>
+	);
+}
+
+function ListSheet({ list }: { list: components["schemas"]["SavedList"] }) {
+	const [page, setPage] = useState(1);
+	const { data } = useListEntries(list.id, page);
+	const { remove, removeEntry } = useListActions();
+
+	return (
+		<Sheet
+			id={`list-${list.id}`}
+			label={list.name}
+			aside={
+				<span className="font-mono text-xs normal-case tab-nums">
+					{list.entry_count} {text.codes}
+				</span>
+			}
+		>
+			{!data ? (
+				<p className="text-sm text-muted-foreground">{messages.loading}</p>
+			) : data.results.length === 0 ? (
+				<p className="text-sm text-muted-foreground">{text.listEmpty}</p>
+			) : (
+				<>
+					<RecordRows
+						rows={data.results}
+						action={(row) => (
+							<Button
+								variant="outline"
+								size="sm"
+								onClick={() =>
+									removeEntry.mutate({ listId: list.id, code: row.code })
+								}
+							>
+								{text.remove}
+							</Button>
+						)}
+					/>
+					<Pager
+						page={page}
+						count={data.count}
+						pageSize={data.page_size}
+						onPage={setPage}
+					/>
+				</>
+			)}
+			{/* Deleting is set apart from the rows above it. */}
+			<div className="mt-8 border-t border-border pt-4">
+				<Button
+					variant="destructive"
+					size="sm"
+					disabled={remove.isPending}
+					onClick={() => remove.mutate(list.id)}
+				>
+					{text.deleteList}
+				</Button>
+			</div>
+		</Sheet>
 	);
 }

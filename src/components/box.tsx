@@ -75,21 +75,6 @@ export function Stamp({ className }: { className?: string }) {
 	return <span className={cn("stamp", className)}>{messages.stamp}</span>;
 }
 
-/** Marks a page that runs on synthetic data, and says why. */
-export function MockNote() {
-	return (
-		<p
-			role="note"
-			className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-dashed border-input bg-card px-3 py-2 text-sm text-muted-foreground"
-		>
-			<span className="rounded-sm border border-input px-1.5 py-0.5 text-xs font-bold tracking-wide text-foreground uppercase">
-				{messages.mock.badge}
-			</span>
-			{messages.mock.note}
-		</p>
-	);
-}
-
 /** A native select that looks like the other form cells. */
 export const selectClass =
 	"h-10 w-full rounded-md border border-input bg-card px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50";

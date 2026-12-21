@@ -1,25 +1,37 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useId, useState } from "react";
-import { Field, MockNote, pageNarrowClass, Sheet } from "#/components/box";
+import { Field, pageNarrowClass, Sheet } from "#/components/box";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
+import { logIn, resendCode, signUp, verifyEmail } from "#/lib/auth/api";
+import { useAuth } from "#/lib/auth/store";
 import { messages } from "#/lib/messages";
 
-/** Login and register: one form, a name field only when registering. */
-export function AuthForm({
-	mode,
-	onSubmit,
-}: {
-	mode: "login" | "register";
-	onSubmit: (values: { email: string; name: string }) => void;
-}) {
-	const id = useId();
-	const [error, setError] = useState(false);
-	const register = mode === "register";
-	const text = messages.auth;
+const text = messages.auth;
 
+/** Login, register, and the code step that follows an unverified e-mail. */
+export function AuthForm({ mode }: { mode: "login" | "register" }) {
+	const { pending, email } = useAuth();
 	return (
 		<main className={`${pageNarrowClass} max-w-lg`}>
+			{pending ? (
+				<VerifyStep email={email ?? ""} />
+			) : (
+				<Credentials mode={mode} />
+			)}
+		</main>
+	);
+}
+
+function Credentials({ mode }: { mode: "login" | "register" }) {
+	const id = useId();
+	const navigate = useNavigate();
+	const [error, setError] = useState<string | null>(null);
+	const [busy, setBusy] = useState(false);
+	const register = mode === "register";
+
+	return (
+		<>
 			<Sheet
 				id={`${id}-heading`}
 				label={register ? text.registerHeading : text.loginHeading}
@@ -29,45 +41,56 @@ export function AuthForm({
 				<form
 					className="space-y-4"
 					noValidate
-					onSubmit={(event) => {
+					onSubmit={async (event) => {
 						event.preventDefault();
 						const form = new FormData(event.currentTarget);
-						const email = String(form.get("email") ?? "").trim();
+						const address = String(form.get("email") ?? "").trim();
 						const password = String(form.get("password") ?? "");
-						if (!/^\S+@\S+\.\S+$/.test(email) || password.length < 8) {
-							setError(true);
+						if (!/^\S+@\S+\.\S+$/.test(address) || password.length < 8) {
+							setError(text.invalidInput);
 							return;
 						}
-						onSubmit({ email, name: String(form.get("name") ?? "") });
+						setBusy(true);
+						setError(null);
+						try {
+							const result = register
+								? await signUp(address, password)
+								: await logIn(address, password);
+							if (result === "ok") navigate({ to: "/profil" });
+							else if (result === "invalid")
+								setError(register ? text.signupInvalid : text.loginInvalid);
+							else if (result === "limited") setError(text.limited);
+							else if (result === "failed") setError(text.failed);
+							// "verify": the store now holds the pending session, which
+							// swaps this form for the code step.
+						} catch {
+							setError(text.failed);
+						} finally {
+							setBusy(false);
+						}
 					}}
 				>
-					{register && (
-						<Field label={text.name} htmlFor={`${id}-name`}>
-							<Input id={`${id}-name`} name="name" autoComplete="name" />
-						</Field>
-					)}
 					<Field label={text.email} htmlFor={`${id}-email`}>
 						<Input
 							id={`${id}-email`}
 							name="email"
 							type="email"
 							autoComplete="email"
-							aria-invalid={error}
+							aria-invalid={error !== null}
 							aria-describedby={error ? `${id}-error` : undefined}
 						/>
 					</Field>
 					<Field
 						label={text.password}
 						htmlFor={`${id}-password`}
-						hint={<span id={`${id}-hint`}>{text.passwordHint}</span>}
+						hint={register ? text.passwordHint : undefined}
 					>
 						<Input
 							id={`${id}-password`}
 							name="password"
 							type="password"
 							autoComplete={register ? "new-password" : "current-password"}
-							aria-invalid={error}
-							aria-describedby={`${id}-hint`}
+							aria-invalid={error !== null}
 						/>
 					</Field>
 					{error && (
@@ -76,10 +99,10 @@ export function AuthForm({
 							role="alert"
 							className="font-semibold text-destructive"
 						>
-							{text.invalid}
+							{error}
 						</p>
 					)}
-					<Button type="submit" className="w-full">
+					<Button type="submit" className="w-full" disabled={busy}>
 						{register ? text.submitRegister : text.submitLogin}
 					</Button>
 				</form>
@@ -89,10 +112,81 @@ export function AuthForm({
 					</Link>
 				</p>
 			</Sheet>
-			<div className="mt-4 space-y-3">
-				<MockNote />
-				<p className="text-sm text-muted-foreground">{text.demoHint}</p>
-			</div>
-		</main>
+		</>
+	);
+}
+
+function VerifyStep({ email }: { email: string }) {
+	const id = useId();
+	const navigate = useNavigate();
+	const [error, setError] = useState<string | null>(null);
+	const [note, setNote] = useState<string | null>(null);
+	const [busy, setBusy] = useState(false);
+
+	return (
+		<Sheet id={`${id}-heading`} label={text.verifyHeading} copy="green" as="h1">
+			<p className="mb-4 text-sm">
+				<span className="font-mono font-bold">{email}</span> {text.verifyBody}
+			</p>
+			<form
+				className="space-y-4"
+				noValidate
+				onSubmit={async (event) => {
+					event.preventDefault();
+					const code = String(
+						new FormData(event.currentTarget).get("code") ?? "",
+					).trim();
+					setBusy(true);
+					setNote(null);
+					try {
+						const result = await verifyEmail(code);
+						if (result === "ok") navigate({ to: "/profil" });
+						else if (result === "limited") setError(text.limited);
+						else setError(text.codeInvalid);
+					} catch {
+						setError(text.failed);
+					} finally {
+						setBusy(false);
+					}
+				}}
+			>
+				<Field label={text.code} htmlFor={`${id}-code`}>
+					<Input
+						id={`${id}-code`}
+						name="code"
+						inputMode="numeric"
+						autoComplete="one-time-code"
+						maxLength={6}
+						className="font-mono tracking-widest"
+						aria-invalid={error !== null}
+					/>
+				</Field>
+				{error && (
+					<p role="alert" className="font-semibold text-destructive">
+						{error}
+					</p>
+				)}
+				{note && (
+					<output className="block text-sm font-semibold">{note}</output>
+				)}
+				<div className="flex flex-wrap gap-3">
+					<Button type="submit" disabled={busy}>
+						{text.submitVerify}
+					</Button>
+					<Button
+						type="button"
+						variant="outline"
+						onClick={async () => {
+							setError(null);
+							setNote(
+								(await resendCode()) === "ok" ? text.resent : text.failed,
+							);
+						}}
+					>
+						{text.resend}
+					</Button>
+				</div>
+			</form>
+		</Sheet>
 	);
 }

@@ -21,15 +21,15 @@ import { Route as YonetimRouteImport } from './routes/yonetim'
 import { Route as BolumNoRouteImport } from './routes/bolum.$no'
 import { Route as ProfilIndexRouteImport } from './routes/profil.index'
 import { Route as ProfilAyarlarRouteImport } from './routes/profil.ayarlar'
-import { Route as ProfilHesaplamalarRouteImport } from './routes/profil.hesaplamalar'
 import { Route as ProfilListelerRouteImport } from './routes/profil.listeler'
-import { Route as ProfilYazilarRouteImport } from './routes/profil.yazilar'
+import { Route as ProfilSonRouteImport } from './routes/profil.son'
 import { Route as SitemapsFileRouteImport } from './routes/sitemaps.$file'
 import { Route as TarifeKodRouteImport } from './routes/tarife.$kod'
 import { Route as YazilarIndexRouteImport } from './routes/yazilar.index'
 import { Route as YazilarSlugRouteImport } from './routes/yazilar.$slug'
 import { Route as YonetimIndexRouteImport } from './routes/yonetim.index'
 import { Route as YonetimKullanicilarRouteImport } from './routes/yonetim.kullanicilar'
+import { Route as YonetimUyelerRouteImport } from './routes/yonetim.uyeler'
 import { Route as YonetimVeriRouteImport } from './routes/yonetim.veri'
 import { Route as YonetimYazilarIndexRouteImport } from './routes/yonetim.yazilar.index'
 import { Route as YonetimYazilarIdRouteImport } from './routes/yonetim.yazilar.$id'
@@ -95,19 +95,14 @@ const ProfilAyarlarRoute = ProfilAyarlarRouteImport.update({
   path: '/ayarlar',
   getParentRoute: () => ProfilRoute,
 } as any)
-const ProfilHesaplamalarRoute = ProfilHesaplamalarRouteImport.update({
-  id: '/hesaplamalar',
-  path: '/hesaplamalar',
-  getParentRoute: () => ProfilRoute,
-} as any)
 const ProfilListelerRoute = ProfilListelerRouteImport.update({
   id: '/listeler',
   path: '/listeler',
   getParentRoute: () => ProfilRoute,
 } as any)
-const ProfilYazilarRoute = ProfilYazilarRouteImport.update({
-  id: '/yazilar',
-  path: '/yazilar',
+const ProfilSonRoute = ProfilSonRouteImport.update({
+  id: '/son',
+  path: '/son',
   getParentRoute: () => ProfilRoute,
 } as any)
 const SitemapsFileRoute = SitemapsFileRouteImport.update({
@@ -138,6 +133,11 @@ const YonetimIndexRoute = YonetimIndexRouteImport.update({
 const YonetimKullanicilarRoute = YonetimKullanicilarRouteImport.update({
   id: '/kullanicilar',
   path: '/kullanicilar',
+  getParentRoute: () => YonetimRoute,
+} as any)
+const YonetimUyelerRoute = YonetimUyelerRouteImport.update({
+  id: '/uyeler',
+  path: '/uyeler',
   getParentRoute: () => YonetimRoute,
 } as any)
 const YonetimVeriRoute = YonetimVeriRouteImport.update({
@@ -173,13 +173,13 @@ export interface FileRoutesByFullPath {
   '/yonetim': typeof YonetimRouteWithChildren
   '/bolum/$no': typeof BolumNoRoute
   '/profil/ayarlar': typeof ProfilAyarlarRoute
-  '/profil/hesaplamalar': typeof ProfilHesaplamalarRoute
   '/profil/listeler': typeof ProfilListelerRoute
-  '/profil/yazilar': typeof ProfilYazilarRoute
+  '/profil/son': typeof ProfilSonRoute
   '/sitemaps/$file': typeof SitemapsFileRoute
   '/tarife/$kod': typeof TarifeKodRoute
   '/yazilar/$slug': typeof YazilarSlugRoute
   '/yonetim/kullanicilar': typeof YonetimKullanicilarRoute
+  '/yonetim/uyeler': typeof YonetimUyelerRoute
   '/yonetim/veri': typeof YonetimVeriRoute
   '/profil/': typeof ProfilIndexRoute
   '/yazilar/': typeof YazilarIndexRoute
@@ -198,13 +198,13 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/bolum/$no': typeof BolumNoRoute
   '/profil/ayarlar': typeof ProfilAyarlarRoute
-  '/profil/hesaplamalar': typeof ProfilHesaplamalarRoute
   '/profil/listeler': typeof ProfilListelerRoute
-  '/profil/yazilar': typeof ProfilYazilarRoute
+  '/profil/son': typeof ProfilSonRoute
   '/sitemaps/$file': typeof SitemapsFileRoute
   '/tarife/$kod': typeof TarifeKodRoute
   '/yazilar/$slug': typeof YazilarSlugRoute
   '/yonetim/kullanicilar': typeof YonetimKullanicilarRoute
+  '/yonetim/uyeler': typeof YonetimUyelerRoute
   '/yonetim/veri': typeof YonetimVeriRoute
   '/profil': typeof ProfilIndexRoute
   '/yazilar': typeof YazilarIndexRoute
@@ -226,13 +226,13 @@ export interface FileRoutesById {
   '/yonetim': typeof YonetimRouteWithChildren
   '/bolum/$no': typeof BolumNoRoute
   '/profil/ayarlar': typeof ProfilAyarlarRoute
-  '/profil/hesaplamalar': typeof ProfilHesaplamalarRoute
   '/profil/listeler': typeof ProfilListelerRoute
-  '/profil/yazilar': typeof ProfilYazilarRoute
+  '/profil/son': typeof ProfilSonRoute
   '/sitemaps/$file': typeof SitemapsFileRoute
   '/tarife/$kod': typeof TarifeKodRoute
   '/yazilar/$slug': typeof YazilarSlugRoute
   '/yonetim/kullanicilar': typeof YonetimKullanicilarRoute
+  '/yonetim/uyeler': typeof YonetimUyelerRoute
   '/yonetim/veri': typeof YonetimVeriRoute
   '/profil/': typeof ProfilIndexRoute
   '/yazilar/': typeof YazilarIndexRoute
@@ -255,13 +255,13 @@ export interface FileRouteTypes {
     | '/yonetim'
     | '/bolum/$no'
     | '/profil/ayarlar'
-    | '/profil/hesaplamalar'
     | '/profil/listeler'
-    | '/profil/yazilar'
+    | '/profil/son'
     | '/sitemaps/$file'
     | '/tarife/$kod'
     | '/yazilar/$slug'
     | '/yonetim/kullanicilar'
+    | '/yonetim/uyeler'
     | '/yonetim/veri'
     | '/profil/'
     | '/yazilar/'
@@ -280,13 +280,13 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/bolum/$no'
     | '/profil/ayarlar'
-    | '/profil/hesaplamalar'
     | '/profil/listeler'
-    | '/profil/yazilar'
+    | '/profil/son'
     | '/sitemaps/$file'
     | '/tarife/$kod'
     | '/yazilar/$slug'
     | '/yonetim/kullanicilar'
+    | '/yonetim/uyeler'
     | '/yonetim/veri'
     | '/profil'
     | '/yazilar'
@@ -307,13 +307,13 @@ export interface FileRouteTypes {
     | '/yonetim'
     | '/bolum/$no'
     | '/profil/ayarlar'
-    | '/profil/hesaplamalar'
     | '/profil/listeler'
-    | '/profil/yazilar'
+    | '/profil/son'
     | '/sitemaps/$file'
     | '/tarife/$kod'
     | '/yazilar/$slug'
     | '/yonetim/kullanicilar'
+    | '/yonetim/uyeler'
     | '/yonetim/veri'
     | '/profil/'
     | '/yazilar/'
@@ -426,13 +426,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfilAyarlarRouteImport
       parentRoute: typeof ProfilRoute
     }
-    '/profil/hesaplamalar': {
-      id: '/profil/hesaplamalar'
-      path: '/hesaplamalar'
-      fullPath: '/profil/hesaplamalar'
-      preLoaderRoute: typeof ProfilHesaplamalarRouteImport
-      parentRoute: typeof ProfilRoute
-    }
     '/profil/listeler': {
       id: '/profil/listeler'
       path: '/listeler'
@@ -440,11 +433,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfilListelerRouteImport
       parentRoute: typeof ProfilRoute
     }
-    '/profil/yazilar': {
-      id: '/profil/yazilar'
-      path: '/yazilar'
-      fullPath: '/profil/yazilar'
-      preLoaderRoute: typeof ProfilYazilarRouteImport
+    '/profil/son': {
+      id: '/profil/son'
+      path: '/son'
+      fullPath: '/profil/son'
+      preLoaderRoute: typeof ProfilSonRouteImport
       parentRoute: typeof ProfilRoute
     }
     '/sitemaps/$file': {
@@ -489,6 +482,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof YonetimKullanicilarRouteImport
       parentRoute: typeof YonetimRoute
     }
+    '/yonetim/uyeler': {
+      id: '/yonetim/uyeler'
+      path: '/uyeler'
+      fullPath: '/yonetim/uyeler'
+      preLoaderRoute: typeof YonetimUyelerRouteImport
+      parentRoute: typeof YonetimRoute
+    }
     '/yonetim/veri': {
       id: '/yonetim/veri'
       path: '/veri'
@@ -522,17 +522,15 @@ declare module '@tanstack/react-router' {
 
 interface ProfilRouteChildren {
   ProfilAyarlarRoute: typeof ProfilAyarlarRoute
-  ProfilHesaplamalarRoute: typeof ProfilHesaplamalarRoute
   ProfilListelerRoute: typeof ProfilListelerRoute
-  ProfilYazilarRoute: typeof ProfilYazilarRoute
+  ProfilSonRoute: typeof ProfilSonRoute
   ProfilIndexRoute: typeof ProfilIndexRoute
 }
 
 const ProfilRouteChildren: ProfilRouteChildren = {
   ProfilAyarlarRoute: ProfilAyarlarRoute,
-  ProfilHesaplamalarRoute: ProfilHesaplamalarRoute,
   ProfilListelerRoute: ProfilListelerRoute,
-  ProfilYazilarRoute: ProfilYazilarRoute,
+  ProfilSonRoute: ProfilSonRoute,
   ProfilIndexRoute: ProfilIndexRoute,
 }
 
@@ -541,6 +539,7 @@ const ProfilRouteWithChildren =
 
 interface YonetimRouteChildren {
   YonetimKullanicilarRoute: typeof YonetimKullanicilarRoute
+  YonetimUyelerRoute: typeof YonetimUyelerRoute
   YonetimVeriRoute: typeof YonetimVeriRoute
   YonetimIndexRoute: typeof YonetimIndexRoute
   YonetimYazilarIdRoute: typeof YonetimYazilarIdRoute
@@ -550,6 +549,7 @@ interface YonetimRouteChildren {
 
 const YonetimRouteChildren: YonetimRouteChildren = {
   YonetimKullanicilarRoute: YonetimKullanicilarRoute,
+  YonetimUyelerRoute: YonetimUyelerRoute,
   YonetimVeriRoute: YonetimVeriRoute,
   YonetimIndexRoute: YonetimIndexRoute,
   YonetimYazilarIdRoute: YonetimYazilarIdRoute,

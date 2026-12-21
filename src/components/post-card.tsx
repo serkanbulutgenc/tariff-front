@@ -1,11 +1,14 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { yazilarForCodeQuery } from "#/lib/api/queries";
+import type { components } from "#/lib/api/schema.gen";
+import { formatDate } from "#/lib/format";
 import { messages } from "#/lib/messages";
-import { formatDate } from "#/lib/mock/format";
-import { actions, useMock } from "#/lib/mock/store";
-import type { Post } from "#/lib/mock/types";
+
+type Summary = components["schemas"]["PublicYaziSummary"];
 
 /** One post in a list: title link, summary, date. */
-export function PostCard({ post }: { post: Post }) {
+export function PostCard({ post }: { post: Summary }) {
 	return (
 		<article className="flex flex-col gap-1">
 			<h3 className="font-bold">
@@ -17,38 +20,20 @@ export function PostCard({ post }: { post: Post }) {
 					{post.title}
 				</Link>
 			</h3>
-			<p className="max-w-[65ch] text-sm">{post.summary}</p>
+			{post.summary && <p className="max-w-[65ch] text-sm">{post.summary}</p>}
 			<p className="text-xs text-muted-foreground">
-				<time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
+				<time dateTime={post.published_at}>
+					{formatDate(post.published_at)}
+				</time>
 			</p>
 		</article>
 	);
 }
 
-export function BookmarkButton({ slug }: { slug: string }) {
-	const { session, bookmarks } = useMock();
-	if (!session) return null;
-	const on = bookmarks.includes(slug);
-	return (
-		<button
-			type="button"
-			aria-pressed={on}
-			onClick={() => actions.toggleBookmark(slug)}
-			className="h-9 rounded-md border border-input bg-card px-3 text-sm font-semibold hover:bg-accent aria-pressed:bg-accent"
-		>
-			{on ? messages.posts.bookmarked : messages.posts.bookmark}
-		</button>
-	);
-}
-
-/** The posts about a code, under its rates. */
+/** The posts about a code, under its rates. Never breaks its page. */
 export function RelatedPosts({ code }: { code: string }) {
-	const { posts } = useMock();
-	const related = posts.filter(
-		(p) =>
-			p.status === "published" &&
-			p.codes.some((c) => code.startsWith(c) || c.startsWith(code)),
-	);
+	const { data } = useQuery(yazilarForCodeQuery(code));
+	const related = data?.results ?? [];
 	if (related.length === 0) {
 		return (
 			<p className="text-sm text-muted-foreground">
@@ -59,7 +44,7 @@ export function RelatedPosts({ code }: { code: string }) {
 	return (
 		<ul className="space-y-5" aria-label={messages.posts.related}>
 			{related.map((post) => (
-				<li key={post.id}>
+				<li key={post.slug}>
 					<PostCard post={post} />
 				</li>
 			))}

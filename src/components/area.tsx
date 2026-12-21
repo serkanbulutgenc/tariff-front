@@ -1,25 +1,23 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { MockNote, pageClass } from "#/components/box";
+import { pageClass } from "#/components/box";
+import { useIsAdmin } from "#/lib/api/admin-queries";
+import { useAuth, useHydrated } from "#/lib/auth/store";
 import { messages } from "#/lib/messages";
-import { useHydrated, useMock } from "#/lib/mock/store";
-import type { Role } from "#/lib/mock/types";
 
 export interface AreaLink {
 	to:
 		| "/profil"
 		| "/profil/listeler"
-		| "/profil/hesaplamalar"
-		| "/profil/yazilar"
+		| "/profil/son"
 		| "/profil/ayarlar"
 		| "/yonetim"
 		| "/yonetim/yazilar"
-		| "/yonetim/kullanicilar"
+		| "/yonetim/uyeler"
 		| "/yonetim/veri";
 	label: string;
 	/** Exact match, for an index link that every child path starts with. */
 	exact?: boolean;
-	count?: number;
 }
 
 /** Side navigation and content for the profile and admin areas. */
@@ -33,26 +31,31 @@ export function AreaLayout({
 	title: string;
 	navLabel: string;
 	links: AreaLink[];
-	need: Role;
+	need: "user" | "admin";
 	children: ReactNode;
 }) {
 	const hydrated = useHydrated();
-	const { session } = useMock();
+	const { token, pending, email } = useAuth();
+	const admin = useIsAdmin();
+	const signedIn = token !== null && !pending;
+	// The Yönetici check is a request; wait for it before judging.
+	const waiting = !hydrated || (need === "admin" && signedIn && admin === null);
 
-	if (!hydrated) {
+	if (waiting) {
 		return (
 			<main className={pageClass}>
 				<h1 className="text-2xl font-extrabold">{title}</h1>
+				<p className="mt-4 text-muted-foreground">{messages.loading}</p>
 			</main>
 		);
 	}
-	if (!session || (need === "admin" && session.role !== "admin")) {
+	if (!signedIn || (need === "admin" && !admin)) {
 		return (
 			<main className={pageClass}>
 				<h1 className="text-2xl font-extrabold">{title}</h1>
 				<p className="mt-4" role="alert">
-					{session ? messages.auth.needAdmin : messages.auth.needLogin}{" "}
-					{!session && (
+					{signedIn ? messages.auth.needAdmin : messages.auth.needLogin}{" "}
+					{!signedIn && (
 						<Link to="/giris" className="underline">
 							{messages.nav.login}
 						</Link>
@@ -66,9 +69,7 @@ export function AreaLayout({
 		<main className={pageClass}>
 			<div className="mb-5 flex flex-wrap items-center justify-between gap-3">
 				<h1 className="text-2xl font-extrabold sm:text-3xl">{title}</h1>
-				<p className="text-sm text-muted-foreground">
-					{session.name} · {session.email}
-				</p>
+				<p className="font-mono text-sm text-muted-foreground">{email}</p>
 			</div>
 			<div className="grid gap-6 md:grid-cols-[13rem_1fr]">
 				<nav aria-label={navLabel}>
@@ -78,23 +79,15 @@ export function AreaLayout({
 								<Link
 									to={link.to}
 									activeOptions={{ exact: link.exact ?? false }}
-									className="flex items-center justify-between gap-3 rounded-md border border-transparent px-3 py-2 text-sm font-semibold hover:bg-accent aria-[current=page]:border-input aria-[current=page]:bg-copy-blue"
+									className="flex items-center rounded-md border border-transparent px-3 py-2 text-sm font-semibold hover:bg-accent aria-[current=page]:border-input aria-[current=page]:bg-copy-blue"
 								>
 									{link.label}
-									{link.count !== undefined && (
-										<span className="font-mono text-xs tab-nums">
-											{link.count}
-										</span>
-									)}
 								</Link>
 							</li>
 						))}
 					</ul>
 				</nav>
-				<div className="min-w-0 space-y-6">
-					<MockNote />
-					{children}
-				</div>
+				<div className="min-w-0 space-y-6">{children}</div>
 			</div>
 		</main>
 	);

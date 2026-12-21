@@ -1,71 +1,81 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useId, useState } from "react";
-import { labelClass, Sheet } from "#/components/box";
+import { Field, Sheet } from "#/components/box";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
+import { deleteAccount, exportAccount } from "#/lib/api/member-queries";
+import { setAuth } from "#/lib/auth/store";
 import { messages } from "#/lib/messages";
-import { actions, update, useMock } from "#/lib/mock/store";
 
 export const Route = createFileRoute("/profil/ayarlar")({
 	component: Settings,
 });
 
+const text = messages.profile;
+
 function Settings() {
-	const { session } = useMock();
 	const id = useId();
 	const navigate = useNavigate();
-	const [done, setDone] = useState(false);
-	const text = messages.profile;
-	if (!session) return null;
+	const [error, setError] = useState<string | null>(null);
+
+	/** Both actions ask for the password again, as the API requires. */
+	function password(form: HTMLFormElement): string | null {
+		const value = String(new FormData(form).get("password") ?? "");
+		if (!value) {
+			setError(text.passwordNeeded);
+			return null;
+		}
+		setError(null);
+		return value;
+	}
 
 	return (
 		<>
-			<Sheet id={`${id}-account`} label={text.settingsHeading}>
+			<Sheet id={`${id}-export`} label={text.exportHeading} copy="green">
+				<p className="max-w-[60ch] text-sm">{text.exportBody}</p>
 				<form
-					className="grid max-w-md gap-4"
-					onSubmit={(event) => {
+					className="mt-4 grid max-w-md gap-4"
+					onSubmit={async (event) => {
 						event.preventDefault();
-						const form = new FormData(event.currentTarget);
-						actions.updateProfile(
-							String(form.get("name")),
-							String(form.get("email")),
-						);
-						setDone(true);
+						const value = password(event.currentTarget);
+						if (value === null) return;
+						try {
+							const data = await exportAccount(value);
+							const url = URL.createObjectURL(
+								new Blob([JSON.stringify(data, null, 2)], {
+									type: "application/json",
+								}),
+							);
+							const link = document.createElement("a");
+							link.href = url;
+							link.download = "gtip-verilerim.json";
+							link.click();
+							URL.revokeObjectURL(url);
+						} catch {
+							setError(text.wrongPassword);
+						}
 					}}
 				>
-					<div>
-						<label htmlFor={`${id}-name`} className={labelClass}>
-							{messages.auth.name}
-						</label>
+					<Field label={text.password} htmlFor={`${id}-pw`}>
 						<Input
-							id={`${id}-name`}
-							name="name"
-							defaultValue={session.name}
-							required
+							id={`${id}-pw`}
+							name="password"
+							type="password"
+							autoComplete="current-password"
 						/>
-					</div>
+					</Field>
 					<div>
-						<label htmlFor={`${id}-email`} className={labelClass}>
-							{messages.auth.email}
-						</label>
-						<Input
-							id={`${id}-email`}
-							name="email"
-							type="email"
-							defaultValue={session.email}
-							required
-						/>
-					</div>
-					<div className="flex flex-wrap items-center gap-3">
-						<Button type="submit">{text.settingsSave}</Button>
-						{done && (
-							<output className="text-sm font-semibold">
-								{text.settingsSaved}
-							</output>
-						)}
+						<Button type="submit" variant="outline">
+							{text.exportSubmit}
+						</Button>
 					</div>
 				</form>
 			</Sheet>
+			{error && (
+				<p role="alert" className="font-semibold text-destructive">
+					{error}
+				</p>
+			)}
 			{/* Destructive: alone, below everything else, outlined until pressed. */}
 			<Sheet
 				id={`${id}-danger`}
@@ -74,23 +84,40 @@ function Settings() {
 				className="mt-12"
 			>
 				<p className="max-w-[60ch] text-sm">{text.dangerBody}</p>
-				<Button
-					className="mt-4"
-					variant="destructive"
-					onClick={() => {
-						update((s) => ({
-							...s,
-							session: null,
-							saved: [],
-							lists: [],
-							history: [],
-							bookmarks: [],
-						}));
-						navigate({ to: "/" });
+				<form
+					className="mt-4 grid max-w-md gap-4"
+					onSubmit={async (event) => {
+						event.preventDefault();
+						const value = password(event.currentTarget);
+						if (value === null) return;
+						try {
+							await deleteAccount(value);
+							setAuth({
+								token: null,
+								pending: false,
+								email: null,
+								admin: null,
+							});
+							navigate({ to: "/" });
+						} catch {
+							setError(text.wrongPassword);
+						}
 					}}
 				>
-					{text.dangerConfirm}
-				</Button>
+					<Field label={text.password} htmlFor={`${id}-pw2`}>
+						<Input
+							id={`${id}-pw2`}
+							name="password"
+							type="password"
+							autoComplete="current-password"
+						/>
+					</Field>
+					<div>
+						<Button type="submit" variant="destructive">
+							{text.dangerConfirm}
+						</Button>
+					</div>
+				</form>
 			</Sheet>
 		</>
 	);

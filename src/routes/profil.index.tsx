@@ -1,37 +1,48 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { Comb, Sheet } from "#/components/box";
+import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { Sheet } from "#/components/box";
+import { Pager, RecordRows } from "#/components/record-list";
 import { Button } from "#/components/ui/button";
+import { useFavorites, useToggleFavorite } from "#/lib/api/member-queries";
 import { messages } from "#/lib/messages";
-import { actions, useMock } from "#/lib/mock/store";
 
 export const Route = createFileRoute("/profil/")({ component: Saved });
 
 function Saved() {
-	const { saved } = useMock();
+	const [page, setPage] = useState(1);
+	const { data, isError, isPending } = useFavorites(page);
+	const toggle = useToggleFavorite();
+
 	return (
 		<Sheet id="saved-heading" label={messages.profile.tabs.saved}>
-			{saved.length === 0 ? (
+			{isPending ? (
+				<p>{messages.loading}</p>
+			) : isError || !data ? (
+				<p role="alert">{messages.failed}</p>
+			) : data.results.length === 0 ? (
 				<p>{messages.profile.savedEmpty}</p>
 			) : (
-				<ul className="divide-y divide-border">
-					{saved.map((code) => (
-						<li
-							key={code}
-							className="flex flex-wrap items-center justify-between gap-3 py-2"
-						>
-							<Link to="/tarife/$kod" params={{ kod: code }} aria-label={code}>
-								<Comb code={code} />
-							</Link>
+				<>
+					<RecordRows
+						rows={data.results}
+						action={(row) => (
 							<Button
 								variant="outline"
 								size="sm"
-								onClick={() => actions.toggleSaved(code)}
+								disabled={toggle.isPending}
+								onClick={() => toggle.mutate({ code: row.code, saved: true })}
 							>
 								{messages.profile.remove}
 							</Button>
-						</li>
-					))}
-				</ul>
+						)}
+					/>
+					<Pager
+						page={page}
+						count={data.count}
+						pageSize={data.page_size}
+						onPage={setPage}
+					/>
+				</>
 			)}
 		</Sheet>
 	);

@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useEffect, useId } from "react";
+import { useId } from "react";
 import { Field, Sheet, Stamp } from "#/components/box";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
@@ -15,7 +15,6 @@ import {
 	selectedGroup,
 } from "#/lib/calculator";
 import { messages } from "#/lib/messages";
-import { actions, useMock } from "#/lib/mock/store";
 import { formatPercent, type Rate } from "#/lib/rates";
 
 const text = messages.calculator;
@@ -120,19 +119,8 @@ export function Calculator({
 	);
 }
 
-/** A signed-in visitor's calculation goes to their history. */
-function useRecordHistory(request: CalculationInput, ok: boolean) {
-	const { session } = useMock();
-	const signedIn = session !== null;
-	const { code, group, cif, kdv_rate: kdv, igv_rate: igv } = request;
-	useEffect(() => {
-		if (signedIn && ok) actions.addHistory({ code, group, cif, kdv, igv });
-	}, [signedIn, ok, code, group, cif, kdv, igv]);
-}
-
 function Result({ request }: { request: CalculationInput }) {
 	const { data } = useSuspenseQuery(calculationQuery(request));
-	useRecordHistory(request, !("invalid" in data) && data.result.calculable);
 
 	if ("invalid" in data) {
 		return (

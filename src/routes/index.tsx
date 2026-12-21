@@ -1,10 +1,9 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { pageClass, Sheet } from "#/components/box";
 import { PostCard } from "#/components/post-card";
-import { sectionsQuery } from "#/lib/api/queries";
+import { sectionsQuery, yazilarQuery } from "#/lib/api/queries";
 import { messages } from "#/lib/messages";
-import { useMock } from "#/lib/mock/store";
 import { siteOriginQuery } from "#/lib/origin";
 import { canonicalUrl, pageHead } from "#/lib/seo";
 
@@ -72,11 +71,8 @@ function Home() {
 }
 
 function LatestPosts() {
-	const { posts } = useMock();
-	const latest = posts
-		.filter((p) => p.status === "published")
-		.sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
-		.slice(0, 4);
+	const { data } = useQuery(yazilarQuery(1));
+	const latest = data?.results.slice(0, 4) ?? [];
 
 	return (
 		<Sheet
@@ -93,13 +89,17 @@ function LatestPosts() {
 				</Link>
 			}
 		>
-			<ul className="space-y-5">
-				{latest.map((post) => (
-					<li key={post.id}>
-						<PostCard post={post} />
-					</li>
-				))}
-			</ul>
+			{latest.length === 0 ? (
+				<p className="text-sm">{messages.posts.empty}</p>
+			) : (
+				<ul className="space-y-5">
+					{latest.map((post) => (
+						<li key={post.slug}>
+							<PostCard post={post} />
+						</li>
+					))}
+				</ul>
+			)}
 		</Sheet>
 	);
 }

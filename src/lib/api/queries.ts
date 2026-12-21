@@ -67,3 +67,55 @@ export const calculationQuery = (
 				apiClient().POST("/api/v1/calculate/", { body, signal: timeout() }),
 			),
 	});
+
+/**
+ * The public Yazılar. A feature flag can switch them off (the API then
+ * answers 404), and a Yazı page must never break its host page, so a failure
+ * is "no posts", not an error.
+ */
+async function optional<T>(
+	request: Promise<{ data?: T; response: Response }>,
+): Promise<T | null> {
+	try {
+		const { data } = await request;
+		return data ?? null;
+	} catch {
+		return null;
+	}
+}
+
+export const yazilarQuery = (page: number) =>
+	queryOptions({
+		queryKey: ["yazilar", page],
+		queryFn: () =>
+			optional(
+				apiClient().GET("/api/v1/yazilar/", {
+					params: { query: { page } },
+					signal: timeout(),
+				}),
+			),
+	});
+
+export const yaziQuery = (slug: string) =>
+	queryOptions({
+		queryKey: ["yazilar", "slug", slug],
+		queryFn: () =>
+			unwrap(
+				apiClient().GET("/api/v1/yazilar/{slug}/", {
+					params: { path: { slug } },
+					signal: timeout(),
+				}),
+			),
+	});
+
+export const yazilarForCodeQuery = (code: string) =>
+	queryOptions({
+		queryKey: ["yazilar", "kod", code],
+		queryFn: () =>
+			optional(
+				apiClient().GET("/api/v1/yazilar/kod/{code}/", {
+					params: { path: { code } },
+					signal: timeout(),
+				}),
+			),
+	});
