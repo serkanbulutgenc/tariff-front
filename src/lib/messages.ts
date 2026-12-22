@@ -200,6 +200,10 @@ export const messages = {
 			footnote: "Dipnot metni",
 		},
 	},
+	files: {
+		choose: "Dosya seç",
+		none: "Dosya seçilmedi",
+	},
 	yazi: {
 		heading: "Yazılar",
 		newLabel: "Yeni Yazı",

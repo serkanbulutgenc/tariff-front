@@ -79,6 +79,10 @@ const columns = helper.columns([
 	}),
 ]);
 const none: Uye[] = [];
+/** The dates that fit only a wide screen. */
+const wideOnly = new Set(["joined_at", "last_login"]);
+const wideClass = (id: string) =>
+	wideOnly.has(id) ? "hidden md:table-cell" : undefined;
 
 /** Searching and the pages are the server's; the term never goes into a URL. */
 export function UyeList() {
@@ -129,7 +133,10 @@ export function UyeList() {
 										{table.getHeaderGroups().map((group) => (
 											<TableRow key={group.id}>
 												{group.headers.map((header) => (
-													<TableHead key={header.id}>
+													<TableHead
+														key={header.id}
+														className={wideClass(header.column.id)}
+													>
 														<table.FlexRender header={header} />
 													</TableHead>
 												))}
@@ -140,7 +147,10 @@ export function UyeList() {
 										{table.getRowModel().rows.map((row) => (
 											<TableRow key={row.id}>
 												{row.getAllCells().map((cell) => (
-													<TableCell key={cell.id}>
+													<TableCell
+														key={cell.id}
+														className={wideClass(cell.column.id)}
+													>
 														<table.FlexRender cell={cell} />
 													</TableCell>
 												))}

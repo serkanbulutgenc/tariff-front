@@ -42,13 +42,25 @@ const columns = helper.columns([
 	helper.accessor("title", {
 		header: messages.yazi.fields.title,
 		cell: ({ row }) => (
-			<Link
-				to="/yonetim/yazilar/$id"
-				params={{ id: String(row.original.id) }}
-				className="font-medium underline"
-			>
-				{row.original.title}
-			</Link>
+			<>
+				<Link
+					to="/yonetim/yazilar/$id"
+					params={{ id: String(row.original.id) }}
+					className="font-medium underline"
+				>
+					{row.original.title}
+				</Link>
+				<span className="mt-1 block text-xs text-muted-foreground md:hidden">
+					{row.original.gazette_date && (
+						<>
+							{messages.yazi.gazetteDate}:{" "}
+							{formatDay(row.original.gazette_date)}
+							<br />
+						</>
+					)}
+					{messages.yazi.savedAt}: {formatDate(row.original.saved_at)}
+				</span>
+			</>
 		),
 	}),
 	helper.accessor("published", {
@@ -73,6 +85,15 @@ const columns = helper.columns([
 	}),
 ]);
 const none: YaziSummary[] = [];
+/** The dates that fit only a wide screen; the title and status come first. */
+const wideOnly = new Set([
+	"gazette_date",
+	"published_at",
+	"updated_at",
+	"saved_at",
+]);
+const wideClass = (id: string) =>
+	wideOnly.has(id) ? "hidden md:table-cell" : undefined;
 const sources: [YaziSource | undefined, string][] = [
 	[undefined, messages.yazi.sources.all],
 	["own", messages.yazi.sources.own],
@@ -165,7 +186,10 @@ export function YaziList() {
 								{table.getHeaderGroups().map((group) => (
 									<TableRow key={group.id}>
 										{group.headers.map((header) => (
-											<TableHead key={header.id}>
+											<TableHead
+												key={header.id}
+												className={wideClass(header.column.id)}
+											>
 												<table.FlexRender header={header} />
 											</TableHead>
 										))}
@@ -176,7 +200,10 @@ export function YaziList() {
 								{table.getRowModel().rows.map((row) => (
 									<TableRow key={row.id}>
 										{row.getAllCells().map((cell) => (
-											<TableCell key={cell.id}>
+											<TableCell
+												key={cell.id}
+												className={wideClass(cell.column.id)}
+											>
 												<table.FlexRender cell={cell} />
 											</TableCell>
 										))}
