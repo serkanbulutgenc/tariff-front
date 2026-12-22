@@ -177,6 +177,8 @@ export const messages = {
 		gazetteWaiting: "Resmî Gazete önerisi bekliyor.",
 		loadFailed: "Özet şu anda yüklenemedi.",
 		backToSite: "Siteye dön",
+		account: "Hesap menüsü",
+		signedInAs: "Giriş yapan",
 		menu: "Yönetim menüsü",
 		menuHint: "Yönetim panelinin bölümleri",
 		toggle: "Menüyü aç ya da kapat",
