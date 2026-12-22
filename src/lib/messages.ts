@@ -404,6 +404,8 @@ export const messages = {
 			succeeded: "Tamamlandı",
 			failed: "Başarısız",
 		},
+		busyNote:
+			"Bir iş sürerken yayınlama, sürüme dönme, dosya silme ve yeni iş başlatma kapalıdır.",
 		step: "Adım",
 		dump: "Döküm",
 		cancel: "İptal et",

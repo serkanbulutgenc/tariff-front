@@ -277,8 +277,9 @@ function Actions({ uye }: { uye: Uye }) {
 				</AlertDialogTrigger>
 				<AlertDialogContent>
 					<AlertDialogTitle>{messages.uyeler.deleteTitle}</AlertDialogTitle>
-					<AlertDialogDescription className="break-all">
-						{uye.email}: {messages.uyeler.deleteWarning}
+					<AlertDialogDescription>
+						<span className="break-all">{uye.email}</span>:{" "}
+						{messages.uyeler.deleteWarning}
 					</AlertDialogDescription>
 					<AlertDialogFooter>
 						<AlertDialogCancel>{messages.account.cancel}</AlertDialogCancel>

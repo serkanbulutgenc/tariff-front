@@ -92,6 +92,14 @@ export function TarifePanel() {
 					</button>
 				</p>
 			)}
+			{data?.jobs.some(isActive) && (
+				<p
+					role="status"
+					className="mt-4 max-w-[70ch] rounded-md border border-border bg-copy-pink p-3 text-sm"
+				>
+					{t.busyNote}
+				</p>
+			)}
 			{data && (
 				<>
 					<Editions editions={data.editions} busy={data.jobs.some(isActive)} />
@@ -231,7 +239,17 @@ function Uploads({ uploads, jobs }: { uploads: Upload[]; jobs: TarifeJob[] }) {
 		}),
 		uploadHelper.accessor("created_at", {
 			header: t.uploadedAt,
-			cell: ({ getValue }) => date(getValue()),
+			cell: ({ row }) => (
+				<>
+					{date(row.original.created_at)}
+					<span className="mt-1 block text-xs text-muted-foreground md:hidden">
+						{FILES.map(
+							(kind) =>
+								`${t.fileLabels[kind].split(" (")[0]}: ${formatSize(row.original[`${kind}_size`])}`,
+						).join(" · ")}
+					</span>
+				</>
+			),
 		}),
 		...FILES.map((kind) =>
 			uploadHelper.accessor(`${kind}_size`, {
@@ -279,7 +297,10 @@ function Uploads({ uploads, jobs }: { uploads: Upload[]; jobs: TarifeJob[] }) {
 							{table.getHeaderGroups().map((group) => (
 								<TableRow key={group.id}>
 									{group.headers.map((header) => (
-										<TableHead key={header.id}>
+										<TableHead
+											key={header.id}
+											className={wide(wideOnlyUploads, header.column.id)}
+										>
 											<table.FlexRender header={header} />
 										</TableHead>
 									))}
@@ -290,7 +311,10 @@ function Uploads({ uploads, jobs }: { uploads: Upload[]; jobs: TarifeJob[] }) {
 							{table.getRowModel().rows.map((row) => (
 								<TableRow key={row.id}>
 									{row.getAllCells().map((cell) => (
-										<TableCell key={cell.id}>
+										<TableCell
+											key={cell.id}
+											className={wide(wideOnlyUploads, cell.column.id)}
+										>
 											<table.FlexRender cell={cell} />
 										</TableCell>
 									))}
@@ -439,6 +463,20 @@ function RunForm({ data }: { data: Overview }) {
 	);
 }
 
+/** A job's state at a glance: waiting is plain, running is filled, done is green, failed is red. */
+const stateClass: Record<TarifeJob["state"], string> = {
+	queued: "border-input bg-card text-foreground",
+	running: "border-transparent bg-primary text-primary-foreground",
+	succeeded: "border-transparent bg-copy-green text-foreground",
+	failed: "border-destructive bg-card font-semibold text-destructive",
+};
+
+/** The columns that fit only a wide screen; a phone shows them under the first column. */
+const wideOnlyJobs = new Set(["id", "created_at"]);
+const wideOnlyUploads = new Set(["tree_size", "rates_size", "groups_size"]);
+const wide = (set: Set<string>, id: string) =>
+	set.has(id) ? "hidden md:table-cell" : undefined;
+
 const jobFeatures = tableFeatures({});
 const jobHelper = createColumnHelper<typeof jobFeatures, TarifeJob>();
 
@@ -457,20 +495,25 @@ function Jobs({ jobs }: { jobs: TarifeJob[] }) {
 		jobHelper.display({
 			id: "what",
 			header: t.what,
-			cell: ({ row }) =>
-				row.original.kind === "publish" || row.original.kind === "rollback"
-					? `${t.kinds[row.original.kind]} ${row.original.year}`
-					: `${t.kinds[row.original.kind]} ${row.original.year}, ${
-							row.original.dry_run ? t.dryRunKind : t.importKind
-						}`,
+			cell: ({ row }) => (
+				<>
+					<span className="font-mono md:hidden">#{row.original.id} </span>
+					{row.original.kind === "publish" || row.original.kind === "rollback"
+						? `${t.kinds[row.original.kind]} ${row.original.year}`
+						: `${t.kinds[row.original.kind]} ${row.original.year}, ${
+								row.original.dry_run ? t.dryRunKind : t.importKind
+							}`}
+					<span className="mt-1 block text-xs text-muted-foreground md:hidden">
+						{date(row.original.created_at)}
+					</span>
+				</>
+			),
 		}),
 		jobHelper.accessor("state", {
 			header: messages.uyeler.status,
 			cell: ({ row }) => (
 				<span className="flex flex-col gap-1">
-					<Badge
-						variant={row.original.state === "failed" ? "outline" : "secondary"}
-					>
+					<Badge variant="outline" className={stateClass[row.original.state]}>
 						{t.states[row.original.state]}
 					</Badge>
 					{row.original.step && isActive(row.original) && (
@@ -548,7 +591,10 @@ function Jobs({ jobs }: { jobs: TarifeJob[] }) {
 							{table.getHeaderGroups().map((group) => (
 								<TableRow key={group.id}>
 									{group.headers.map((header) => (
-										<TableHead key={header.id}>
+										<TableHead
+											key={header.id}
+											className={wide(wideOnlyJobs, header.column.id)}
+										>
 											<table.FlexRender header={header} />
 										</TableHead>
 									))}
@@ -559,7 +605,10 @@ function Jobs({ jobs }: { jobs: TarifeJob[] }) {
 							{table.getRowModel().rows.map((row) => (
 								<TableRow key={row.id}>
 									{row.getAllCells().map((cell) => (
-										<TableCell key={cell.id}>
+										<TableCell
+											key={cell.id}
+											className={wide(wideOnlyJobs, cell.column.id)}
+										>
 											<table.FlexRender cell={cell} />
 										</TableCell>
 									))}
