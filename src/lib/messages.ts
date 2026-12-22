@@ -592,6 +592,12 @@ export const messages = {
 		section: "Bölüm",
 		fullDefinition: "Tam tanım",
 		children: "Alt kalemler",
+		tabs: {
+			label: "Kalem bilgileri",
+			detail: "Alt kalemler",
+			rates: "Oranlar",
+			calculation: "Vergi hesabı",
+		},
 	},
 	search: {
 		label: "Tarifede ara",

@@ -55,13 +55,20 @@ export function Sheet({
 export function Comb({
 	code,
 	className,
+	tone,
 }: {
 	code: string;
 	className?: string;
+	/** "ink" fills the cells, for a code on a tinted header. */
+	tone?: "ink";
 }) {
 	const groups = formatCode(code).split(".");
 	return (
-		<span className={cn("comb", className)} title={formatCode(code)}>
+		<span
+			className={cn("comb", className)}
+			data-tone={tone}
+			title={formatCode(code)}
+		>
 			{groups.map((group, index) => (
 				// Groups are fixed by position within one code.
 				// biome-ignore lint/suspicious/noArrayIndexKey: positional cells

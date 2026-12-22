@@ -1,10 +1,15 @@
 import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { Calculator, CornerDownRight, FileText, Percent } from "lucide-react";
+import { type ReactNode, useEffect, useState } from "react";
 import { Comb, pageClass, Sheet } from "#/components/box";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { messages } from "#/lib/messages";
 import { type Child, type Crumb, formatCode } from "#/lib/tariff";
+import { cn } from "#/lib/utils";
 
-/** The layout shared by the tariff pages: breadcrumb, name, child list. */
+export type TariffTab = "detail" | "rates" | "calculation";
+
+/** The layout shared by the tariff pages: breadcrumb, header band, child list. */
 export function TariffPage({
 	edition,
 	crumbs,
@@ -16,6 +21,9 @@ export function TariffPage({
 	children,
 	after,
 	noList = false,
+	rates,
+	calculator,
+	initialTab = "detail",
 }: {
 	edition: number;
 	/** Omitted on the home page, which has nothing above it. */
@@ -32,22 +40,38 @@ export function TariffPage({
 	after?: ReactNode;
 	/** A leaf GTİP has no sub-items: no empty sheet. */
 	noList?: boolean;
+	/** A GTİP's rates and its calculator; with them the page is tabbed. */
+	rates?: ReactNode;
+	calculator?: ReactNode;
+	initialTab?: TariffTab;
 }) {
+	const tabbed = rates !== undefined && calculator !== undefined;
+	const list = noList ? null : (
+		<Sheet id="children-heading" label={listLabel} bodyClassName="p-0 sm:p-0">
+			<nav aria-labelledby="children-heading" className="p-4 sm:p-5">
+				{children}
+			</nav>
+		</Sheet>
+	);
+
 	return (
 		<main className={pageClass}>
 			{crumbs && <Breadcrumb crumbs={crumbs} />}
 			<div className="min-w-0 space-y-6">
-				<header>
-					{code && <Comb code={code} className="text-lg sm:text-xl" />}
-					<h1 className="mt-2 max-w-[40ch] text-2xl font-extrabold sm:text-3xl">
+				{/* The header band: the title, then its code in comb cells. */}
+				<header className="rounded-lg border border-border bg-copy-blue p-4 sm:p-5">
+					<h1 className="max-w-[40ch] text-2xl font-extrabold sm:text-3xl">
 						{name}
 					</h1>
-					<p className="mt-1 text-sm text-muted-foreground">
+					{code && (
+						<Comb code={code} tone="ink" className="mt-3 text-lg sm:text-xl" />
+					)}
+					<p className="mt-3 text-sm text-muted-foreground">
 						{messages.tariff.edition}: {edition}
 					</p>
 					{actions}
-					{definition && (
-						<p className="mt-3 max-w-[70ch]">
+					{!tabbed && definition && (
+						<p className="mt-3 hyphens-auto sm:text-justify">
 							<span className="font-semibold">
 								{messages.tariff.fullDefinition}:
 							</span>{" "}
@@ -55,16 +79,21 @@ export function TariffPage({
 						</p>
 					)}
 				</header>
-				{!noList && (
-					<Sheet
-						id="children-heading"
-						label={listLabel}
-						bodyClassName="p-0 sm:p-0"
-					>
-						<nav aria-labelledby="children-heading" className="p-4 sm:p-5">
-							{children}
-						</nav>
+				{/* The description leads the tabbed panel, whichever tab is open. */}
+				{tabbed && definition && (
+					<Sheet id="definition-heading" label={messages.tariff.fullDefinition}>
+						<p className="hyphens-auto sm:text-justify">{definition}</p>
 					</Sheet>
+				)}
+				{tabbed ? (
+					<TariffTabs
+						initial={initialTab}
+						detail={list}
+						rates={rates}
+						calculator={calculator}
+					/>
+				) : (
+					list
 				)}
 				{after}
 			</div>
@@ -72,38 +101,126 @@ export function TariffPage({
 	);
 }
 
+// One tab per job, in its copy: blue reads, green calculates.
+const tabClass =
+	"h-10 flex-1 gap-2 rounded-md border border-input px-2 text-sm font-semibold data-[state=active]:border-primary data-[state=active]:shadow-none max-sm:[&_svg]:hidden sm:px-4";
+
+const copyTab = {
+	blue: "bg-copy-blue/40 hover:bg-copy-blue/70 data-[state=active]:bg-copy-blue",
+	green:
+		"bg-copy-green/40 hover:bg-copy-green/70 data-[state=active]:bg-copy-green",
+};
+
+/** Detail, rates and the tax calculation, one at a time. Every panel is in the HTML. */
+function TariffTabs({
+	initial,
+	detail,
+	rates,
+	calculator,
+}: {
+	initial: TariffTab;
+	/** The sub-items; a leaf GTİP has none, and then no tab. */
+	detail: ReactNode;
+	rates: ReactNode;
+	calculator: ReactNode;
+}) {
+	const [tab, setTab] = useState<TariffTab>(
+		initial === "detail" && !detail ? "rates" : initial,
+	);
+	// A link to #hesap opens the calculation.
+	useEffect(() => {
+		if (window.location.hash === "#hesap") setTab("calculation");
+	}, []);
+
+	return (
+		<Tabs value={tab} onValueChange={(value) => setTab(value as TariffTab)}>
+			<TabsList
+				aria-label={messages.tariff.tabs.label}
+				className="w-full flex-nowrap gap-2 bg-transparent p-0"
+			>
+				{detail && (
+					<TabsTrigger value="detail" className={cn(tabClass, copyTab.blue)}>
+						<FileText aria-hidden="true" />
+						{messages.tariff.tabs.detail}
+					</TabsTrigger>
+				)}
+				<TabsTrigger value="rates" className={cn(tabClass, copyTab.blue)}>
+					<Percent aria-hidden="true" />
+					{messages.tariff.tabs.rates}
+				</TabsTrigger>
+				<TabsTrigger
+					value="calculation"
+					className={cn(tabClass, copyTab.green)}
+				>
+					<Calculator aria-hidden="true" />
+					{messages.tariff.tabs.calculation}
+				</TabsTrigger>
+			</TabsList>
+			{(
+				[
+					["detail", detail],
+					["rates", rates],
+					["calculation", calculator],
+				] as const
+			).map(([value, content]) =>
+				content ? (
+					<TabsContent
+						key={value}
+						value={value}
+						forceMount
+						className="mt-4 space-y-6 data-[state=inactive]:hidden"
+					>
+						{content}
+					</TabsContent>
+				) : null,
+			)}
+		</Tabs>
+	);
+}
+
+/** The path to this page, one level per line, each stepped in from the one above. */
 function Breadcrumb({ crumbs }: { crumbs: Crumb[] }) {
+	const link = "underline decoration-input underline-offset-4";
 	return (
 		<nav className="mb-5 text-sm" aria-label={messages.tariff.breadcrumb}>
-			<ol className="flex flex-wrap items-center gap-x-2 gap-y-1 [&>li+li]:before:mr-2 [&>li+li]:before:content-['›']">
+			<ol className="space-y-1">
 				<li>
-					<Link to="/" className="underline">
+					<Link to="/" className={link}>
 						{messages.tariff.home}
 					</Link>
 				</li>
-				{crumbs.map((crumb) =>
-					crumb.kind === "section" ? (
-						<li key="section">
+				{crumbs.map((crumb, index) => (
+					<li
+						key={crumb.kind === "section" ? "section" : crumb.code}
+						className="flex items-baseline gap-1.5"
+						// One step per level, narrower on a phone.
+						style={{
+							paddingInlineStart: `calc(${index + 1} * var(--crumb-step))`,
+						}}
+					>
+						<CornerDownRight
+							aria-hidden="true"
+							className="size-3.5 shrink-0 translate-y-0.5 text-muted-foreground"
+						/>
+						{crumb.kind === "section" ? (
 							<Link
 								to="/bolum/$no"
 								params={{ no: String(crumb.no) }}
-								className="underline"
+								className={link}
 							>
 								{messages.tariff.section} {crumb.no}: {crumb.name}
 							</Link>
-						</li>
-					) : (
-						<li key={crumb.code}>
+						) : (
 							<Link
 								to="/tarife/$kod"
 								params={{ kod: crumb.code }}
-								className="underline"
+								className={link}
 							>
 								{formatCode(crumb.code)} {crumb.name}
 							</Link>
-						</li>
-					),
-				)}
+						)}
+					</li>
+				))}
 			</ol>
 		</nav>
 	);

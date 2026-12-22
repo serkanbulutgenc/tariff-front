@@ -196,6 +196,15 @@
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }
+  /* One step of the breadcrumb's indent. */
+  :root {
+    --crumb-step: 0.75rem;
+  }
+  @media (min-width: 40rem) {
+    :root {
+      --crumb-step: 1.25rem;
+    }
+  }
   /* A GTİP in comb cells, one cell per group of digits. */
   .comb {
     display: inline-flex;
@@ -214,8 +223,24 @@
   .comb > span + span {
     border-left: 1px solid var(--border);
   }
+  /* A comb on a tinted header: ink-filled cells, the last group lit in the copy's own tint. */
+  .comb[data-tone='ink'] {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .comb[data-tone='ink'] > span + span {
+    border-left-color: color-mix(in oklab, var(--primary-foreground) 35%, transparent);
+  }
+  .comb[data-tone='ink'] > span:last-child {
+    background: var(--copy-blue);
+    color: var(--foreground);
+    border-radius: 0 calc(var(--radius-md) - 1px) calc(var(--radius-md) - 1px) 0;
+  }
   /* The rubber stamp: red outline, slight tilt, never on a control. */
   .stamp {
+    white-space: nowrap;
+    flex-shrink: 0;
     display: inline-block;
     border: 2px solid var(--stamp);
     border-radius: var(--radius-md);
