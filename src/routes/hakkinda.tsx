@@ -29,7 +29,7 @@ function About() {
 						copy={key === "notBinding" ? "pink" : "blue"}
 					>
 						{Object.entries(section.body).map(([paragraph, text]) => (
-							<p key={paragraph} className="mt-3 max-w-[70ch] first:mt-0">
+							<p key={paragraph} className="mt-3 first:mt-0">
 								{text}
 							</p>
 						))}

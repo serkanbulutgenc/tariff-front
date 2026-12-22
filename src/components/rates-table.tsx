@@ -38,7 +38,7 @@ export function RatesTable({
 							<th scope="col" className="py-2 pr-4">
 								{messages.rates.group}
 							</th>
-							<th scope="col" className="py-2 pr-4">
+							<th scope="col" className="py-2 pr-4 whitespace-nowrap">
 								{messages.rates.rate}
 							</th>
 							{emy && (
@@ -59,7 +59,7 @@ export function RatesTable({
 										</span>
 									)}
 								</th>
-								<td className="py-2 pr-4 font-mono font-bold tab-nums">
+								<td className="py-2 pr-4 font-mono font-bold whitespace-nowrap tab-nums">
 									{calculable && rate !== null ? (
 										formatPercent(rate)
 									) : (

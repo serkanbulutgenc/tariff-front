@@ -33,7 +33,7 @@ function Chooser({ code, email }: { code: string; email: string }) {
 	const [open, setOpen] = useState(false);
 
 	return (
-		<div className="mt-3">
+		<div className="contents">
 			<Button
 				type="button"
 				variant="outline"
@@ -81,7 +81,7 @@ function Choices({ code, email }: { code: string; email: string }) {
 	}
 
 	return (
-		<div className="mt-2 text-sm">
+		<div className="mt-2 w-full text-sm">
 			{result?.status === "error" && (
 				<p role="alert">
 					{messages.lists.unavailable}{" "}

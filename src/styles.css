@@ -248,6 +248,9 @@
   background: var(--card);
   padding: 0.3rem 0.65rem 0.15rem;
 }
+.field:has(input[aria-invalid='true']) {
+  border-color: var(--destructive);
+}
 .field:focus-within {
   outline: 2px solid var(--ring);
   outline-offset: 2px;

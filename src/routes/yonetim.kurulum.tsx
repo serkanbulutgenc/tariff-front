@@ -2,14 +2,15 @@ import { useForm } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import QRCode from "qrcode";
-import { useId, useState } from "react";
-import { Field, pageFormClass, Sheet } from "#/components/box";
+import { useState } from "react";
+import { pageFormClass, Sheet } from "#/components/box";
 import { NotFound } from "#/components/fallbacks";
+import { formProps, TextField } from "#/components/form-field";
 import { Problems, problems } from "#/components/problems";
 import { Button } from "#/components/ui/button";
-import { Input } from "#/components/ui/input";
 import { messages } from "#/lib/messages";
 import { browserAuth, useSession } from "#/lib/session";
+import { code, on, required } from "#/lib/validators";
 
 /** Where a staff Hesap sets up its authenticator app, to become a Yönetici. */
 export const Route = createFileRoute("/yonetim/kurulum")({
@@ -69,7 +70,6 @@ function Setup({ email, onAdded }: { email: string; onAdded: () => void }) {
 		retry: false,
 	});
 	const [errors, setErrors] = useState<string[]>([]);
-	const id = useId();
 	const form = useForm({
 		defaultValues: { password: "", code: "" },
 		onSubmit: async ({ value }) => {
@@ -102,49 +102,25 @@ function Setup({ email, onAdded }: { email: string; onAdded: () => void }) {
 					{data.secret}
 				</code>
 			</p>
-			<form
-				method="post"
-				onSubmit={(event) => {
-					event.preventDefault();
-					form.handleSubmit();
-				}}
-				className="mt-4 flex flex-col gap-2"
-			>
-				<form.Field name="password">
+			<form {...formProps(form)} className="mt-4 flex flex-col gap-4">
+				<form.Field name="password" validators={on(required)}>
 					{(field) => (
-						<>
-							<Field label={messages.auth.password} htmlFor={`${id}-password`}>
-								<Input
-									id={`${id}-password`}
-									name={field.name}
-									type="password"
-									autoComplete="current-password"
-									value={field.state.value}
-									onBlur={field.handleBlur}
-									onChange={(event) => field.handleChange(event.target.value)}
-									required
-								/>
-							</Field>
-						</>
+						<TextField
+							field={field}
+							label={messages.auth.password}
+							type="password"
+							autoComplete="current-password"
+						/>
 					)}
 				</form.Field>
-				<form.Field name="code">
+				<form.Field name="code" validators={on(code)}>
 					{(field) => (
-						<>
-							<Field label={messages.auth.code} htmlFor={`${id}-code`}>
-								<Input
-									id={`${id}-code`}
-									name={field.name}
-									inputMode="numeric"
-									autoComplete="one-time-code"
-									pattern="\s*[0-9]{6}\s*"
-									value={field.state.value}
-									onBlur={field.handleBlur}
-									onChange={(event) => field.handleChange(event.target.value)}
-									required
-								/>
-							</Field>
-						</>
+						<TextField
+							field={field}
+							label={messages.auth.code}
+							inputMode="numeric"
+							autoComplete="one-time-code"
+						/>
 					)}
 				</form.Field>
 				<Problems list={errors} />

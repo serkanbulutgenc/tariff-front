@@ -450,6 +450,7 @@ export const messages = {
 			tooCommon: "Bu parola çok yaygın; başka bir parola seçin.",
 			tooSimilar: "Parola e-posta adresine çok benziyor.",
 			required: "Bu alan zorunludur.",
+			invalidCode: "6 haneli kodu girin.",
 			wrongPassword: "Mevcut parola hatalı.",
 			sameEmail: "Bu adres zaten hesabınızın adresi.",
 			emailTaken: "Bu e-posta adresi kullanılamıyor.",
@@ -524,6 +525,12 @@ export const messages = {
 	},
 	account: {
 		heading: "Hesabım",
+		tabs: {
+			password: "Parola",
+			email: "E-posta",
+			data: "Verilerim",
+			delete: "Hesabı sil",
+		},
 		forgot: "Parolamı unuttum",
 		resetHeading: "Parola sıfırlama",
 		sendCode: "Kod gönder",

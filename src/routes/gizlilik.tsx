@@ -47,7 +47,7 @@ function Privacy() {
 						{section.heading}
 					</h2>
 					{Object.entries(section.body).map(([paragraph, text]) => (
-						<p key={paragraph} className="mt-3 max-w-[70ch] break-words">
+						<p key={paragraph} className="mt-3 break-words">
 							{text}
 						</p>
 					))}

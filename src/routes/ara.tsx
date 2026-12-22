@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { pageNarrowClass, Sheet } from "#/components/box";
+import { pageClass, Sheet } from "#/components/box";
 import { searchQuery } from "#/lib/api/queries";
 import type { components } from "#/lib/api/schema.gen";
 import { messages } from "#/lib/messages";
@@ -33,7 +33,7 @@ function SearchPage() {
 	const { q, sayfa = 1 } = Route.useSearch();
 
 	return (
-		<main className={pageNarrowClass}>
+		<main className={pageClass}>
 			<h1 className="text-3xl font-extrabold">{messages.search.heading}</h1>
 			{q ? (
 				<Results q={q} page={sayfa} />
