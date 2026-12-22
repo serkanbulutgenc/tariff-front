@@ -26,7 +26,11 @@ export const Route = createFileRoute("/")({
 		return context.queryClient.ensureQueryData(siteOriginQuery());
 	},
 	head: ({ loaderData }) =>
-		pageHead({ canonical: canonicalUrl(loaderData ?? null, "/") }),
+		pageHead({
+			title: `${messages.home.lead} | ${messages.app.title}`,
+			description: messages.home.intro,
+			canonical: canonicalUrl(loaderData ?? null, "/"),
+		}),
 	component: Home,
 });
 
@@ -113,7 +117,7 @@ function Home() {
 							<Link
 								to="/yazilar"
 								search={{}}
-								className="text-xs font-semibold normal-case underline"
+								className="-my-1 py-1 text-xs font-semibold normal-case underline"
 							>
 								{messages.yazilar.all}
 							</Link>

@@ -143,7 +143,6 @@ export const messages = {
 		},
 	},
 	home: {
-		heading: "GTİP Tarife Bilgi Uygulaması",
 		sections: "Bölümler",
 		notPublished: "Tarife verisi henüz yayınlanmadı.",
 		/** The landing page's opening sheet. */

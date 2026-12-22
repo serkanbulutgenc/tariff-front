@@ -38,6 +38,7 @@ export function SearchForm({
 					key={defaultValue}
 					id={id}
 					type="search"
+					required
 					name="q"
 					className={large ? "h-12 flex-1 text-base" : "flex-1"}
 					defaultValue={defaultValue}
