@@ -33,16 +33,22 @@ export function RatesTable({
 					className="w-full text-left wrap-anywhere"
 					aria-labelledby="rates-heading"
 				>
-					<thead>
-						<tr className="border-b border-input text-sm">
+					<thead className="table-head">
+						<tr className="border-b border-input">
 							<th scope="col" className="py-2 pr-4">
 								{messages.rates.group}
 							</th>
-							<th scope="col" className="py-2 pr-4 whitespace-nowrap">
+							<th
+								scope="col"
+								className="py-2 pr-4 text-right whitespace-nowrap"
+							>
 								{messages.rates.rate}
 							</th>
 							{emy && (
-								<th scope="col" className="hidden py-2 md:table-cell">
+								<th
+									scope="col"
+									className="hidden py-2 text-right md:table-cell"
+								>
 									{messages.rates.emy}
 								</th>
 							)}
@@ -54,16 +60,16 @@ export function RatesTable({
 								<th scope="row" className="py-2 pr-4 font-normal">
 									<span className="font-semibold">{group.name}</span>
 									{group.description && (
-										<span className="block text-sm text-muted-foreground">
+										<span className="block max-w-[70ch] text-sm text-pretty text-muted-foreground">
 											{group.description}
 										</span>
 									)}
 								</th>
-								<td className="py-2 pr-4 font-mono font-bold whitespace-nowrap tab-nums">
+								<td className="py-2 pr-4 text-right font-mono font-bold whitespace-nowrap tab-nums">
 									{calculable && rate !== null ? (
 										formatPercent(rate)
 									) : (
-										<span className="font-sans font-normal">
+										<span className="block font-sans font-normal text-left">
 											<span className="block text-sm text-muted-foreground">
 												{messages.rates.notCalculable}
 											</span>
@@ -77,7 +83,7 @@ export function RatesTable({
 									)}
 								</td>
 								{emy && (
-									<td className="hidden py-2 font-mono tab-nums md:table-cell">
+									<td className="hidden py-2 text-right font-mono tab-nums md:table-cell">
 										{emy_rate === null
 											? messages.rates.none
 											: formatPercent(emy_rate)}

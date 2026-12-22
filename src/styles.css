@@ -252,6 +252,13 @@
     text-transform: uppercase;
     transform: rotate(-2deg);
   }
+  /* A table's column heads are labels, in the same role as a sheet's label strip. */
+  .table-head th {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
   .tab-nums {
     font-variant-numeric: tabular-nums;
   }

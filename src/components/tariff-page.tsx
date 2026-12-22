@@ -71,7 +71,7 @@ export function TariffPage({
 					</p>
 					{actions}
 					{!tabbed && definition && (
-						<p className="mt-3 hyphens-auto sm:text-justify">
+						<p className="mt-3 max-w-[70ch] text-pretty">
 							<span className="font-semibold">
 								{messages.tariff.fullDefinition}:
 							</span>{" "}
@@ -82,7 +82,7 @@ export function TariffPage({
 				{/* The description leads the tabbed panel, whichever tab is open. */}
 				{tabbed && definition && (
 					<Sheet id="definition-heading" label={messages.tariff.fullDefinition}>
-						<p className="hyphens-auto sm:text-justify">{definition}</p>
+						<p className="max-w-[70ch] text-pretty">{definition}</p>
 					</Sheet>
 				)}
 				{tabbed ? (

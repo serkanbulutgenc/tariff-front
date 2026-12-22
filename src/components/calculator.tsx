@@ -141,7 +141,7 @@ function Result({ request }: { request: CalculationInput }) {
 				<>
 					<div className="overflow-x-auto">
 						<table className="w-full text-left text-sm wrap-anywhere">
-							<thead>
+							<thead className="table-head">
 								<tr className="border-b border-input">
 									<th scope="col" className="py-2 pr-2">
 										{text.line}
