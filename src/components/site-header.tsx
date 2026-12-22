@@ -1,10 +1,17 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Menu, X } from "lucide-react";
+import {
+	Info,
+	ListTree,
+	type LucideIcon,
+	Menu,
+	Newspaper,
+	X,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { AccountNav } from "#/components/account-nav";
 import { SearchForm } from "#/components/search-form";
-import { ThemeSelect } from "#/components/theme-select";
+import { ThemeButton } from "#/components/theme-button";
 import { messages } from "#/lib/messages";
 import { yaziEnabledQuery } from "#/lib/public-yazi";
 import { parseSearchParams } from "#/lib/search";
@@ -13,9 +20,14 @@ import { cn } from "#/lib/utils";
 
 // A bordered pill, which takes Blue Copy when it is the current area.
 const pill =
-	"rounded-md border border-transparent px-3 py-1.5 text-sm font-semibold hover:border-input aria-[current=page]:border-input aria-[current=page]:bg-copy-blue";
+	"inline-flex items-center gap-2 rounded-md border border-transparent px-3 py-1.5 text-sm font-semibold hover:border-input aria-[current=page]:border-input aria-[current=page]:bg-copy-blue";
 
-type Item = { key: string; label: string; current: boolean };
+type Item = {
+	key: string;
+	label: string;
+	current: boolean;
+	Icon: LucideIcon;
+};
 
 /** The header of every page. */
 export function SiteHeader({ theme }: { theme: Theme | null }) {
@@ -52,6 +64,7 @@ export function SiteHeader({ theme }: { theme: Theme | null }) {
 		{
 			key: "tarife",
 			label: messages.nav.tarife,
+			Icon: ListTree,
 			current:
 				pathname === "/" ||
 				pathname.startsWith("/bolum/") ||
@@ -62,6 +75,7 @@ export function SiteHeader({ theme }: { theme: Theme | null }) {
 					{
 						key: "yazilar",
 						label: messages.yazilar.navLabel,
+						Icon: Newspaper,
 						current: pathname.startsWith("/yazilar"),
 					},
 				]
@@ -69,6 +83,7 @@ export function SiteHeader({ theme }: { theme: Theme | null }) {
 		{
 			key: "hakkinda",
 			label: messages.nav.about,
+			Icon: Info,
 			current: pathname === "/hakkinda",
 		},
 	];
@@ -87,19 +102,8 @@ export function SiteHeader({ theme }: { theme: Theme | null }) {
 						</span>
 						{messages.app.title}
 					</Link>
-					<nav aria-label={messages.nav.main} className="hidden md:block">
-						<ul className="flex items-center gap-1">
-							{items.map((item) => (
-								<li key={item.key}>
-									<NavLink item={item} />
-								</li>
-							))}
-						</ul>
-					</nav>
 					<div className="ml-auto flex items-center gap-3">
-						<div className="hidden md:block">
-							<ThemeSelect theme={theme} />
-						</div>
+						<ThemeButton theme={theme} className="hidden sm:flex" />
 						<AccountNav />
 						<button
 							type="button"
@@ -117,6 +121,19 @@ export function SiteHeader({ theme }: { theme: Theme | null }) {
 						</button>
 					</div>
 				</div>
+				{/* Between the brand row and the search, centered; a phone has the menu. */}
+				<nav
+					aria-label={messages.nav.main}
+					className="mt-3 hidden justify-center md:flex"
+				>
+					<ul className="flex items-center gap-1">
+						{items.map((item) => (
+							<li key={item.key}>
+								<NavLink item={item} />
+							</li>
+						))}
+					</ul>
+				</nav>
 				{/* The phone menu: the same links, the theme, and a visitor's way in. */}
 				<div
 					id="site-menu"
@@ -127,13 +144,13 @@ export function SiteHeader({ theme }: { theme: Theme | null }) {
 						<ul className="flex flex-col gap-1">
 							{items.map((item) => (
 								<li key={item.key}>
-									<NavLink item={item} className="block py-3" />
+									<NavLink item={item} className="flex py-3" />
 								</li>
 							))}
 						</ul>
 					</nav>
 					<div className="mt-3 flex flex-wrap items-center gap-3">
-						<ThemeSelect theme={theme} />
+						<ThemeButton theme={theme} showLabel className="sm:hidden" />
 						<AccountNav placement="menu" />
 					</div>
 				</div>
@@ -153,18 +170,21 @@ function NavLink({ item, className }: { item: Item; className?: string }) {
 		case "tarife":
 			return (
 				<Link to="/" hash="children-heading" {...common}>
+					<item.Icon aria-hidden="true" className="size-4" />
 					{item.label}
 				</Link>
 			);
 		case "yazilar":
 			return (
 				<Link to="/yazilar" search={{}} {...common}>
+					<item.Icon aria-hidden="true" className="size-4" />
 					{item.label}
 				</Link>
 			);
 		default:
 			return (
 				<Link to="/hakkinda" {...common}>
+					<item.Icon aria-hidden="true" className="size-4" />
 					{item.label}
 				</Link>
 			);

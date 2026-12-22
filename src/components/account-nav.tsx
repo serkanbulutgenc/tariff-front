@@ -1,6 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Heart, History, ListChecks, LogOut, UserRound } from "lucide-react";
+import {
+	Heart,
+	History,
+	ListChecks,
+	LogIn,
+	LogOut,
+	UserPlus,
+	UserRound,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "#/components/ui/button";
 import {
@@ -140,12 +148,16 @@ function Account({ placement }: { placement: "bar" | "menu" }) {
 			)}
 			<Link
 				to="/giris"
-				className="rounded-md px-3 py-2 text-sm font-semibold underline-offset-4 hover:underline"
+				className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold underline-offset-4 hover:underline"
 			>
+				<LogIn aria-hidden="true" className="size-4" />
 				{messages.auth.login}
 			</Link>
 			<Button asChild size="sm" className="h-9">
-				<Link to="/kayit">{messages.auth.signup}</Link>
+				<Link to="/kayit">
+					<UserPlus aria-hidden="true" />
+					{messages.auth.signup}
+				</Link>
 			</Button>
 		</div>
 	);

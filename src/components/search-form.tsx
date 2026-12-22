@@ -1,3 +1,4 @@
+import { Search } from "lucide-react";
 import { useId } from "react";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
@@ -40,7 +41,10 @@ export function SearchForm({
 					placeholder={messages.search.placeholder}
 					maxLength={MAX_QUERY_LENGTH}
 				/>
-				<Button type="submit">{messages.search.submit}</Button>
+				<Button type="submit">
+					<Search aria-hidden="true" />
+					{messages.search.submit}
+				</Button>
 			</form>
 		</search>
 	);
