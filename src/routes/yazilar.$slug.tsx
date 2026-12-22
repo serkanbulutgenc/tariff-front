@@ -49,7 +49,7 @@ function YaziPage() {
 	const { data } = useSuspenseQuery(publicYaziQuery(slug));
 
 	return (
-		<main className="mx-auto max-w-3xl px-4 py-6 sm:p-8">
+		<main className="mx-auto w-full max-w-6xl px-4 py-6 sm:p-8">
 			<article>
 				<h1 className="text-2xl font-bold">{data.title}</h1>
 				<p className="mt-2 text-sm text-muted-foreground">

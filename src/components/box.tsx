@@ -86,9 +86,8 @@ export const pageClass = "mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8";
 export const linkClass =
 	"underline decoration-input underline-offset-4 hover:decoration-current";
 
-/** Reading and list pages: one centered column. */
-export const pageNarrowClass =
-	"mx-auto w-full max-w-3xl px-4 py-6 sm:px-8 sm:py-8";
+/** Reading and list pages: the same width as the header. */
+export const pageNarrowClass = pageClass;
 
 /** A single form, centered on the page. */
 export const pageFormClass = "mx-auto w-full max-w-md px-4 py-8 sm:py-14";

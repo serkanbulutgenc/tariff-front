@@ -48,7 +48,7 @@ function Home() {
 
 	if (data === null) {
 		return (
-			<main className="mx-auto max-w-3xl px-4 py-6 sm:p-8">
+			<main className="mx-auto w-full max-w-6xl px-4 py-6 sm:p-8">
 				<h1 className="text-2xl font-bold">{messages.home.heading}</h1>
 				<p className="mt-4">{messages.home.notPublished}</p>
 			</main>

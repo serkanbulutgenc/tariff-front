@@ -5,6 +5,16 @@ export const messages = {
 		title: "GTİP Tarife Bilgi",
 		skipToContent: "İçeriğe geç",
 	},
+	nav: {
+		main: "Ana gezinti",
+		tarife: "Tarife",
+		about: "Hakkında",
+		menu: "Menü",
+		openMenu: "Menüyü aç",
+		closeMenu: "Menüyü kapat",
+		account: "Hesabım",
+		signedInAs: "Giriş yapılan hesap",
+	},
 	theme: {
 		label: "Tema",
 		system: "Sistem",
