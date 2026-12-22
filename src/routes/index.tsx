@@ -162,7 +162,7 @@ function YaziCell({ item }: { item: PublicYaziSummary }) {
 				<Link
 					to="/yazilar/$slug"
 					params={{ slug: item.slug }}
-					className="underline decoration-input underline-offset-4 outline-none after:absolute after:inset-0 hover:decoration-current focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
+					className="underline decoration-input underline-offset-4 outline-none after:absolute after:inset-0 hover:decoration-current focus-visible:after:ring-[3px] focus-visible:after:ring-inset focus-visible:after:ring-ring/50"
 				>
 					{item.title}
 				</Link>
