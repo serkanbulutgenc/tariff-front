@@ -25,6 +25,7 @@ import { Route as SonZiyaretlerRouteImport } from './routes/son-ziyaretler'
 import { Route as YonetimRouteImport } from './routes/yonetim'
 import { Route as BolumNoRouteImport } from './routes/bolum.$no'
 import { Route as SitemapsFileRouteImport } from './routes/sitemaps.$file'
+import { Route as TarifeIndexRouteImport } from './routes/tarife.index'
 import { Route as TarifeKodRouteImport } from './routes/tarife.$kod'
 import { Route as YazilarIndexRouteImport } from './routes/yazilar.index'
 import { Route as YazilarSlugRouteImport } from './routes/yazilar.$slug'
@@ -116,6 +117,11 @@ const SitemapsFileRoute = SitemapsFileRouteImport.update({
   path: '/sitemaps/$file',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TarifeIndexRoute = TarifeIndexRouteImport.update({
+  id: '/tarife/',
+  path: '/tarife/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TarifeKodRoute = TarifeKodRouteImport.update({
   id: '/tarife/$kod',
   path: '/tarife/$kod',
@@ -187,6 +193,7 @@ export interface FileRoutesByFullPath {
   '/tarife/$kod': typeof TarifeKodRoute
   '/yazilar/$slug': typeof YazilarSlugRoute
   '/yonetim/kurulum': typeof YonetimKurulumRoute
+  '/tarife/': typeof TarifeIndexRoute
   '/yazilar/': typeof YazilarIndexRoute
   '/yonetim/tarife': typeof YonetimPanelTarifeRoute
   '/yonetim/uyeler': typeof YonetimPanelUyelerRoute
@@ -214,6 +221,7 @@ export interface FileRoutesByTo {
   '/tarife/$kod': typeof TarifeKodRoute
   '/yazilar/$slug': typeof YazilarSlugRoute
   '/yonetim/kurulum': typeof YonetimKurulumRoute
+  '/tarife': typeof TarifeIndexRoute
   '/yazilar': typeof YazilarIndexRoute
   '/yonetim/tarife': typeof YonetimPanelTarifeRoute
   '/yonetim/uyeler': typeof YonetimPanelUyelerRoute
@@ -242,6 +250,7 @@ export interface FileRoutesById {
   '/yazilar/$slug': typeof YazilarSlugRoute
   '/yonetim/_panel': typeof YonetimPanelRouteWithChildren
   '/yonetim/kurulum': typeof YonetimKurulumRoute
+  '/tarife/': typeof TarifeIndexRoute
   '/yazilar/': typeof YazilarIndexRoute
   '/yonetim/_panel/tarife': typeof YonetimPanelTarifeRoute
   '/yonetim/_panel/uyeler': typeof YonetimPanelUyelerRoute
@@ -271,6 +280,7 @@ export interface FileRouteTypes {
     | '/tarife/$kod'
     | '/yazilar/$slug'
     | '/yonetim/kurulum'
+    | '/tarife/'
     | '/yazilar/'
     | '/yonetim/tarife'
     | '/yonetim/uyeler'
@@ -298,6 +308,7 @@ export interface FileRouteTypes {
     | '/tarife/$kod'
     | '/yazilar/$slug'
     | '/yonetim/kurulum'
+    | '/tarife'
     | '/yazilar'
     | '/yonetim/tarife'
     | '/yonetim/uyeler'
@@ -325,6 +336,7 @@ export interface FileRouteTypes {
     | '/yazilar/$slug'
     | '/yonetim/_panel'
     | '/yonetim/kurulum'
+    | '/tarife/'
     | '/yazilar/'
     | '/yonetim/_panel/tarife'
     | '/yonetim/_panel/uyeler'
@@ -352,6 +364,7 @@ export interface RootRouteChildren {
   SitemapsFileRoute: typeof SitemapsFileRoute
   TarifeKodRoute: typeof TarifeKodRoute
   YazilarSlugRoute: typeof YazilarSlugRoute
+  TarifeIndexRoute: typeof TarifeIndexRoute
   YazilarIndexRoute: typeof YazilarIndexRoute
 }
 
@@ -467,6 +480,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemaps/$file'
       fullPath: '/sitemaps/$file'
       preLoaderRoute: typeof SitemapsFileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tarife/': {
+      id: '/tarife/'
+      path: '/tarife'
+      fullPath: '/tarife/'
+      preLoaderRoute: typeof TarifeIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tarife/$kod': {
@@ -594,6 +614,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapsFileRoute: SitemapsFileRoute,
   TarifeKodRoute: TarifeKodRoute,
   YazilarSlugRoute: YazilarSlugRoute,
+  TarifeIndexRoute: TarifeIndexRoute,
   YazilarIndexRoute: YazilarIndexRoute,
 }
 export const routeTree = rootRouteImport

@@ -66,7 +66,7 @@ export function SiteHeader({ theme }: { theme: Theme | null }) {
 			label: messages.nav.tarife,
 			Icon: ListTree,
 			current:
-				pathname === "/" ||
+				pathname === "/tarife" ||
 				pathname.startsWith("/bolum/") ||
 				pathname.startsWith("/tarife/"),
 		},
@@ -154,10 +154,13 @@ export function SiteHeader({ theme }: { theme: Theme | null }) {
 						<AccountNav placement="menu" />
 					</div>
 				</div>
-				{/* A row of its own, so that it has room on a narrow screen. */}
-				<div className="mt-3">
-					<SearchForm defaultValue={query} />
-				</div>
+				{/* A row of its own, so that it has room on a narrow screen. The
+				    landing page has its own, larger box. */}
+				{pathname !== "/" && (
+					<div className="mt-3">
+						<SearchForm defaultValue={query} />
+					</div>
+				)}
 			</div>
 		</header>
 	);
@@ -169,7 +172,7 @@ function NavLink({ item, className }: { item: Item; className?: string }) {
 	switch (item.key) {
 		case "tarife":
 			return (
-				<Link to="/" hash="children-heading" {...common}>
+				<Link to="/tarife" {...common}>
 					<item.Icon aria-hidden="true" className="size-4" />
 					{item.label}
 				</Link>

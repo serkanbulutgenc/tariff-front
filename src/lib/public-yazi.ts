@@ -17,7 +17,7 @@ export type PublicYaziPage = components["schemas"]["PublicYaziPage"];
 /** The pages' size; the API's default. */
 export const PAGE_SIZE = 20;
 /** What the home page shows. */
-export const LATEST = 3;
+export const LATEST = 6;
 /** Kod cards loaded for one Yazı; the rest show only their number. */
 export const MAX_KOD_CARDS = 12;
 

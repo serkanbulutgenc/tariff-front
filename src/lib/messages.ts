@@ -146,6 +146,29 @@ export const messages = {
 		heading: "GTİP Tarife Bilgi Uygulaması",
 		sections: "Bölümler",
 		notPublished: "Tarife verisi henüz yayınlanmadı.",
+		/** The landing page's opening sheet. */
+		lead: "Gümrük tarifesinde kodu bulun, vergi yükünü tahmin edin.",
+		intro:
+			"Bir GTİP koduna ya da eşya adına göre arayın, oranları okuyun ve yaklaşık ithalat vergisini hesaplayın. Koşullu oranlar tahmin edilmez.",
+		searchLabel: "GTİP kodu ya da eşya adı ile ara",
+		stepsLabel: "Nasıl çalışır",
+		steps: {
+			find: "Bul",
+			findText: "Kodu numarasından ya da eşyanın adından bulun.",
+			read: "Oku",
+			readText: "Kodun gümrük vergisi oranlarını listeleriyle görün.",
+			calculate: "Hesapla",
+			calculateText: "Bir sevkiyat için yaklaşık vergi yükünü hesaplayın.",
+		},
+		browse: "Tarifeye göz atın",
+		browseText: "Bölümden fasla, pozisyondan koda tarifenin ağacında gezinin.",
+		browseLink: "Bölümlere git",
+		sectionCount: "Bölüm",
+	},
+	/** The tariff's own index: the sections. */
+	tarifeIndex: {
+		heading: "Tarife Bölümleri",
+		title: "Tarife Bölümleri",
 	},
 	/** The public Yazı pages. */
 	yazilar: {
