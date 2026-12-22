@@ -6,15 +6,14 @@ import {
 	type LucideIcon,
 	Menu,
 	Newspaper,
+	Search,
 	X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AccountNav } from "#/components/account-nav";
-import { SearchForm } from "#/components/search-form";
 import { ThemeButton } from "#/components/theme-button";
 import { messages } from "#/lib/messages";
 import { yaziEnabledQuery } from "#/lib/public-yazi";
-import { parseSearchParams } from "#/lib/search";
 import type { Theme } from "#/lib/theme";
 import { cn } from "#/lib/utils";
 
@@ -31,15 +30,8 @@ type Item = {
 
 /** The header of every page. */
 export function SiteHeader({ theme }: { theme: Theme | null }) {
-	const { pathname, query } = useRouterState({
-		select: ({ location }) => ({
-			pathname: location.pathname,
-			// On the search page the box shows what was searched for.
-			query:
-				location.pathname === "/ara"
-					? parseSearchParams(location.search).q
-					: undefined,
-		}),
+	const pathname = useRouterState({
+		select: ({ location }) => location.pathname,
 	});
 	const [open, setOpen] = useState(false);
 
@@ -103,6 +95,16 @@ export function SiteHeader({ theme }: { theme: Theme | null }) {
 						{messages.app.title}
 					</Link>
 					<div className="ml-auto flex items-center gap-3">
+						{/* The home page and the search page have a box of their own. */}
+						{pathname !== "/" && pathname !== "/ara" && (
+							<Link
+								to="/ara"
+								aria-label={messages.search.label}
+								className="flex size-9 items-center justify-center rounded-md border border-input outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
+							>
+								<Search aria-hidden="true" className="size-5" />
+							</Link>
+						)}
 						<ThemeButton theme={theme} className="hidden sm:flex" />
 						<AccountNav />
 						<button
@@ -121,7 +123,7 @@ export function SiteHeader({ theme }: { theme: Theme | null }) {
 						</button>
 					</div>
 				</div>
-				{/* Between the brand row and the search, centered; a phone has the menu. */}
+				{/* Under the brand row, centered; a phone has the menu. */}
 				<nav
 					aria-label={messages.nav.main}
 					className="mt-3 hidden justify-center md:flex"
@@ -154,13 +156,6 @@ export function SiteHeader({ theme }: { theme: Theme | null }) {
 						<AccountNav placement="menu" />
 					</div>
 				</div>
-				{/* A row of its own, so that it has room on a narrow screen. The
-				    landing page has its own, larger box. */}
-				{pathname !== "/" && (
-					<div className="mt-3">
-						<SearchForm defaultValue={query} />
-					</div>
-				)}
 			</div>
 		</header>
 	);

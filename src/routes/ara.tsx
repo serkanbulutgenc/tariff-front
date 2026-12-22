@@ -2,6 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { pageClass, Sheet } from "#/components/box";
+import { SearchForm } from "#/components/search-form";
 import { searchQuery } from "#/lib/api/queries";
 import type { components } from "#/lib/api/schema.gen";
 import { messages } from "#/lib/messages";
@@ -35,6 +36,9 @@ function SearchPage() {
 	return (
 		<main className={pageClass}>
 			<h1 className="text-3xl font-extrabold">{messages.search.heading}</h1>
+			<div className="mt-4">
+				<SearchForm defaultValue={q ?? ""} />
+			</div>
 			{q ? (
 				<Results q={q} page={sayfa} />
 			) : (
