@@ -104,6 +104,7 @@ function NodePage() {
 			}
 			definition={fullDefinition(data.ancestors, data.name)}
 			listLabel={messages.tariff.children}
+			noList={data.children.length === 0}
 			after={
 				<>
 					{data.rates && <Gtip code={data.code} rates={data.rates} />}

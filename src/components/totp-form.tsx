@@ -1,10 +1,10 @@
 import { useForm } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
 import { useId, useState } from "react";
+import { Field } from "#/components/box";
 import { Problems, problems } from "#/components/problems";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
-import { Label } from "#/components/ui/label";
 import type { AuthResult } from "#/lib/auth";
 import { messages } from "#/lib/messages";
 import { browserAuth } from "#/lib/session";
@@ -51,18 +51,19 @@ export function TotpForm({
 			<form.Field name="code">
 				{(field) => (
 					<>
-						<Label htmlFor={id}>{messages.auth.code}</Label>
-						<Input
-							id={id}
-							name={field.name}
-							value={field.state.value}
-							onBlur={field.handleBlur}
-							onChange={(event) => field.handleChange(event.target.value)}
-							inputMode="numeric"
-							autoComplete="one-time-code"
-							pattern="\s*[0-9]{6}\s*"
-							required
-						/>
+						<Field label={messages.auth.code} htmlFor={id}>
+							<Input
+								id={id}
+								name={field.name}
+								value={field.state.value}
+								onBlur={field.handleBlur}
+								onChange={(event) => field.handleChange(event.target.value)}
+								inputMode="numeric"
+								autoComplete="one-time-code"
+								pattern="\s*[0-9]{6}\s*"
+								required
+							/>
+						</Field>
 					</>
 				)}
 			</form.Field>

@@ -1,10 +1,10 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { type FormEvent, useEffect, useId, useState } from "react";
+import { Field, pageNarrowClass, Sheet } from "#/components/box";
 import { MissingBanner, SavedRecordRow } from "#/components/saved-records";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
-import { Label } from "#/components/ui/label";
 import {
 	browserLists,
 	entriesQuery,
@@ -49,32 +49,33 @@ function ListsPage() {
 	const { liste, sayfa = 1 } = Route.useSearch();
 
 	return (
-		<main className="mx-auto max-w-3xl px-4 py-6 sm:p-8">
-			<h1 className="text-2xl font-bold">{messages.lists.heading}</h1>
-			{session?.status === "authenticated" ? (
-				// Keyed: what was said about one Liste is not said about the next.
-				<Lists
-					key={liste ?? ""}
-					email={session.email}
-					listId={liste}
-					page={sayfa}
-				/>
-			) : roleOf(session?.status) === "visitor" ? (
-				<p className="mt-4">
-					{messages.lists.invite}{" "}
-					<Link to="/kayit" className="underline">
-						{messages.auth.signup}
-					</Link>
-					{" · "}
-					<Link to="/giris" className="underline">
-						{messages.auth.login}
-					</Link>
-				</p>
-			) : session ? (
-				<p className="mt-4" role="alert">
-					{messages.lists.unavailable}
-				</p>
-			) : null}
+		<main className={pageNarrowClass}>
+			<Sheet id="page-heading" label={messages.lists.heading} as="h1">
+				{session?.status === "authenticated" ? (
+					// Keyed: what was said about one Liste is not said about the next.
+					<Lists
+						key={liste ?? ""}
+						email={session.email}
+						listId={liste}
+						page={sayfa}
+					/>
+				) : roleOf(session?.status) === "visitor" ? (
+					<p className="mt-4">
+						{messages.lists.invite}{" "}
+						<Link to="/kayit" className="underline">
+							{messages.auth.signup}
+						</Link>
+						{" · "}
+						<Link to="/giris" className="underline">
+							{messages.auth.login}
+						</Link>
+					</p>
+				) : session ? (
+					<p className="mt-4" role="alert">
+						{messages.lists.unavailable}
+					</p>
+				) : null}
+			</Sheet>
 		</main>
 	);
 }
@@ -199,15 +200,16 @@ function TextForm({
 	return (
 		<form className="mt-2 flex items-end gap-2" onSubmit={send}>
 			<div className="min-w-0 flex-1">
-				<Label htmlFor={id}>{label}</Label>
-				<Input
-					id={id}
-					className="mt-1"
-					value={value}
-					maxLength={maxLength}
-					required={required}
-					onChange={(event) => setValue(event.target.value)}
-				/>
+				<Field label={label} htmlFor={id}>
+					<Input
+						id={id}
+						className="mt-1"
+						value={value}
+						maxLength={maxLength}
+						required={required}
+						onChange={(event) => setValue(event.target.value)}
+					/>
+				</Field>
 			</div>
 			<Button type="submit" variant="outline" disabled={busy}>
 				{submit}

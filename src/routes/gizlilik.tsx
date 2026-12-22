@@ -1,4 +1,5 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { pageNarrowClass } from "#/components/box";
 import { membershipQuery } from "#/lib/membership";
 import { messages } from "#/lib/messages";
 import { siteOriginQuery } from "#/lib/origin";
@@ -32,8 +33,8 @@ function Privacy() {
 		: { ...sections, storage: { ...sections.storage, body: otherStorage } };
 
 	return (
-		<main className="mx-auto max-w-3xl px-4 py-6 sm:p-8">
-			<h1 className="text-2xl font-bold">{title}</h1>
+		<main className={pageNarrowClass}>
+			<h1 className="text-3xl font-extrabold">{title}</h1>
 			{PLACEHOLDER.test(JSON.stringify(shown)) && (
 				<p className="mt-4 rounded-md border-2 border-foreground p-3 font-semibold">
 					{draft}

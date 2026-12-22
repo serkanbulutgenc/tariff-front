@@ -54,7 +54,18 @@ const helper = createColumnHelper<typeof features, Uye>();
 const columns = helper.columns([
 	helper.accessor("email", {
 		header: messages.auth.email,
-		cell: ({ getValue }) => <span className="break-all">{getValue()}</span>,
+		cell: ({ row }) => (
+			<>
+				<span className="break-words">{row.original.email}</span>
+				<span className="mt-1 block md:hidden">
+					<Badge
+						variant={row.original.status === "active" ? "default" : "secondary"}
+					>
+						{messages.uyeler.statuses[row.original.status]}
+					</Badge>
+				</span>
+			</>
+		),
 	}),
 	helper.accessor("joined_at", {
 		header: messages.uyeler.joinedAt,
@@ -80,7 +91,7 @@ const columns = helper.columns([
 ]);
 const none: Uye[] = [];
 /** The dates that fit only a wide screen. */
-const wideOnly = new Set(["joined_at", "last_login"]);
+const wideOnly = new Set(["joined_at", "last_login", "status"]);
 const wideClass = (id: string) =>
 	wideOnly.has(id) ? "hidden md:table-cell" : undefined;
 

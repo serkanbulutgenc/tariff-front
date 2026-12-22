@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useState } from "react";
+import { pageNarrowClass, Sheet } from "#/components/box";
 import { MissingBanner, SavedRecordRow } from "#/components/saved-records";
 import { Button } from "#/components/ui/button";
 import {
@@ -38,26 +39,27 @@ function FavoritesPage() {
 	const { sayfa = 1 } = Route.useSearch();
 
 	return (
-		<main className="mx-auto max-w-3xl px-4 py-6 sm:p-8">
-			<h1 className="text-2xl font-bold">{messages.favorites.heading}</h1>
-			{session?.status === "authenticated" ? (
-				<Favorites email={session.email} page={sayfa} />
-			) : roleOf(session?.status) === "visitor" ? (
-				<p className="mt-4">
-					{messages.favorites.invite}{" "}
-					<Link to="/kayit" className="underline">
-						{messages.auth.signup}
-					</Link>
-					{" · "}
-					<Link to="/giris" className="underline">
-						{messages.auth.login}
-					</Link>
-				</p>
-			) : session ? (
-				<p className="mt-4" role="alert">
-					{messages.favorites.unavailable}
-				</p>
-			) : null}
+		<main className={pageNarrowClass}>
+			<Sheet id="page-heading" label={messages.favorites.heading} as="h1">
+				{session?.status === "authenticated" ? (
+					<Favorites email={session.email} page={sayfa} />
+				) : roleOf(session?.status) === "visitor" ? (
+					<p className="mt-4">
+						{messages.favorites.invite}{" "}
+						<Link to="/kayit" className="underline">
+							{messages.auth.signup}
+						</Link>
+						{" · "}
+						<Link to="/giris" className="underline">
+							{messages.auth.login}
+						</Link>
+					</p>
+				) : session ? (
+					<p className="mt-4" role="alert">
+						{messages.favorites.unavailable}
+					</p>
+				) : null}
+			</Sheet>
 		</main>
 	);
 }

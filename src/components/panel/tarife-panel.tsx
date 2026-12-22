@@ -93,12 +93,9 @@ export function TarifePanel() {
 				</p>
 			)}
 			{data?.jobs.some(isActive) && (
-				<p
-					role="status"
-					className="mt-4 max-w-[70ch] rounded-md border border-border bg-copy-pink p-3 text-sm"
-				>
+				<output className="mt-4 block max-w-[70ch] rounded-md border border-border bg-copy-pink p-3 text-sm">
 					{t.busyNote}
-				</p>
+				</output>
 			)}
 			{data && (
 				<>

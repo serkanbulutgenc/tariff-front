@@ -1,10 +1,10 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useEffect, useId, useState } from "react";
+import { Field, pageFormClass, Sheet } from "#/components/box";
 import { Problems, problems } from "#/components/problems";
 import { TotpForm } from "#/components/totp-form";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
-import { Label } from "#/components/ui/label";
 import type { AuthResult } from "#/lib/auth";
 import { messages } from "#/lib/messages";
 import { browserAuth, useSession } from "#/lib/session";
@@ -37,22 +37,23 @@ export function AuthPage({ mode }: { mode: Mode }) {
 				: messages.auth[mode];
 
 	return (
-		<main className="mx-auto max-w-sm px-4 py-6 sm:p-8">
-			<h1 className="text-2xl font-bold">{heading}</h1>
-			{session?.status === "authenticated" ? (
-				<p className="mt-4">
-					{messages.auth.loggedIn}{" "}
-					<Link to="/" className="underline">
-						{messages.tariff.home}
-					</Link>
-				</p>
-			) : session?.status === "verify" ? (
-				<CodeForm setSession={setSession} />
-			) : session?.status === "totp" ? (
-				<TotpForm setSession={setSession} />
-			) : (
-				<CredentialsForm mode={mode} setSession={setSession} />
-			)}
+		<main className={pageFormClass}>
+			<Sheet id="auth-heading" label={heading} as="h1">
+				{session?.status === "authenticated" ? (
+					<p className="mt-4">
+						{messages.auth.loggedIn}{" "}
+						<Link to="/" className="underline">
+							{messages.tariff.home}
+						</Link>
+					</p>
+				) : session?.status === "verify" ? (
+					<CodeForm setSession={setSession} />
+				) : session?.status === "totp" ? (
+					<TotpForm setSession={setSession} />
+				) : (
+					<CredentialsForm mode={mode} setSession={setSession} />
+				)}
+			</Sheet>
 		</main>
 	);
 }
@@ -85,24 +86,26 @@ function CredentialsForm({ mode, setSession }: { mode: Mode } & SessionSetter) {
 
 	return (
 		// "post", so that a password never lands in a URL.
-		<form method="post" onSubmit={submit} className="mt-4 flex flex-col gap-2">
-			<Label htmlFor={`${id}-email`}>{messages.auth.email}</Label>
-			<Input
-				id={`${id}-email`}
-				name="email"
-				type="email"
-				autoComplete="email"
-				required
-			/>
-			<Label htmlFor={`${id}-password`}>{messages.auth.password}</Label>
-			<Input
-				id={`${id}-password`}
-				name="password"
-				type="password"
-				autoComplete={mode === "login" ? "current-password" : "new-password"}
-				aria-describedby={mode === "signup" ? `${id}-hint` : undefined}
-				required
-			/>
+		<form method="post" onSubmit={submit} className="flex flex-col gap-4">
+			<Field label={messages.auth.email} htmlFor={`${id}-email`}>
+				<Input
+					id={`${id}-email`}
+					name="email"
+					type="email"
+					autoComplete="email"
+					required
+				/>
+			</Field>
+			<Field label={messages.auth.password} htmlFor={`${id}-password`}>
+				<Input
+					id={`${id}-password`}
+					name="password"
+					type="password"
+					autoComplete={mode === "login" ? "current-password" : "new-password"}
+					aria-describedby={mode === "signup" ? `${id}-hint` : undefined}
+					required
+				/>
+			</Field>
 			{mode === "signup" && (
 				<p id={`${id}-hint`} className="text-sm text-muted-foreground">
 					{messages.auth.passwordHint}
@@ -186,17 +189,18 @@ function CodeForm({ setSession }: SessionSetter) {
 	}
 
 	return (
-		<form method="post" onSubmit={submit} className="mt-4 flex flex-col gap-2">
+		<form method="post" onSubmit={submit} className="flex flex-col gap-4">
 			<p className="text-sm">{messages.auth.codeSent}</p>
-			<Label htmlFor={id}>{messages.auth.code}</Label>
-			<Input
-				id={id}
-				name="code"
-				inputMode="numeric"
-				autoComplete="one-time-code"
-				pattern="\s*[0-9]{6}\s*"
-				required
-			/>
+			<Field label={messages.auth.code} htmlFor={id}>
+				<Input
+					id={id}
+					name="code"
+					inputMode="numeric"
+					autoComplete="one-time-code"
+					pattern="\s*[0-9]{6}\s*"
+					required
+				/>
+			</Field>
 			<Problems list={errors} />
 			<output className="text-sm">{notice}</output>
 			<Button type="submit" disabled={busy}>

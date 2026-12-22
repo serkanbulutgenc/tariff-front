@@ -140,19 +140,19 @@ function Result({ request }: { request: CalculationInput }) {
 			{calculable ? (
 				<>
 					<div className="overflow-x-auto">
-						<table className="w-full min-w-[30rem] text-left text-sm wrap-anywhere">
+						<table className="w-full text-left text-sm wrap-anywhere">
 							<thead>
 								<tr className="border-b border-input">
 									<th scope="col" className="py-2 pr-2">
 										{text.line}
 									</th>
-									<th scope="col" className="py-2 pr-2">
+									<th scope="col" className="hidden py-2 pr-2 md:table-cell">
 										{text.rate}
 									</th>
 									<th scope="col" className="py-2 pr-2 text-right">
 										{text.amount}
 									</th>
-									<th scope="col" className="py-2">
+									<th scope="col" className="hidden py-2 md:table-cell">
 										{text.source}
 									</th>
 								</tr>
@@ -162,8 +162,12 @@ function Result({ request }: { request: CalculationInput }) {
 									<tr key={key} className="border-b border-border align-top">
 										<th scope="row" className="py-2 pr-2 font-normal">
 											{label}
+											<span className="mt-0.5 block text-xs text-muted-foreground md:hidden">
+												{rate !== null && `${formatPercent(rate)} · `}
+												{text.sources[source]}
+											</span>
 										</th>
-										<td className="py-2 pr-2">
+										<td className="hidden py-2 pr-2 md:table-cell">
 											{rate === null
 												? messages.rates.none
 												: formatPercent(rate)}
@@ -173,7 +177,9 @@ function Result({ request }: { request: CalculationInput }) {
 												? messages.rates.none
 												: formatAmount(amount)}
 										</td>
-										<td className="py-2">{text.sources[source]}</td>
+										<td className="hidden py-2 md:table-cell">
+											{text.sources[source]}
+										</td>
 									</tr>
 								))}
 							</tbody>

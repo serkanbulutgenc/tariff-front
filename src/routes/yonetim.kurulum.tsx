@@ -3,11 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import QRCode from "qrcode";
 import { useId, useState } from "react";
+import { Field, pageFormClass, Sheet } from "#/components/box";
 import { NotFound } from "#/components/fallbacks";
 import { Problems, problems } from "#/components/problems";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
-import { Label } from "#/components/ui/label";
 import { messages } from "#/lib/messages";
 import { browserAuth, useSession } from "#/lib/session";
 
@@ -45,9 +45,10 @@ function SetupPage() {
 
 function Shell({ children }: { children: React.ReactNode }) {
 	return (
-		<main className="mx-auto max-w-sm px-4 py-6 sm:p-8">
-			<h1 className="text-2xl font-bold">{messages.totp.heading}</h1>
-			{children}
+		<main className={pageFormClass}>
+			<Sheet id="page-heading" label={messages.totp.heading} as="h1">
+				{children}
+			</Sheet>
 		</main>
 	);
 }
@@ -112,35 +113,37 @@ function Setup({ email, onAdded }: { email: string; onAdded: () => void }) {
 				<form.Field name="password">
 					{(field) => (
 						<>
-							<Label htmlFor={`${id}-password`}>{messages.auth.password}</Label>
-							<Input
-								id={`${id}-password`}
-								name={field.name}
-								type="password"
-								autoComplete="current-password"
-								value={field.state.value}
-								onBlur={field.handleBlur}
-								onChange={(event) => field.handleChange(event.target.value)}
-								required
-							/>
+							<Field label={messages.auth.password} htmlFor={`${id}-password`}>
+								<Input
+									id={`${id}-password`}
+									name={field.name}
+									type="password"
+									autoComplete="current-password"
+									value={field.state.value}
+									onBlur={field.handleBlur}
+									onChange={(event) => field.handleChange(event.target.value)}
+									required
+								/>
+							</Field>
 						</>
 					)}
 				</form.Field>
 				<form.Field name="code">
 					{(field) => (
 						<>
-							<Label htmlFor={`${id}-code`}>{messages.auth.code}</Label>
-							<Input
-								id={`${id}-code`}
-								name={field.name}
-								inputMode="numeric"
-								autoComplete="one-time-code"
-								pattern="\s*[0-9]{6}\s*"
-								value={field.state.value}
-								onBlur={field.handleBlur}
-								onChange={(event) => field.handleChange(event.target.value)}
-								required
-							/>
+							<Field label={messages.auth.code} htmlFor={`${id}-code`}>
+								<Input
+									id={`${id}-code`}
+									name={field.name}
+									inputMode="numeric"
+									autoComplete="one-time-code"
+									pattern="\s*[0-9]{6}\s*"
+									value={field.state.value}
+									onBlur={field.handleBlur}
+									onChange={(event) => field.handleChange(event.target.value)}
+									required
+								/>
+							</Field>
 						</>
 					)}
 				</form.Field>

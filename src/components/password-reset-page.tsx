@@ -1,10 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { type FormEvent, useId, useState } from "react";
 import { useRequest } from "#/components/auth-page";
+import { Field, pageFormClass, Sheet } from "#/components/box";
 import { Problems, problems } from "#/components/problems";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
-import { Label } from "#/components/ui/label";
 import { messages } from "#/lib/messages";
 import { browserAuth, useSession } from "#/lib/session";
 
@@ -14,33 +14,34 @@ export function PasswordResetPage() {
 	const [done, setDone] = useState(false);
 
 	return (
-		<main className="mx-auto max-w-sm px-4 py-6 sm:p-8">
-			<h1 className="text-2xl font-bold">{messages.account.resetHeading}</h1>
-			{done ? (
-				<p className="mt-4">
-					{messages.account.resetDone}{" "}
-					<Link to="/giris" className="underline">
-						{messages.auth.login}
-					</Link>
-				</p>
-			) : session?.status === "authenticated" ? (
-				<p className="mt-4">
-					{messages.account.loggedInReset}{" "}
-					<Link to="/hesap" className="underline">
-						{messages.account.heading}
-					</Link>
-				</p>
-			) : session?.status === "resetCode" ? (
-				<NewPasswordForm
-					setSession={setSession}
-					onDone={() => {
-						setDone(true);
-						setSession({ status: "anonymous" });
-					}}
-				/>
-			) : (
-				<RequestForm setSession={setSession} />
-			)}
+		<main className={pageFormClass}>
+			<Sheet id="reset-heading" label={messages.account.resetHeading} as="h1">
+				{done ? (
+					<p className="mt-4">
+						{messages.account.resetDone}{" "}
+						<Link to="/giris" className="underline">
+							{messages.auth.login}
+						</Link>
+					</p>
+				) : session?.status === "authenticated" ? (
+					<p className="mt-4">
+						{messages.account.loggedInReset}{" "}
+						<Link to="/hesap" className="underline">
+							{messages.account.heading}
+						</Link>
+					</p>
+				) : session?.status === "resetCode" ? (
+					<NewPasswordForm
+						setSession={setSession}
+						onDone={() => {
+							setDone(true);
+							setSession({ status: "anonymous" });
+						}}
+					/>
+				) : (
+					<RequestForm setSession={setSession} />
+				)}
+			</Sheet>
 		</main>
 	);
 }
@@ -67,8 +68,15 @@ function RequestForm({ setSession }: SessionSetter) {
 
 	return (
 		<form method="post" onSubmit={submit} className="mt-4 flex flex-col gap-2">
-			<Label htmlFor={id}>{messages.auth.email}</Label>
-			<Input id={id} name="email" type="email" autoComplete="email" required />
+			<Field label={messages.auth.email} htmlFor={id}>
+				<Input
+					id={id}
+					name="email"
+					type="email"
+					autoComplete="email"
+					required
+				/>
+			</Field>
 			<Problems list={errors} />
 			<Button type="submit" disabled={busy}>
 				{messages.account.sendCode}
@@ -118,24 +126,26 @@ function NewPasswordForm({
 	return (
 		<form method="post" onSubmit={submit} className="mt-4 flex flex-col gap-2">
 			<p className="text-sm">{messages.account.resetSent}</p>
-			<Label htmlFor={`${id}-code`}>{messages.auth.code}</Label>
-			<Input
-				id={`${id}-code`}
-				name="code"
-				inputMode="numeric"
-				autoComplete="one-time-code"
-				pattern="\s*[0-9]{6}\s*"
-				required
-			/>
-			<Label htmlFor={`${id}-password`}>{messages.account.newPassword}</Label>
-			<Input
-				id={`${id}-password`}
-				name="password"
-				type="password"
-				autoComplete="new-password"
-				aria-describedby={`${id}-hint`}
-				required
-			/>
+			<Field label={messages.auth.code} htmlFor={`${id}-code`}>
+				<Input
+					id={`${id}-code`}
+					name="code"
+					inputMode="numeric"
+					autoComplete="one-time-code"
+					pattern="\s*[0-9]{6}\s*"
+					required
+				/>
+			</Field>
+			<Field label={messages.account.newPassword} htmlFor={`${id}-password`}>
+				<Input
+					id={`${id}-password`}
+					name="password"
+					type="password"
+					autoComplete="new-password"
+					aria-describedby={`${id}-hint`}
+					required
+				/>
+			</Field>
 			<p id={`${id}-hint`} className="text-sm text-muted-foreground">
 				{messages.auth.passwordHint}
 			</p>

@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { pageNarrowClass, Sheet } from "#/components/box";
 import { searchQuery } from "#/lib/api/queries";
 import type { components } from "#/lib/api/schema.gen";
 import { messages } from "#/lib/messages";
@@ -32,8 +33,8 @@ function SearchPage() {
 	const { q, sayfa = 1 } = Route.useSearch();
 
 	return (
-		<main className="mx-auto max-w-3xl px-4 py-6 sm:p-8">
-			<h1 className="text-2xl font-bold">{messages.search.heading}</h1>
+		<main className={pageNarrowClass}>
+			<h1 className="text-3xl font-extrabold">{messages.search.heading}</h1>
 			{q ? (
 				<Results q={q} page={sayfa} />
 			) : (
@@ -59,15 +60,24 @@ function Results({ q, page }: { q: string; page: number }) {
 
 	const pages = pageCount(data.count, data.page_size);
 	return (
-		<>
-			<p className="mt-4 text-sm text-muted-foreground">
-				{data.count} {messages.search.results}
-				{data.results[0] &&
-					` · ${messages.tariff.edition}: ${data.results[0].edition}`}
-			</p>
-			<ul className="mt-4 space-y-4" aria-label={messages.search.resultList}>
+		<Sheet
+			id="results-heading"
+			label={messages.search.resultList}
+			className="mt-4"
+			aside={
+				<span className="text-xs font-normal tracking-normal normal-case">
+					{data.count} {messages.search.results}
+					{data.results[0] &&
+						` · ${messages.tariff.edition}: ${data.results[0].edition}`}
+				</span>
+			}
+		>
+			<ul className="divide-y divide-border" aria-labelledby="results-heading">
 				{data.results.map((result) => (
-					<li key={`${result.level}-${result.code}`}>
+					<li
+						key={`${result.level}-${result.code}`}
+						className="py-3 first:pt-0 last:pb-0"
+					>
 						<Result result={result} />
 					</li>
 				))}
@@ -96,7 +106,7 @@ function Results({ q, page }: { q: string; page: number }) {
 					)}
 				</nav>
 			)}
-		</>
+		</Sheet>
 	);
 }
 
@@ -111,15 +121,23 @@ function Result({ result }: { result: components["schemas"]["SearchResult"] }) {
 
 	return (
 		<>
-			<span className="mr-2 rounded-md border px-1.5 py-0.5 text-xs font-semibold">
+			<span className="mr-2 rounded-sm bg-copy-blue px-1.5 py-0.5 text-xs font-bold tracking-wide uppercase">
 				{messages.search.levels[level]}
 			</span>
 			{level === "section" ? (
-				<Link to="/bolum/$no" params={{ no: code }} className="underline">
+				<Link
+					to="/bolum/$no"
+					params={{ no: code }}
+					className="underline decoration-input underline-offset-4 hover:decoration-current"
+				>
 					{label}
 				</Link>
 			) : (
-				<Link to="/tarife/$kod" params={{ kod: code }} className="underline">
+				<Link
+					to="/tarife/$kod"
+					params={{ kod: code }}
+					className="underline decoration-input underline-offset-4 hover:decoration-current"
+				>
 					{label}
 				</Link>
 			)}

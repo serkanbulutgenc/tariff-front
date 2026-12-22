@@ -86,8 +86,13 @@ export const pageClass = "mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8";
 export const linkClass =
 	"underline decoration-input underline-offset-4 hover:decoration-current";
 
+/** Narrow content, left-aligned with the header's wide column. */
 export const pageNarrowClass =
-	"mx-auto w-full max-w-3xl px-4 py-6 sm:px-8 sm:py-8";
+	"mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8 [&>*]:max-w-3xl";
+
+/** A single form, left-aligned with the header. */
+export const pageFormClass =
+	"mx-auto w-full max-w-6xl px-4 py-6 sm:px-8 sm:py-8 [&>*]:max-w-md";
 
 /**
  * A form cell: a hairline box with its small-caps label in the top-left

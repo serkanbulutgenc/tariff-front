@@ -30,7 +30,7 @@ export function RatesTable({
 			</p>
 			<div className="mt-4 overflow-x-auto">
 				<table
-					className="w-full min-w-[28rem] text-left wrap-anywhere"
+					className="w-full text-left wrap-anywhere"
 					aria-labelledby="rates-heading"
 				>
 					<thead>
@@ -42,7 +42,7 @@ export function RatesTable({
 								{messages.rates.rate}
 							</th>
 							{emy && (
-								<th scope="col" className="py-2">
+								<th scope="col" className="hidden py-2 md:table-cell">
 									{messages.rates.emy}
 								</th>
 							)}
@@ -70,9 +70,14 @@ export function RatesTable({
 											{raw}
 										</span>
 									)}
+									{emy_rate !== null && (
+										<span className="mt-1 block font-sans text-xs font-normal text-muted-foreground md:hidden">
+											{messages.rates.emy}: {formatPercent(emy_rate)}
+										</span>
+									)}
 								</td>
 								{emy && (
-									<td className="py-2 font-mono tab-nums">
+									<td className="hidden py-2 font-mono tab-nums md:table-cell">
 										{emy_rate === null
 											? messages.rates.none
 											: formatPercent(emy_rate)}

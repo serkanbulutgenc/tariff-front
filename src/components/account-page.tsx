@@ -2,10 +2,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type FormEvent, useId, useState } from "react";
 import { useRequest } from "#/components/auth-page";
+import { Field, pageFormClass, Sheet } from "#/components/box";
 import { Problems, problems } from "#/components/problems";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
-import { Label } from "#/components/ui/label";
 import { accountClient } from "#/lib/account";
 import type { MeResult } from "#/lib/me";
 import { messages } from "#/lib/messages";
@@ -25,8 +25,8 @@ export function AccountPage() {
 	}
 
 	return (
-		<main className="mx-auto max-w-sm px-4 py-6 sm:p-8">
-			<h1 className="text-2xl font-bold">{messages.account.heading}</h1>
+		<main className={pageFormClass}>
+			<h1 className="text-3xl font-extrabold">{messages.account.heading}</h1>
 			{session?.status === "authenticated" ? (
 				<>
 					<PasswordSection setSession={setSession} />
@@ -79,34 +79,34 @@ function PasswordSection({ setSession }: SessionSetter) {
 	}
 
 	return (
-		<section aria-labelledby={`${id}-heading`} className="mt-6">
-			<h2 id={`${id}-heading`} className="text-lg font-semibold">
-				{messages.account.passwordHeading}
-			</h2>
-			<form
-				method="post"
-				onSubmit={submit}
-				className="mt-2 flex flex-col gap-2"
-			>
-				<Label htmlFor={`${id}-current`}>
-					{messages.account.currentPassword}
-				</Label>
-				<Input
-					id={`${id}-current`}
-					name="current"
-					type="password"
-					autoComplete="current-password"
-					required
-				/>
-				<Label htmlFor={`${id}-new`}>{messages.account.newPassword}</Label>
-				<Input
-					id={`${id}-new`}
-					name="password"
-					type="password"
-					autoComplete="new-password"
-					aria-describedby={`${id}-hint`}
-					required
-				/>
+		<Sheet
+			id={`${id}-heading`}
+			label={messages.account.passwordHeading}
+			className="mt-6"
+		>
+			<form method="post" onSubmit={submit} className="flex flex-col gap-4">
+				<Field
+					label={messages.account.currentPassword}
+					htmlFor={`${id}-current`}
+				>
+					<Input
+						id={`${id}-current`}
+						name="current"
+						type="password"
+						autoComplete="current-password"
+						required
+					/>
+				</Field>
+				<Field label={messages.account.newPassword} htmlFor={`${id}-new`}>
+					<Input
+						id={`${id}-new`}
+						name="password"
+						type="password"
+						autoComplete="new-password"
+						aria-describedby={`${id}-hint`}
+						required
+					/>
+				</Field>
 				<p id={`${id}-hint`} className="text-sm text-muted-foreground">
 					{messages.auth.passwordHint}
 				</p>
@@ -116,7 +116,7 @@ function PasswordSection({ setSession }: SessionSetter) {
 					{messages.account.setPassword}
 				</Button>
 			</form>
-		</section>
+		</Sheet>
 	);
 }
 
@@ -138,10 +138,11 @@ function EmailSection({
 		queryClient.setQueryData(key, next);
 
 	return (
-		<section aria-labelledby={`${id}-heading`} className="mt-8">
-			<h2 id={`${id}-heading`} className="text-lg font-semibold">
-				{messages.account.emailHeading}
-			</h2>
+		<Sheet
+			id={`${id}-heading`}
+			label={messages.account.emailHeading}
+			className="mt-6"
+		>
 			<p className="mt-2 text-sm break-all">
 				{messages.account.currentEmail}: {email}
 			</p>
@@ -163,7 +164,7 @@ function EmailSection({
 					}}
 				/>
 			)}
-		</section>
+		</Sheet>
 	);
 }
 
@@ -188,25 +189,28 @@ function EmailForm({ onSent }: { onSent: (email: string) => void }) {
 	}
 
 	return (
-		<form method="post" onSubmit={submit} className="mt-2 flex flex-col gap-2">
-			<Label htmlFor={`${id}-email`}>{messages.account.newEmail}</Label>
-			<Input
-				id={`${id}-email`}
-				name="email"
-				type="email"
-				autoComplete="email"
-				required
-			/>
-			<Label htmlFor={`${id}-password`}>
-				{messages.account.currentPassword}
-			</Label>
-			<Input
-				id={`${id}-password`}
-				name="password"
-				type="password"
-				autoComplete="current-password"
-				required
-			/>
+		<form method="post" onSubmit={submit} className="flex flex-col gap-4">
+			<Field label={messages.account.newEmail} htmlFor={`${id}-email`}>
+				<Input
+					id={`${id}-email`}
+					name="email"
+					type="email"
+					autoComplete="email"
+					required
+				/>
+			</Field>
+			<Field
+				label={messages.account.currentPassword}
+				htmlFor={`${id}-password`}
+			>
+				<Input
+					id={`${id}-password`}
+					name="password"
+					type="password"
+					autoComplete="current-password"
+					required
+				/>
+			</Field>
 			<Problems list={errors} />
 			<Button type="submit" disabled={busy}>
 				{messages.account.changeEmail}
@@ -274,19 +278,20 @@ function EmailCodeForm({
 	}
 
 	return (
-		<form method="post" onSubmit={submit} className="mt-2 flex flex-col gap-2">
+		<form method="post" onSubmit={submit} className="flex flex-col gap-4">
 			<p className="text-sm break-all">
 				{pending} {messages.account.emailCodeSent}
 			</p>
-			<Label htmlFor={id}>{messages.auth.code}</Label>
-			<Input
-				id={id}
-				name="code"
-				inputMode="numeric"
-				autoComplete="one-time-code"
-				pattern="\s*[0-9]{6}\s*"
-				required
-			/>
+			<Field label={messages.auth.code} htmlFor={id}>
+				<Input
+					id={id}
+					name="code"
+					inputMode="numeric"
+					autoComplete="one-time-code"
+					pattern="\s*[0-9]{6}\s*"
+					required
+				/>
+			</Field>
 			<Problems list={errors} />
 			<output className="text-sm">{notice}</output>
 			<Button type="submit" disabled={busy}>
@@ -348,15 +353,16 @@ function ConfirmForm<T>({
 	}
 
 	return (
-		<form method="post" onSubmit={submit} className="mt-2 flex flex-col gap-2">
-			<Label htmlFor={id}>{messages.account.currentPassword}</Label>
-			<Input
-				id={id}
-				name="password"
-				type="password"
-				autoComplete="current-password"
-				required
-			/>
+		<form method="post" onSubmit={submit} className="flex flex-col gap-4">
+			<Field label={messages.account.currentPassword} htmlFor={id}>
+				<Input
+					id={id}
+					name="password"
+					type="password"
+					autoComplete="current-password"
+					required
+				/>
+			</Field>
 			<Problems list={errors} />
 			<Button type="submit" variant={variant} disabled={busy}>
 				{button}
@@ -383,10 +389,11 @@ function ExportSection({ setSession }: SessionSetter) {
 	const id = useId();
 
 	return (
-		<section aria-labelledby={`${id}-heading`} className="mt-8">
-			<h2 id={`${id}-heading`} className="text-lg font-semibold">
-				{messages.account.exportHeading}
-			</h2>
+		<Sheet
+			id={`${id}-heading`}
+			label={messages.account.exportHeading}
+			className="mt-6"
+		>
 			<p className="mt-2 text-sm">{messages.account.exportHint}</p>
 			<ConfirmForm
 				button={messages.account.download}
@@ -401,7 +408,7 @@ function ExportSection({ setSession }: SessionSetter) {
 				}}
 			/>
 			<output className="text-sm">{notice}</output>
-		</section>
+		</Sheet>
 	);
 }
 
@@ -412,10 +419,11 @@ function DeleteSection({
 	const id = useId();
 
 	return (
-		<section aria-labelledby={`${id}-heading`} className="mt-8">
-			<h2 id={`${id}-heading`} className="text-lg font-semibold">
-				{messages.account.deleteHeading}
-			</h2>
+		<Sheet
+			id={`${id}-heading`}
+			label={messages.account.deleteHeading}
+			className="mt-6"
+		>
 			<p className="mt-2 text-sm">{messages.account.deleteWarning}</p>
 			<ConfirmForm
 				button={messages.account.delete}
@@ -424,6 +432,6 @@ function DeleteSection({
 				send={(password) => browserAccount().remove(password)}
 				onDone={onDeleted}
 			/>
-		</section>
+		</Sheet>
 	);
 }

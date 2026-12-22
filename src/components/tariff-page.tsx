@@ -15,6 +15,7 @@ export function TariffPage({
 	listLabel,
 	children,
 	after,
+	noList = false,
 }: {
 	edition: number;
 	/** Omitted on the home page, which has nothing above it. */
@@ -29,6 +30,8 @@ export function TariffPage({
 	children: ReactNode;
 	/** Content below the child list, outside its navigation landmark. */
 	after?: ReactNode;
+	/** A leaf GTİP has no sub-items: no empty sheet. */
+	noList?: boolean;
 }) {
 	return (
 		<main className={pageClass}>
@@ -52,15 +55,17 @@ export function TariffPage({
 						</p>
 					)}
 				</header>
-				<Sheet
-					id="children-heading"
-					label={listLabel}
-					bodyClassName="p-0 sm:p-0"
-				>
-					<nav aria-labelledby="children-heading" className="p-4 sm:p-5">
-						{children}
-					</nav>
-				</Sheet>
+				{!noList && (
+					<Sheet
+						id="children-heading"
+						label={listLabel}
+						bodyClassName="p-0 sm:p-0"
+					>
+						<nav aria-labelledby="children-heading" className="p-4 sm:p-5">
+							{children}
+						</nav>
+					</Sheet>
+				)}
 				{after}
 			</div>
 		</main>
