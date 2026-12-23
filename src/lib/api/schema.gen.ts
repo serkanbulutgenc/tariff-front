@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/v1/btb/kod/{code}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Btb For Code
+         * @description Visible BTBs citing exactly this code; empty for a code not in the Edition.
+         */
+        get: operations["list_btb_for_code"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/calculate/": {
         parameters: {
             query?: never;
@@ -776,6 +796,29 @@ export interface components {
             /** No */
             no: number | null;
         };
+        /** BtbList */
+        BtbList: {
+            /** Count */
+            count: number;
+            /** Results */
+            results: components["schemas"]["BtbOut"][];
+            /** Synced At */
+            synced_at: string | null;
+        };
+        /** BtbOut */
+        BtbOut: {
+            /** Description */
+            description: string;
+            /** No */
+            no: string;
+            /** Rationale */
+            rationale: string;
+            /**
+             * Validity Start
+             * Format: date
+             */
+            validity_start: string;
+        };
         /**
          * Calculation
          * @description Without a calculable rate there are no lines, and ``raw`` explains why.
@@ -1512,6 +1555,28 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    list_btb_for_code: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BtbList"];
+                };
+            };
+        };
+    };
     calculate_taxes: {
         parameters: {
             query?: never;

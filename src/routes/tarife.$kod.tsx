@@ -1,5 +1,6 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
+import { BtbPanel } from "#/components/btb-panel";
 import { Calculator } from "#/components/calculator";
 import { FavoriteButton } from "#/components/favorite-button";
 import { ListButton } from "#/components/list-button";
@@ -8,6 +9,12 @@ import { RatesTable } from "#/components/rates-table";
 import { RecordVisit } from "#/components/record-visit";
 import { ChildList, TariffPage } from "#/components/tariff-page";
 import { calculationQuery, metaQuery, nodeQuery } from "#/lib/api/queries";
+import {
+	btbEnabledQuery,
+	btbForCodeQuery,
+	btbTabLabel,
+	hasBtbTab,
+} from "#/lib/btb";
 import {
 	calculableGroups,
 	calculationRequest,
@@ -65,6 +72,14 @@ export const Route = createFileRoute("/tarife/$kod")({
 				publicYaziForCodeQuery(params.kod),
 			);
 		}
+		// The BTBs of a GTİP come with it, so that the tab and its count are in
+		// the first paint. This never throws: a failure is a result.
+		if (
+			node.rates &&
+			(await context.queryClient.ensureQueryData(btbEnabledQuery()))
+		) {
+			await context.queryClient.ensureQueryData(btbForCodeQuery(params.kod));
+		}
 		const origin = await context.queryClient.ensureQueryData(siteOriginQuery());
 		return { ...node, origin };
 	},
@@ -90,6 +105,12 @@ function NodePage() {
 		enabled: enabled === true,
 	});
 
+	const { data: btbEnabled } = useQuery(btbEnabledQuery());
+	const { data: btb } = useQuery({
+		...btbForCodeQuery(kod),
+		enabled: btbEnabled === true && Boolean(data.rates),
+	});
+
 	return (
 		<TariffPage
 			edition={data.edition}
@@ -113,6 +134,14 @@ function NodePage() {
 				data.rates ? (
 					<CalculatorPanel code={data.code} rates={data.rates} />
 				) : undefined
+			}
+			btb={
+				data.rates && hasBtbTab(btb)
+					? {
+							label: btbTabLabel(btb, messages.btb.tab),
+							content: <BtbPanel result={btb} />,
+						}
+					: undefined
 			}
 			initialTab={isCalculatorVariant(search) ? "calculation" : "detail"}
 			after={
