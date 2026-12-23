@@ -95,3 +95,43 @@ Inputs: Gümrük İdaresi (dropdown, seven options, from Gümrükler Genel Müd�
 ## Sources
 
 All fetched 2026-12-23: the three pages in the Pages table, `/robots.txt`, and `/BTBBasvuru/docs/btb_not.pdf`.
+
+## Addendum, 2026-12-23: browser-saved samples
+
+The person driving the effort saved list page 1, list page 2 (async response plus request payload), one detail page (async response plus request payload) and the two PDFs from a browser. The files are kept outside the repos and are not committed.
+
+### Mechanics (confirmed)
+
+- Paging and opening a detail page are both **Microsoft AJAX UpdatePanel async postbacks** to `/BTBBasvuru/Btbler`. The response is the pipe-delimited delta format (`updatePanel` section plus refreshed hidden fields), not a full page.
+- A request carries the form with `__EVENTTARGET`, `__EVENTARGUMENT`, `__LASTFOCUS`, the full `__VIEWSTATE`, `__VIEWSTATEGENERATOR`, scroll fields, `__PREVIOUSPAGE` and `__EVENTVALIDATION`, plus the ScriptManager field naming the UpdatePanel. The request payload is about 7.6 KB, almost all of it `__VIEWSTATE`.
+- Paging target: `GridView1`, argument `Page$N`. Opening a record: target `GridView1$ctlNN$btn`, where NN is the row's position on the page (row 1 is `ctl02`), empty argument. Both are only valid against the `__VIEWSTATE` and `__EVENTVALIDATION` of the page they were rendered from, so a client has to carry state from each response into the next request.
+- **A detail page has no URL of its own.** It exists only as the response to a postback on a list row.
+- The pager shows pages 1 to 11 from page 1; no total count or last-page control was seen.
+
+### Detail page fields (one record observed)
+
+| Field label | Content |
+|---|---|
+| BTB Numarası | the BTB number |
+| Gtip No | one 12-digit code (the label is singular) |
+| Geçerlilik Bşg. Tarihi | validity start date, DD/MM/YYYY |
+| Sınıflandırmanın Gerekçesi | classification rationale, free text (133 characters in this record) |
+| Eşyanın Tanımı | the full goods description (286 characters here, not truncated; the list truncates it with "...") |
+| image | a goods photo served from `resim2.aspx?btbno=<BTB number>`, a plain GET URL keyed by the BTB number |
+
+- No end date, no status and no attachment list appear on the detail page.
+- The list is the "Geçerli Kayıtlar" tab. Per the e-application guide it lists only currently valid records, ordered by validity start date, newest first. Nothing on any page says how a record that stops being valid is shown, so the working reading is that it disappears from the list.
+
+### Terms and reuse
+
+- Neither PDF contains terms of use or a reuse licence. `btb_not.pdf` is applicant guidance (field length limits, photo format, e-signature requirements). `klvzyy.pdf` is the e-application guide.
+- The guide calls the query and detail pages public ("herkese açık") and names the public search filters: customs administration, BTB number, validity start date and year, GTİP, classification rationale, description.
+- Still no licence or reuse statement anywhere, and `robots.txt` is 404.
+
+### Still undetermined
+
+- Total record count and change rate.
+- Whether a BTB can cite several codes or a code shorter than 12 digits (one detail page and 40 list rows seen: all single 12-digit codes).
+- How a record that ceases to be valid leaves the list, and whether it ever reappears.
+- Whether later list pages (12 onward) behave like pages 1 to 11.
+- Request-rate tolerance, which was not exercised.
