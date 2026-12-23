@@ -621,6 +621,22 @@ export const messages = {
 			calculation: "Vergi hesabı",
 		},
 	},
+	btb: {
+		tab: "BTB",
+		heading: "Bağlayıcı Tarife Bilgileri",
+		list: "BTB kayıtları",
+		note: "Bağlayıcı tarife bilgisi, verildiği başvuru sahibini ve gümrük idaresini bağlar. Başka bir eşya için yol gösterici olarak okuyun.",
+		validFrom: "Geçerlilik başlangıcı",
+		rationale: "Gerekçe",
+		firstHundred:
+			"İlk 100 kayıt gösteriliyor; tümü için GTB sorgulama sayfasına bakın.",
+		syncedAt: "Son güncelleme",
+		sourcePrefix: "Kaynak: T.C. Ticaret Bakanlığı,",
+		sourceLink: "BTB sorgulama",
+		sourceHint: "Kaydı bulmak için BTB numarasını arama sayfasına yapıştırın.",
+		unavailable:
+			"Bağlayıcı tarife bilgileri şu anda yüklenemedi. Sayfayı yenileyin.",
+	},
 	search: {
 		label: "Tarifede ara",
 		placeholder: "Kod ya da eşya adı",

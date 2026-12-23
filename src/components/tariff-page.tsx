@@ -1,5 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { Calculator, CornerDownRight, FileText, Percent } from "lucide-react";
+import {
+	Calculator,
+	CornerDownRight,
+	FileText,
+	Percent,
+	Scale,
+} from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { Comb, pageClass, Sheet } from "#/components/box";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
@@ -7,7 +13,10 @@ import { messages } from "#/lib/messages";
 import { type Child, type Crumb, formatCode } from "#/lib/tariff";
 import { cn } from "#/lib/utils";
 
-export type TariffTab = "detail" | "rates" | "calculation";
+export type TariffTab = "detail" | "rates" | "calculation" | "btb";
+
+/** The BTB tab: its label (with the count) and its content. */
+export type BtbTab = { label: string; content: ReactNode };
 
 /** The layout shared by the tariff pages: breadcrumb, header band, child list. */
 export function TariffPage({
@@ -23,6 +32,7 @@ export function TariffPage({
 	noList = false,
 	rates,
 	calculator,
+	btb,
 	initialTab = "detail",
 }: {
 	edition: number;
@@ -43,6 +53,8 @@ export function TariffPage({
 	/** A GTİP's rates and its calculator; with them the page is tabbed. */
 	rates?: ReactNode;
 	calculator?: ReactNode;
+	/** A fourth tab, after the calculation; only a GTİP's page can have it. */
+	btb?: BtbTab;
 	initialTab?: TariffTab;
 }) {
 	const tabbed = rates !== undefined && calculator !== undefined;
@@ -91,6 +103,7 @@ export function TariffPage({
 						detail={list}
 						rates={rates}
 						calculator={calculator}
+						btb={btb}
 					/>
 				) : (
 					list
@@ -102,8 +115,9 @@ export function TariffPage({
 }
 
 // One tab per job, in its copy: blue reads, green calculates.
+// On a phone four tabs share 360 px: a label may wrap, and never overflows.
 const tabClass =
-	"h-10 flex-1 gap-2 rounded-md border border-input px-2 text-sm font-semibold data-[state=active]:border-primary data-[state=active]:shadow-none max-sm:[&_svg]:hidden sm:px-4";
+	"h-10 min-w-0 flex-1 gap-2 rounded-md border border-input px-2 text-sm font-semibold data-[state=active]:border-primary data-[state=active]:shadow-none max-sm:h-auto max-sm:min-h-10 max-sm:px-1 max-sm:text-center max-sm:leading-tight max-sm:whitespace-normal max-sm:[&_svg]:hidden sm:px-4";
 
 const copyTab = {
 	blue: "bg-copy-blue/40 hover:bg-copy-blue/70 data-[state=active]:bg-copy-blue",
@@ -117,20 +131,24 @@ function TariffTabs({
 	detail,
 	rates,
 	calculator,
+	btb,
 }: {
 	initial: TariffTab;
 	/** The sub-items; a leaf GTİP has none, and then no tab. */
 	detail: ReactNode;
 	rates: ReactNode;
 	calculator: ReactNode;
+	btb?: BtbTab;
 }) {
 	const [tab, setTab] = useState<TariffTab>(
 		initial === "detail" && !detail ? "rates" : initial,
 	);
-	// A link to #hesap opens the calculation.
+	const hasBtb = btb !== undefined;
+	// A link to #hesap opens the calculation, one to #btb the BTBs.
 	useEffect(() => {
 		if (window.location.hash === "#hesap") setTab("calculation");
-	}, []);
+		if (window.location.hash === "#btb" && hasBtb) setTab("btb");
+	}, [hasBtb]);
 
 	return (
 		<Tabs value={tab} onValueChange={(value) => setTab(value as TariffTab)}>
@@ -155,12 +173,19 @@ function TariffTabs({
 					<Calculator aria-hidden="true" />
 					{messages.tariff.tabs.calculation}
 				</TabsTrigger>
+				{btb && (
+					<TabsTrigger value="btb" className={cn(tabClass, copyTab.blue)}>
+						<Scale aria-hidden="true" />
+						{btb.label}
+					</TabsTrigger>
+				)}
 			</TabsList>
 			{(
 				[
 					["detail", detail],
 					["rates", rates],
 					["calculation", calculator],
+					["btb", btb?.content],
 				] as const
 			).map(([value, content]) =>
 				content ? (
