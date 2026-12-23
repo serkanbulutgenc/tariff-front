@@ -3,6 +3,12 @@ import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { Calculator } from "#/components/calculator";
 import { FavoriteButton } from "#/components/favorite-button";
 import { ListButton } from "#/components/list-button";
+import {
+	BtbBelowTabs,
+	PrototypeSwitcher,
+	useBtbPrototype,
+	VariantCPanel,
+} from "#/components/prototype/btb-prototype";
 import { YaziSection } from "#/components/public-yazi";
 import { RatesTable } from "#/components/rates-table";
 import { RecordVisit } from "#/components/record-visit";
@@ -84,6 +90,7 @@ function NodePage() {
 	const { kod } = Route.useParams();
 	const { data } = useSuspenseQuery(nodeQuery(kod));
 	const search = Route.useSearch();
+	const proto = useBtbPrototype();
 	const { data: enabled } = useQuery(yaziEnabledQuery());
 	const { data: yazilar } = useQuery({
 		...publicYaziForCodeQuery(kod),
@@ -115,8 +122,25 @@ function NodePage() {
 				) : undefined
 			}
 			initialTab={isCalculatorVariant(search) ? "calculation" : "detail"}
+			btb={
+				data.rates && proto.variant === "C" && proto.items.length > 0
+					? {
+							count: proto.items.length,
+							panel: <VariantCPanel items={proto.items} />,
+						}
+					: undefined
+			}
 			after={
-				<YaziSection heading={messages.yazilar.related} items={yazilar ?? []} />
+				<>
+					{data.rates && (
+						<BtbBelowTabs variant={proto.variant} items={proto.items} />
+					)}
+					<YaziSection
+						heading={messages.yazilar.related}
+						items={yazilar ?? []}
+					/>
+					{data.rates && <PrototypeSwitcher {...proto} />}
+				</>
 			}
 		>
 			<ChildList rows={data.children} />

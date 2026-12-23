@@ -1,5 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { Calculator, CornerDownRight, FileText, Percent } from "lucide-react";
+import {
+	Calculator,
+	CornerDownRight,
+	FileText,
+	Percent,
+	Scale,
+} from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { Comb, pageClass, Sheet } from "#/components/box";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
@@ -7,7 +13,7 @@ import { messages } from "#/lib/messages";
 import { type Child, type Crumb, formatCode } from "#/lib/tariff";
 import { cn } from "#/lib/utils";
 
-export type TariffTab = "detail" | "rates" | "calculation";
+export type TariffTab = "detail" | "rates" | "calculation" | "btb";
 
 /** The layout shared by the tariff pages: breadcrumb, header band, child list. */
 export function TariffPage({
@@ -24,6 +30,7 @@ export function TariffPage({
 	rates,
 	calculator,
 	initialTab = "detail",
+	btb,
 }: {
 	edition: number;
 	/** Omitted on the home page, which has nothing above it. */
@@ -44,6 +51,8 @@ export function TariffPage({
 	rates?: ReactNode;
 	calculator?: ReactNode;
 	initialTab?: TariffTab;
+	/** PROTOTYPE: a fourth tab for the BTBs. */
+	btb?: { count: number; panel: ReactNode };
 }) {
 	const tabbed = rates !== undefined && calculator !== undefined;
 	const list = noList ? null : (
@@ -91,6 +100,7 @@ export function TariffPage({
 						detail={list}
 						rates={rates}
 						calculator={calculator}
+						btb={btb}
 					/>
 				) : (
 					list
@@ -117,8 +127,10 @@ function TariffTabs({
 	detail,
 	rates,
 	calculator,
+	btb,
 }: {
 	initial: TariffTab;
+	btb?: { count: number; panel: ReactNode };
 	/** The sub-items; a leaf GTİP has none, and then no tab. */
 	detail: ReactNode;
 	rates: ReactNode;
@@ -155,12 +167,19 @@ function TariffTabs({
 					<Calculator aria-hidden="true" />
 					{messages.tariff.tabs.calculation}
 				</TabsTrigger>
+				{btb && (
+					<TabsTrigger value="btb" className={cn(tabClass, copyTab.blue)}>
+						<Scale aria-hidden="true" />
+						BTB ({btb.count})
+					</TabsTrigger>
+				)}
 			</TabsList>
 			{(
 				[
 					["detail", detail],
 					["rates", rates],
 					["calculation", calculator],
+					["btb", btb?.panel],
 				] as const
 			).map(([value, content]) =>
 				content ? (
