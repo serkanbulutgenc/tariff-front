@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useState } from "react";
+import { pageNarrowClass, Sheet } from "#/components/box";
 import { MissingBanner, SavedRecordRow } from "#/components/saved-records";
 import { Button } from "#/components/ui/button";
 import { membershipQuery } from "#/lib/membership";
@@ -34,17 +35,18 @@ function RecentPage() {
 	const { sayfa = 1 } = Route.useSearch();
 
 	return (
-		<main className="mx-auto max-w-3xl px-4 py-6 sm:p-8">
-			<h1 className="text-2xl font-bold">{messages.recent.heading}</h1>
-			{session?.status === "authenticated" ? (
-				<MemberRecents email={session.email} page={sayfa} />
-			) : roleOf(session?.status) === "visitor" ? (
-				<VisitorRecents />
-			) : session ? (
-				<p className="mt-4" role="alert">
-					{messages.recent.unavailable}
-				</p>
-			) : null}
+		<main className={pageNarrowClass}>
+			<Sheet id="page-heading" label={messages.recent.heading} as="h1">
+				{session?.status === "authenticated" ? (
+					<MemberRecents email={session.email} page={sayfa} />
+				) : roleOf(session?.status) === "visitor" ? (
+					<VisitorRecents />
+				) : session ? (
+					<p className="mt-4" role="alert">
+						{messages.recent.unavailable}
+					</p>
+				) : null}
+			</Sheet>
 		</main>
 	);
 }

@@ -1,13 +1,15 @@
+import { useForm } from "@tanstack/react-form";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { type FormEvent, useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
+import { pageFormClass, Sheet } from "#/components/box";
+import { formProps, TextField } from "#/components/form-field";
 import { Problems, problems } from "#/components/problems";
 import { TotpForm } from "#/components/totp-form";
 import { Button } from "#/components/ui/button";
-import { Input } from "#/components/ui/input";
-import { Label } from "#/components/ui/label";
 import type { AuthResult } from "#/lib/auth";
 import { messages } from "#/lib/messages";
 import { browserAuth, useSession } from "#/lib/session";
+import { code, email, newPassword, on, required } from "#/lib/validators";
 
 type Mode = "login" | "signup";
 
@@ -37,22 +39,23 @@ export function AuthPage({ mode }: { mode: Mode }) {
 				: messages.auth[mode];
 
 	return (
-		<main className="mx-auto max-w-sm px-4 py-6 sm:p-8">
-			<h1 className="text-2xl font-bold">{heading}</h1>
-			{session?.status === "authenticated" ? (
-				<p className="mt-4">
-					{messages.auth.loggedIn}{" "}
-					<Link to="/" className="underline">
-						{messages.tariff.home}
-					</Link>
-				</p>
-			) : session?.status === "verify" ? (
-				<CodeForm setSession={setSession} />
-			) : session?.status === "totp" ? (
-				<TotpForm setSession={setSession} />
-			) : (
-				<CredentialsForm mode={mode} setSession={setSession} />
-			)}
+		<main className={pageFormClass}>
+			<Sheet id="auth-heading" label={heading} as="h1">
+				{session?.status === "authenticated" ? (
+					<p className="mt-4">
+						{messages.auth.loggedIn}{" "}
+						<Link to="/" className="underline">
+							{messages.tariff.home}
+						</Link>
+					</p>
+				) : session?.status === "verify" ? (
+					<CodeForm setSession={setSession} />
+				) : session?.status === "totp" ? (
+					<TotpForm setSession={setSession} />
+				) : (
+					<CredentialsForm mode={mode} setSession={setSession} />
+				)}
+			</Sheet>
 		</main>
 	);
 }
@@ -63,76 +66,74 @@ function CredentialsForm({ mode, setSession }: { mode: Mode } & SessionSetter) {
 	const [errors, setErrors] = useState<string[]>([]);
 	const { busy, run } = useRequest();
 	const navigate = useNavigate();
-	const id = useId();
-
-	function submit(event: FormEvent<HTMLFormElement>) {
-		event.preventDefault();
-		const form = new FormData(event.currentTarget);
-		const credentials = {
-			email: String(form.get("email")),
-			password: String(form.get("password")),
-		};
-		setErrors([]);
-		run(async () => {
-			const result = await browserAuth()[mode](credentials);
-			setErrors(problems(result));
-			if (["verify", "totp", "authenticated"].includes(result.status)) {
-				setSession(result);
-			}
-			if (result.status === "authenticated") await navigate({ to: "/" });
-		});
-	}
+	const form = useForm({
+		defaultValues: { email: "", password: "" },
+		onSubmit: ({ value }) => {
+			setErrors([]);
+			return run(async () => {
+				const result = await browserAuth()[mode]({
+					email: value.email.trim(),
+					password: value.password,
+				});
+				setErrors(problems(result));
+				if (["verify", "totp", "authenticated"].includes(result.status)) {
+					setSession(result);
+				}
+				if (result.status === "authenticated") await navigate({ to: "/" });
+			});
+		},
+	});
 
 	return (
 		// "post", so that a password never lands in a URL.
-		<form method="post" onSubmit={submit} className="mt-4 flex flex-col gap-2">
-			<Label htmlFor={`${id}-email`}>{messages.auth.email}</Label>
-			<Input
-				id={`${id}-email`}
-				name="email"
-				type="email"
-				autoComplete="email"
-				required
-			/>
-			<Label htmlFor={`${id}-password`}>{messages.auth.password}</Label>
-			<Input
-				id={`${id}-password`}
+		<form {...formProps(form)} className="flex flex-col gap-4">
+			<form.Field name="email" validators={on(email)}>
+				{(field) => (
+					<TextField
+						field={field}
+						label={messages.auth.email}
+						type="email"
+						autoComplete="email"
+					/>
+				)}
+			</form.Field>
+			<form.Field
 				name="password"
-				type="password"
-				autoComplete={mode === "login" ? "current-password" : "new-password"}
-				aria-describedby={mode === "signup" ? `${id}-hint` : undefined}
-				required
-			/>
-			{mode === "signup" && (
-				<p id={`${id}-hint`} className="text-sm text-muted-foreground">
-					{messages.auth.passwordHint}
-				</p>
-			)}
+				validators={on(mode === "signup" ? newPassword : required)}
+			>
+				{(field) => (
+					<TextField
+						field={field}
+						label={messages.auth.password}
+						type="password"
+						autoComplete={
+							mode === "login" ? "current-password" : "new-password"
+						}
+						hint={mode === "signup" ? messages.auth.passwordHint : undefined}
+					/>
+				)}
+			</form.Field>
 			<Problems list={errors} />
 			<Button type="submit" disabled={busy}>
 				{messages.auth[mode]}
 			</Button>
-			{mode === "login" && (
-				<p className="text-sm">
+			<div className="flex flex-col gap-2 text-center text-sm">
+				{mode === "login" && (
 					<Link to="/parola-sifirla" className="underline">
 						{messages.account.forgot}
 					</Link>
-				</p>
-			)}
-			<p className="text-sm">
+				)}
 				<Link to={mode === "login" ? "/kayit" : "/giris"} className="underline">
 					{mode === "login"
 						? messages.auth.noAccount
 						: messages.auth.haveAccount}
 				</Link>
-			</p>
-			{mode === "signup" && (
-				<p className="text-sm">
+				{mode === "signup" && (
 					<Link to="/gizlilik" className="underline">
 						{messages.privacy.title}
 					</Link>
-				</p>
-			)}
+				)}
+			</div>
 		</form>
 	);
 }
@@ -142,29 +143,28 @@ function CodeForm({ setSession }: SessionSetter) {
 	const [notice, setNotice] = useState("");
 	const { busy, run } = useRequest();
 	const navigate = useNavigate();
-	const id = useId();
-
-	function submit(event: FormEvent<HTMLFormElement>) {
-		event.preventDefault();
-		const code = String(new FormData(event.currentTarget).get("code")).trim();
-		setErrors([]);
-		setNotice("");
-		run(async () => {
-			const auth = browserAuth();
-			const result = await auth.verify(code);
-			if (result.status === "authenticated") {
-				setSession(result);
-				await navigate({ to: "/" });
-				return;
-			}
-			// Three wrong tries, or 15 minutes, void the code.
-			const voided =
-				result.status === "gone" ||
-				(result.status === "invalid" &&
-					(await auth.session()).status === "anonymous");
-			setErrors(voided ? [messages.auth.codeVoid] : problems(result));
-		});
-	}
+	const form = useForm({
+		defaultValues: { code: "" },
+		onSubmit: ({ value }) => {
+			setErrors([]);
+			setNotice("");
+			return run(async () => {
+				const auth = browserAuth();
+				const result = await auth.verify(value.code.trim());
+				if (result.status === "authenticated") {
+					setSession(result);
+					await navigate({ to: "/" });
+					return;
+				}
+				// Three wrong tries, or 15 minutes, void the code.
+				const voided =
+					result.status === "gone" ||
+					(result.status === "invalid" &&
+						(await auth.session()).status === "anonymous");
+				setErrors(voided ? [messages.auth.codeVoid] : problems(result));
+			});
+		},
+	});
 
 	function resend() {
 		setErrors([]);
@@ -186,17 +186,18 @@ function CodeForm({ setSession }: SessionSetter) {
 	}
 
 	return (
-		<form method="post" onSubmit={submit} className="mt-4 flex flex-col gap-2">
+		<form {...formProps(form)} className="flex flex-col gap-4">
 			<p className="text-sm">{messages.auth.codeSent}</p>
-			<Label htmlFor={id}>{messages.auth.code}</Label>
-			<Input
-				id={id}
-				name="code"
-				inputMode="numeric"
-				autoComplete="one-time-code"
-				pattern="\s*[0-9]{6}\s*"
-				required
-			/>
+			<form.Field name="code" validators={on(code)}>
+				{(field) => (
+					<TextField
+						field={field}
+						label={messages.auth.code}
+						inputMode="numeric"
+						autoComplete="one-time-code"
+					/>
+				)}
+			</form.Field>
 			<Problems list={errors} />
 			<output className="text-sm">{notice}</output>
 			<Button type="submit" disabled={busy}>

@@ -1,17 +1,26 @@
+import { useForm } from "@tanstack/react-form";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { type FormEvent, useId, useState } from "react";
+import { useId, useState } from "react";
 import { useRequest } from "#/components/auth-page";
+import { pageAccountClass, Sheet } from "#/components/box";
+import { formProps, TextField } from "#/components/form-field";
 import { Problems, problems } from "#/components/problems";
 import { Button } from "#/components/ui/button";
-import { Input } from "#/components/ui/input";
-import { Label } from "#/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
 import { accountClient } from "#/lib/account";
 import type { MeResult } from "#/lib/me";
 import { messages } from "#/lib/messages";
 import { browserAuth, useSession } from "#/lib/session";
+import {
+	code,
+	email as emailCheck,
+	newPassword,
+	on,
+	required,
+} from "#/lib/validators";
 
-/** The Üye's own page: password, e-mail address, their data, deletion. */
+/** The Üye's own page: e-mail, password, their data, deletion; one tab each. */
 export function AccountPage() {
 	const { session, setSession } = useSession();
 	const queryClient = useQueryClient();
@@ -25,14 +34,41 @@ export function AccountPage() {
 	}
 
 	return (
-		<main className="mx-auto max-w-sm px-4 py-6 sm:p-8">
-			<h1 className="text-2xl font-bold">{messages.account.heading}</h1>
+		<main className={pageAccountClass}>
+			<h1 className="text-3xl font-extrabold">{messages.account.heading}</h1>
 			{session?.status === "authenticated" ? (
 				<>
-					<PasswordSection setSession={setSession} />
-					<EmailSection email={session.email} setSession={setSession} />
-					<ExportSection setSession={setSession} />
-					<DeleteSection setSession={setSession} onDeleted={onDeleted} />
+					<p className="mt-1 text-sm break-all text-muted-foreground">
+						{session.email}
+					</p>
+					<Tabs defaultValue="password" className="mt-6 gap-4">
+						<TabsList className="w-full">
+							<TabsTrigger value="password" className="flex-1">
+								{messages.account.tabs.password}
+							</TabsTrigger>
+							<TabsTrigger value="email" className="flex-1">
+								{messages.account.tabs.email}
+							</TabsTrigger>
+							<TabsTrigger value="data" className="flex-1">
+								{messages.account.tabs.data}
+							</TabsTrigger>
+							<TabsTrigger value="delete" className="flex-1 text-destructive">
+								{messages.account.tabs.delete}
+							</TabsTrigger>
+						</TabsList>
+						<TabsContent value="password">
+							<PasswordSection setSession={setSession} />
+						</TabsContent>
+						<TabsContent value="email">
+							<EmailSection email={session.email} setSession={setSession} />
+						</TabsContent>
+						<TabsContent value="data">
+							<ExportSection setSession={setSession} />
+						</TabsContent>
+						<TabsContent value="delete">
+							<DeleteSection setSession={setSession} onDeleted={onDeleted} />
+						</TabsContent>
+					</Tabs>
 				</>
 			) : deleted ? (
 				<output className="mt-4 block">{messages.account.deleted}</output>
@@ -55,68 +91,59 @@ function PasswordSection({ setSession }: SessionSetter) {
 	const [notice, setNotice] = useState("");
 	const { busy, run } = useRequest();
 	const id = useId();
-
-	function submit(event: FormEvent<HTMLFormElement>) {
-		event.preventDefault();
-		const element = event.currentTarget;
-		const form = new FormData(element);
-		setErrors([]);
-		setNotice("");
-		run(async () => {
-			const result = await browserAuth().changePassword(
-				String(form.get("current")),
-				String(form.get("password")),
-			);
-			setErrors(problems(result));
-			if (result.status === "authenticated") {
-				element.reset();
-				setNotice(messages.account.passwordDone);
-			} else if (result.status === "anonymous") {
-				// This Oturum ended elsewhere.
-				setSession(result);
-			}
-		});
-	}
+	const form = useForm({
+		defaultValues: { current: "", password: "" },
+		onSubmit: ({ value }) => {
+			setErrors([]);
+			setNotice("");
+			return run(async () => {
+				const result = await browserAuth().changePassword(
+					value.current,
+					value.password,
+				);
+				setErrors(problems(result));
+				if (result.status === "authenticated") {
+					form.reset();
+					setNotice(messages.account.passwordDone);
+				} else if (result.status === "anonymous") {
+					// This Oturum ended elsewhere.
+					setSession(result);
+				}
+			});
+		},
+	});
 
 	return (
-		<section aria-labelledby={`${id}-heading`} className="mt-6">
-			<h2 id={`${id}-heading`} className="text-lg font-semibold">
-				{messages.account.passwordHeading}
-			</h2>
-			<form
-				method="post"
-				onSubmit={submit}
-				className="mt-2 flex flex-col gap-2"
-			>
-				<Label htmlFor={`${id}-current`}>
-					{messages.account.currentPassword}
-				</Label>
-				<Input
-					id={`${id}-current`}
-					name="current"
-					type="password"
-					autoComplete="current-password"
-					required
-				/>
-				<Label htmlFor={`${id}-new`}>{messages.account.newPassword}</Label>
-				<Input
-					id={`${id}-new`}
-					name="password"
-					type="password"
-					autoComplete="new-password"
-					aria-describedby={`${id}-hint`}
-					required
-				/>
-				<p id={`${id}-hint`} className="text-sm text-muted-foreground">
-					{messages.auth.passwordHint}
-				</p>
+		<Sheet id={`${id}-heading`} label={messages.account.passwordHeading}>
+			<form {...formProps(form)} className="flex flex-col gap-4">
+				<form.Field name="current" validators={on(required)}>
+					{(field) => (
+						<TextField
+							field={field}
+							label={messages.account.currentPassword}
+							type="password"
+							autoComplete="current-password"
+						/>
+					)}
+				</form.Field>
+				<form.Field name="password" validators={on(newPassword)}>
+					{(field) => (
+						<TextField
+							field={field}
+							label={messages.account.newPassword}
+							type="password"
+							autoComplete="new-password"
+							hint={messages.auth.passwordHint}
+						/>
+					)}
+				</form.Field>
 				<Problems list={errors} />
 				<output className="text-sm">{notice}</output>
 				<Button type="submit" disabled={busy}>
 					{messages.account.setPassword}
 				</Button>
 			</form>
-		</section>
+		</Sheet>
 	);
 }
 
@@ -138,10 +165,7 @@ function EmailSection({
 		queryClient.setQueryData(key, next);
 
 	return (
-		<section aria-labelledby={`${id}-heading`} className="mt-8">
-			<h2 id={`${id}-heading`} className="text-lg font-semibold">
-				{messages.account.emailHeading}
-			</h2>
+		<Sheet id={`${id}-heading`} label={messages.account.emailHeading}>
 			<p className="mt-2 text-sm break-all">
 				{messages.account.currentEmail}: {email}
 			</p>
@@ -163,50 +187,48 @@ function EmailSection({
 					}}
 				/>
 			)}
-		</section>
+		</Sheet>
 	);
 }
 
 function EmailForm({ onSent }: { onSent: (email: string) => void }) {
 	const [errors, setErrors] = useState<string[]>([]);
 	const { busy, run } = useRequest();
-	const id = useId();
-
-	function submit(event: FormEvent<HTMLFormElement>) {
-		event.preventDefault();
-		const form = new FormData(event.currentTarget);
-		const email = String(form.get("email")).trim().toLowerCase();
-		setErrors([]);
-		run(async () => {
-			const result = await browserAuth().changeEmail(
-				email,
-				String(form.get("password")),
-			);
-			setErrors(problems(result));
-			if (result.status === "verify") onSent(email);
-		});
-	}
+	const form = useForm({
+		defaultValues: { email: "", password: "" },
+		onSubmit: ({ value }) => {
+			setErrors([]);
+			const address = value.email.trim().toLowerCase();
+			return run(async () => {
+				const result = await browserAuth().changeEmail(address, value.password);
+				setErrors(problems(result));
+				if (result.status === "verify") onSent(address);
+			});
+		},
+	});
 
 	return (
-		<form method="post" onSubmit={submit} className="mt-2 flex flex-col gap-2">
-			<Label htmlFor={`${id}-email`}>{messages.account.newEmail}</Label>
-			<Input
-				id={`${id}-email`}
-				name="email"
-				type="email"
-				autoComplete="email"
-				required
-			/>
-			<Label htmlFor={`${id}-password`}>
-				{messages.account.currentPassword}
-			</Label>
-			<Input
-				id={`${id}-password`}
-				name="password"
-				type="password"
-				autoComplete="current-password"
-				required
-			/>
+		<form {...formProps(form)} className="flex flex-col gap-4">
+			<form.Field name="email" validators={on(emailCheck)}>
+				{(field) => (
+					<TextField
+						field={field}
+						label={messages.account.newEmail}
+						type="email"
+						autoComplete="email"
+					/>
+				)}
+			</form.Field>
+			<form.Field name="password" validators={on(required)}>
+				{(field) => (
+					<TextField
+						field={field}
+						label={messages.account.currentPassword}
+						type="password"
+						autoComplete="current-password"
+					/>
+				)}
+			</form.Field>
 			<Problems list={errors} />
 			<Button type="submit" disabled={busy}>
 				{messages.account.changeEmail}
@@ -228,28 +250,27 @@ function EmailCodeForm({
 	const [notice, setNotice] = useState("");
 	const [voided, setVoided] = useState(false);
 	const { busy, run } = useRequest();
-	const id = useId();
-
-	function submit(event: FormEvent<HTMLFormElement>) {
-		event.preventDefault();
-		const code = String(new FormData(event.currentTarget).get("code")).trim();
-		setErrors([]);
-		setNotice("");
-		run(async () => {
-			const auth = browserAuth();
-			const result = await auth.verify(code);
-			if (result.status === "authenticated") {
-				onDone(result);
-				return;
-			}
-			// Three wrong tries, or 15 minutes, void the code.
-			const gone =
-				result.status === "gone" ||
-				(result.status === "invalid" && (await auth.pendingEmail()) === null);
-			setVoided(gone);
-			setErrors(gone ? [messages.account.emailVoid] : problems(result));
-		});
-	}
+	const form = useForm({
+		defaultValues: { code: "" },
+		onSubmit: ({ value }) => {
+			setErrors([]);
+			setNotice("");
+			return run(async () => {
+				const auth = browserAuth();
+				const result = await auth.verify(value.code.trim());
+				if (result.status === "authenticated") {
+					onDone(result);
+					return;
+				}
+				// Three wrong tries, or 15 minutes, void the code.
+				const gone =
+					result.status === "gone" ||
+					(result.status === "invalid" && (await auth.pendingEmail()) === null);
+				setVoided(gone);
+				setErrors(gone ? [messages.account.emailVoid] : problems(result));
+			});
+		},
+	});
 
 	function resend() {
 		setErrors([]);
@@ -274,19 +295,20 @@ function EmailCodeForm({
 	}
 
 	return (
-		<form method="post" onSubmit={submit} className="mt-2 flex flex-col gap-2">
+		<form {...formProps(form)} className="flex flex-col gap-4">
 			<p className="text-sm break-all">
 				{pending} {messages.account.emailCodeSent}
 			</p>
-			<Label htmlFor={id}>{messages.auth.code}</Label>
-			<Input
-				id={id}
-				name="code"
-				inputMode="numeric"
-				autoComplete="one-time-code"
-				pattern="\s*[0-9]{6}\s*"
-				required
-			/>
+			<form.Field name="code" validators={on(code)}>
+				{(field) => (
+					<TextField
+						field={field}
+						label={messages.auth.code}
+						inputMode="numeric"
+						autoComplete="one-time-code"
+					/>
+				)}
+			</form.Field>
 			<Problems list={errors} />
 			<output className="text-sm">{notice}</output>
 			<Button type="submit" disabled={busy}>
@@ -324,39 +346,41 @@ function ConfirmForm<T>({
 } & SessionSetter) {
 	const [errors, setErrors] = useState<string[]>([]);
 	const { busy, run } = useRequest();
-	const id = useId();
-
-	function submit(event: FormEvent<HTMLFormElement>) {
-		event.preventDefault();
-		const element = event.currentTarget;
-		const password = String(new FormData(element).get("password"));
-		setErrors([]);
-		run(async () => {
-			const result = await send(password);
-			if (result.status === "ok") {
-				element.reset();
-				onDone(result.data);
-			} else if (result.status === "anonymous") {
-				// This Oturum ended elsewhere.
-				setSession(result);
-			} else {
-				setErrors([
-					result.status === "error" ? messages.account.failed : result.message,
-				]);
-			}
-		});
-	}
+	const form = useForm({
+		defaultValues: { password: "" },
+		onSubmit: ({ value }) => {
+			setErrors([]);
+			return run(async () => {
+				const result = await send(value.password);
+				if (result.status === "ok") {
+					form.reset();
+					onDone(result.data);
+				} else if (result.status === "anonymous") {
+					// This Oturum ended elsewhere.
+					setSession(result);
+				} else {
+					setErrors([
+						result.status === "error"
+							? messages.account.failed
+							: result.message,
+					]);
+				}
+			});
+		},
+	});
 
 	return (
-		<form method="post" onSubmit={submit} className="mt-2 flex flex-col gap-2">
-			<Label htmlFor={id}>{messages.account.currentPassword}</Label>
-			<Input
-				id={id}
-				name="password"
-				type="password"
-				autoComplete="current-password"
-				required
-			/>
+		<form {...formProps(form)} className="mt-4 flex flex-col gap-4">
+			<form.Field name="password" validators={on(required)}>
+				{(field) => (
+					<TextField
+						field={field}
+						label={messages.account.currentPassword}
+						type="password"
+						autoComplete="current-password"
+					/>
+				)}
+			</form.Field>
 			<Problems list={errors} />
 			<Button type="submit" variant={variant} disabled={busy}>
 				{button}
@@ -383,10 +407,7 @@ function ExportSection({ setSession }: SessionSetter) {
 	const id = useId();
 
 	return (
-		<section aria-labelledby={`${id}-heading`} className="mt-8">
-			<h2 id={`${id}-heading`} className="text-lg font-semibold">
-				{messages.account.exportHeading}
-			</h2>
+		<Sheet id={`${id}-heading`} label={messages.account.exportHeading}>
 			<p className="mt-2 text-sm">{messages.account.exportHint}</p>
 			<ConfirmForm
 				button={messages.account.download}
@@ -401,7 +422,7 @@ function ExportSection({ setSession }: SessionSetter) {
 				}}
 			/>
 			<output className="text-sm">{notice}</output>
-		</section>
+		</Sheet>
 	);
 }
 
@@ -412,10 +433,11 @@ function DeleteSection({
 	const id = useId();
 
 	return (
-		<section aria-labelledby={`${id}-heading`} className="mt-8">
-			<h2 id={`${id}-heading`} className="text-lg font-semibold">
-				{messages.account.deleteHeading}
-			</h2>
+		<Sheet
+			id={`${id}-heading`}
+			label={messages.account.deleteHeading}
+			copy="pink"
+		>
 			<p className="mt-2 text-sm">{messages.account.deleteWarning}</p>
 			<ConfirmForm
 				button={messages.account.delete}
@@ -424,6 +446,6 @@ function DeleteSection({
 				send={(password) => browserAccount().remove(password)}
 				onDone={onDeleted}
 			/>
-		</section>
+		</Sheet>
 	);
 }

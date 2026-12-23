@@ -25,12 +25,7 @@ import {
 	nodeTitle,
 	pageHead,
 } from "#/lib/seo";
-import {
-	breadcrumbOf,
-	formatCode,
-	fullDefinition,
-	normalizeCode,
-} from "#/lib/tariff";
+import { breadcrumbOf, fullDefinition, normalizeCode } from "#/lib/tariff";
 
 export const Route = createFileRoute("/tarife/$kod")({
 	validateSearch: parseCalculatorSearch,
@@ -88,6 +83,7 @@ export const Route = createFileRoute("/tarife/$kod")({
 function NodePage() {
 	const { kod } = Route.useParams();
 	const { data } = useSuspenseQuery(nodeQuery(kod));
+	const search = Route.useSearch();
 	const { data: enabled } = useQuery(yaziEnabledQuery());
 	const { data: yazilar } = useQuery({
 		...publicYaziForCodeQuery(kod),
@@ -98,28 +94,29 @@ function NodePage() {
 		<TariffPage
 			edition={data.edition}
 			crumbs={breadcrumbOf(data.ancestors)}
-			name={
-				<>
-					<span className="font-mono">{formatCode(data.code)}</span> {data.name}
-				</>
-			}
+			code={data.code}
+			name={data.name}
 			actions={
 				<>
 					<RecordVisit code={data.code} name={data.name} />
-					<FavoriteButton code={data.code} />
-					<ListButton code={data.code} />
+					<div className="mt-3 flex flex-wrap items-start gap-2">
+						<FavoriteButton code={data.code} />
+						<ListButton code={data.code} />
+					</div>
 				</>
 			}
 			definition={fullDefinition(data.ancestors, data.name)}
 			listLabel={messages.tariff.children}
+			noList={data.children.length === 0}
+			rates={data.rates ? <RatesPanel rates={data.rates} /> : undefined}
+			calculator={
+				data.rates ? (
+					<CalculatorPanel code={data.code} rates={data.rates} />
+				) : undefined
+			}
+			initialTab={isCalculatorVariant(search) ? "calculation" : "detail"}
 			after={
-				<>
-					{data.rates && <Gtip code={data.code} rates={data.rates} />}
-					<YaziSection
-						heading={messages.yazilar.related}
-						items={yazilar ?? []}
-					/>
-				</>
+				<YaziSection heading={messages.yazilar.related} items={yazilar ?? []} />
 			}
 		>
 			<ChildList rows={data.children} />
@@ -127,14 +124,13 @@ function NodePage() {
 	);
 }
 
-function Gtip({ code, rates }: { code: string; rates: Rate[] }) {
+function RatesPanel({ rates }: { rates: Rate[] }) {
+	const { data } = useSuspenseQuery(metaQuery());
+	return <RatesTable rates={rates} disclaimer={data.disclaimer} />;
+}
+
+function CalculatorPanel({ code, rates }: { code: string; rates: Rate[] }) {
 	const { data } = useSuspenseQuery(metaQuery());
 	const search = Route.useSearch();
-
-	return (
-		<>
-			<RatesTable rates={rates} disclaimer={data.disclaimer} />
-			<Calculator code={code} rates={rates} meta={data} search={search} />
-		</>
-	);
+	return <Calculator code={code} rates={rates} meta={data} search={search} />;
 }

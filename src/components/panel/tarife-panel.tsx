@@ -6,6 +6,7 @@ import {
 	useTable,
 } from "@tanstack/react-table";
 import { type ReactNode, useId, useState } from "react";
+import { type Copy, Sheet } from "#/components/box";
 import { PublishDialog } from "#/components/panel/yayin-dialog";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
@@ -59,12 +60,20 @@ function Problem({ error }: { error: Error | null }) {
 	) : null;
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({
+	title,
+	copy,
+	children,
+}: {
+	title: string;
+	copy?: Copy;
+	children: ReactNode;
+}) {
+	const id = useId();
 	return (
-		<section className="mt-8">
-			<h2 className="text-xl font-semibold">{title}</h2>
+		<Sheet id={id} label={title} copy={copy} className="mt-6">
 			{children}
-		</section>
+		</Sheet>
 	);
 }
 
@@ -74,7 +83,7 @@ export function TarifePanel() {
 
 	return (
 		<>
-			<h1 className="text-2xl font-bold">{t.heading}</h1>
+			<h1 className="text-2xl font-extrabold">{t.heading}</h1>
 			{error && (
 				<p role="alert" className="mt-4">
 					{error.message}{" "}
@@ -82,6 +91,11 @@ export function TarifePanel() {
 						{messages.error.retry}
 					</button>
 				</p>
+			)}
+			{data?.jobs.some(isActive) && (
+				<output className="mt-4 block max-w-[70ch] rounded-md border border-border bg-copy-pink p-3 text-sm">
+					{t.busyNote}
+				</output>
 			)}
 			{data && (
 				<>
@@ -222,7 +236,17 @@ function Uploads({ uploads, jobs }: { uploads: Upload[]; jobs: TarifeJob[] }) {
 		}),
 		uploadHelper.accessor("created_at", {
 			header: t.uploadedAt,
-			cell: ({ getValue }) => date(getValue()),
+			cell: ({ row }) => (
+				<>
+					{date(row.original.created_at)}
+					<span className="mt-1 block text-xs text-muted-foreground md:hidden">
+						{FILES.map(
+							(kind) =>
+								`${t.fileLabels[kind].split(" (")[0]}: ${formatSize(row.original[`${kind}_size`])}`,
+						).join(" · ")}
+					</span>
+				</>
+			),
 		}),
 		...FILES.map((kind) =>
 			uploadHelper.accessor(`${kind}_size`, {
@@ -270,7 +294,10 @@ function Uploads({ uploads, jobs }: { uploads: Upload[]; jobs: TarifeJob[] }) {
 							{table.getHeaderGroups().map((group) => (
 								<TableRow key={group.id}>
 									{group.headers.map((header) => (
-										<TableHead key={header.id}>
+										<TableHead
+											key={header.id}
+											className={wide(wideOnlyUploads, header.column.id)}
+										>
 											<table.FlexRender header={header} />
 										</TableHead>
 									))}
@@ -281,7 +308,10 @@ function Uploads({ uploads, jobs }: { uploads: Upload[]; jobs: TarifeJob[] }) {
 							{table.getRowModel().rows.map((row) => (
 								<TableRow key={row.id}>
 									{row.getAllCells().map((cell) => (
-										<TableCell key={cell.id}>
+										<TableCell
+											key={cell.id}
+											className={wide(wideOnlyUploads, cell.column.id)}
+										>
 											<table.FlexRender cell={cell} />
 										</TableCell>
 									))}
@@ -327,7 +357,7 @@ function RunForm({ data }: { data: Overview }) {
 	});
 
 	return (
-		<Section title={t.runHeading}>
+		<Section title={t.runHeading} copy="green">
 			<p className="mt-2 max-w-2xl text-sm">{t.runHint}</p>
 			<form
 				method="post"
@@ -430,6 +460,20 @@ function RunForm({ data }: { data: Overview }) {
 	);
 }
 
+/** A job's state at a glance: waiting is plain, running is filled, done is green, failed is red. */
+const stateClass: Record<TarifeJob["state"], string> = {
+	queued: "border-input bg-card text-foreground",
+	running: "border-transparent bg-primary text-primary-foreground",
+	succeeded: "border-transparent bg-copy-green text-foreground",
+	failed: "border-destructive bg-card font-semibold text-destructive",
+};
+
+/** The columns that fit only a wide screen; a phone shows them under the first column. */
+const wideOnlyJobs = new Set(["id", "created_at"]);
+const wideOnlyUploads = new Set(["tree_size", "rates_size", "groups_size"]);
+const wide = (set: Set<string>, id: string) =>
+	set.has(id) ? "hidden md:table-cell" : undefined;
+
 const jobFeatures = tableFeatures({});
 const jobHelper = createColumnHelper<typeof jobFeatures, TarifeJob>();
 
@@ -448,20 +492,25 @@ function Jobs({ jobs }: { jobs: TarifeJob[] }) {
 		jobHelper.display({
 			id: "what",
 			header: t.what,
-			cell: ({ row }) =>
-				row.original.kind === "publish" || row.original.kind === "rollback"
-					? `${t.kinds[row.original.kind]} ${row.original.year}`
-					: `${t.kinds[row.original.kind]} ${row.original.year}, ${
-							row.original.dry_run ? t.dryRunKind : t.importKind
-						}`,
+			cell: ({ row }) => (
+				<>
+					<span className="font-mono md:hidden">#{row.original.id} </span>
+					{row.original.kind === "publish" || row.original.kind === "rollback"
+						? `${t.kinds[row.original.kind]} ${row.original.year}`
+						: `${t.kinds[row.original.kind]} ${row.original.year}, ${
+								row.original.dry_run ? t.dryRunKind : t.importKind
+							}`}
+					<span className="mt-1 block text-xs text-muted-foreground md:hidden">
+						{date(row.original.created_at)}
+					</span>
+				</>
+			),
 		}),
 		jobHelper.accessor("state", {
 			header: messages.uyeler.status,
 			cell: ({ row }) => (
 				<span className="flex flex-col gap-1">
-					<Badge
-						variant={row.original.state === "failed" ? "outline" : "secondary"}
-					>
+					<Badge variant="outline" className={stateClass[row.original.state]}>
 						{t.states[row.original.state]}
 					</Badge>
 					{row.original.step && isActive(row.original) && (
@@ -539,7 +588,10 @@ function Jobs({ jobs }: { jobs: TarifeJob[] }) {
 							{table.getHeaderGroups().map((group) => (
 								<TableRow key={group.id}>
 									{group.headers.map((header) => (
-										<TableHead key={header.id}>
+										<TableHead
+											key={header.id}
+											className={wide(wideOnlyJobs, header.column.id)}
+										>
 											<table.FlexRender header={header} />
 										</TableHead>
 									))}
@@ -550,7 +602,10 @@ function Jobs({ jobs }: { jobs: TarifeJob[] }) {
 							{table.getRowModel().rows.map((row) => (
 								<TableRow key={row.id}>
 									{row.getAllCells().map((cell) => (
-										<TableCell key={cell.id}>
+										<TableCell
+											key={cell.id}
+											className={wide(wideOnlyJobs, cell.column.id)}
+										>
 											<table.FlexRender cell={cell} />
 										</TableCell>
 									))}

@@ -1,8 +1,19 @@
 /** Every user-facing UI string lives here. */
 export const messages = {
+	stamp: "Bilgi amaçlıdır",
 	app: {
 		title: "GTİP Tarife Bilgi",
 		skipToContent: "İçeriğe geç",
+	},
+	nav: {
+		main: "Ana gezinti",
+		tarife: "Tarife",
+		about: "Hakkında",
+		menu: "Menü",
+		openMenu: "Menüyü aç",
+		closeMenu: "Menüyü kapat",
+		account: "Hesabım",
+		signedInAs: "Giriş yapılan hesap",
 	},
 	theme: {
 		label: "Tema",
@@ -132,9 +143,31 @@ export const messages = {
 		},
 	},
 	home: {
-		heading: "GTİP Tarife Bilgi Uygulaması",
 		sections: "Bölümler",
 		notPublished: "Tarife verisi henüz yayınlanmadı.",
+		/** The landing page's opening sheet. */
+		lead: "Gümrük tarifesinde kodu bulun, vergi yükünü tahmin edin.",
+		intro:
+			"Bir GTİP koduna ya da eşya adına göre arayın, oranları okuyun ve yaklaşık ithalat vergisini hesaplayın. Koşullu oranlar tahmin edilmez.",
+		searchLabel: "GTİP kodu ya da eşya adı ile ara",
+		stepsLabel: "Nasıl çalışır",
+		steps: {
+			find: "Bul",
+			findText: "Kodu numarasından ya da eşyanın adından bulun.",
+			read: "Oku",
+			readText: "Kodun gümrük vergisi oranlarını listeleriyle görün.",
+			calculate: "Hesapla",
+			calculateText: "Bir sevkiyat için yaklaşık vergi yükünü hesaplayın.",
+		},
+		browse: "Tarifeye göz atın",
+		browseText: "Bölümden fasla, pozisyondan koda tarifenin ağacında gezinin.",
+		browseLink: "Bölümlere git",
+		sectionCount: "Bölüm",
+	},
+	/** The tariff's own index: the sections. */
+	tarifeIndex: {
+		heading: "Tarife Bölümleri",
+		title: "Tarife Bölümleri",
 	},
 	/** The public Yazı pages. */
 	yazilar: {
@@ -160,8 +193,24 @@ export const messages = {
 	panel: {
 		title: "Yönetim",
 		overview: "Genel bakış",
-		welcome: "İçerik ve üye yönetimi burada yer alacak.",
+		summary: "Özet",
+		counts: {
+			yazilar: "Yazı",
+			gazette: "Resmî Gazete önerisi",
+			uyeler: "Üye",
+			edition: "Geçerli Sürüm",
+		},
+		attention: "Dikkat gerekenler",
+		nothingToDo: "Dikkat gerektiren bir şey yok.",
+		draftEditions: "yayınlanmamış Cetvel Sürümü var.",
+		activeJobs: "tarife işi sürüyor.",
+		failedJobs: "tarife işi başarısız oldu.",
+		openYazilar: "Yayında olmayan ya da güncellenmemiş Yazı var.",
+		gazetteWaiting: "Resmî Gazete önerisi bekliyor.",
+		loadFailed: "Özet şu anda yüklenemedi.",
 		backToSite: "Siteye dön",
+		account: "Hesap menüsü",
+		signedInAs: "Giriş yapan",
 		menu: "Yönetim menüsü",
 		menuHint: "Yönetim panelinin bölümleri",
 		toggle: "Menüyü aç ya da kapat",
@@ -199,8 +248,15 @@ export const messages = {
 			footnote: "Dipnot metni",
 		},
 	},
+	files: {
+		choose: "Dosya seç",
+		none: "Dosya seçilmedi",
+	},
 	yazi: {
 		heading: "Yazılar",
+		newLabel: "Yeni Yazı",
+		listLabel: "Yazı listesi",
+		contentLabel: "İçerik",
 		editHeading: "Yazıyı düzenle",
 		newTitle: "Yeni Yazı'nın başlığı",
 		create: "Yazı oluştur",
@@ -287,6 +343,7 @@ export const messages = {
 	},
 	uyeler: {
 		heading: "Üyeler",
+		listLabel: "Üye listesi",
 		searchLabel: "E-posta ile ara",
 		/** Follows how many. */
 		count: "Üye",
@@ -381,6 +438,8 @@ export const messages = {
 			succeeded: "Tamamlandı",
 			failed: "Başarısız",
 		},
+		busyNote:
+			"Bir iş sürerken yayınlama, sürüme dönme, dosya silme ve yeni iş başlatma kapalıdır.",
 		step: "Adım",
 		dump: "Döküm",
 		cancel: "İptal et",
@@ -425,6 +484,7 @@ export const messages = {
 			tooCommon: "Bu parola çok yaygın; başka bir parola seçin.",
 			tooSimilar: "Parola e-posta adresine çok benziyor.",
 			required: "Bu alan zorunludur.",
+			invalidCode: "6 haneli kodu girin.",
 			wrongPassword: "Mevcut parola hatalı.",
 			sameEmail: "Bu adres zaten hesabınızın adresi.",
 			emailTaken: "Bu e-posta adresi kullanılamıyor.",
@@ -499,6 +559,12 @@ export const messages = {
 	},
 	account: {
 		heading: "Hesabım",
+		tabs: {
+			password: "Parola",
+			email: "E-posta",
+			data: "Verilerim",
+			delete: "Hesabı sil",
+		},
 		forgot: "Parolamı unuttum",
 		resetHeading: "Parola sıfırlama",
 		sendCode: "Kod gönder",
@@ -548,6 +614,12 @@ export const messages = {
 		section: "Bölüm",
 		fullDefinition: "Tam tanım",
 		children: "Alt kalemler",
+		tabs: {
+			label: "Kalem bilgileri",
+			detail: "Alt kalemler",
+			rates: "Oranlar",
+			calculation: "Vergi hesabı",
+		},
 	},
 	search: {
 		label: "Tarifede ara",

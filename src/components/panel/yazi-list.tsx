@@ -12,6 +12,7 @@ import {
 	useTable,
 } from "@tanstack/react-table";
 import { useId, useState } from "react";
+import { Sheet } from "#/components/box";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
@@ -41,13 +42,25 @@ const columns = helper.columns([
 	helper.accessor("title", {
 		header: messages.yazi.fields.title,
 		cell: ({ row }) => (
-			<Link
-				to="/yonetim/yazilar/$id"
-				params={{ id: String(row.original.id) }}
-				className="font-medium underline"
-			>
-				{row.original.title}
-			</Link>
+			<>
+				<Link
+					to="/yonetim/yazilar/$id"
+					params={{ id: String(row.original.id) }}
+					className="font-medium underline"
+				>
+					{row.original.title}
+				</Link>
+				<span className="mt-1 block text-xs text-muted-foreground md:hidden">
+					{row.original.gazette_date && (
+						<>
+							{messages.yazi.gazetteDate}:{" "}
+							{formatDay(row.original.gazette_date)}
+							<br />
+						</>
+					)}
+					{messages.yazi.savedAt}: {formatDate(row.original.saved_at)}
+				</span>
+			</>
 		),
 	}),
 	helper.accessor("published", {
@@ -72,6 +85,15 @@ const columns = helper.columns([
 	}),
 ]);
 const none: YaziSummary[] = [];
+/** The dates that fit only a wide screen; the title and status come first. */
+const wideOnly = new Set([
+	"gazette_date",
+	"published_at",
+	"updated_at",
+	"saved_at",
+]);
+const wideClass = (id: string) =>
+	wideOnly.has(id) ? "hidden md:table-cell" : undefined;
 const sources: [YaziSource | undefined, string][] = [
 	[undefined, messages.yazi.sources.all],
 	["own", messages.yazi.sources.own],
@@ -112,97 +134,111 @@ export function YaziList() {
 
 	return (
 		<>
-			<h1 className="text-2xl font-bold">{messages.yazi.heading}</h1>
-			<NewYazi />
-			<fieldset className="mt-6 flex flex-wrap items-center gap-2">
-				<legend className="sr-only">{messages.yazi.sources.label}</legend>
-				{sources.map(([value, label]) => (
-					<Button
-						key={label}
-						type="button"
-						size="sm"
-						variant={source === value ? "default" : "outline"}
-						aria-pressed={source === value}
-						onClick={() => {
-							setSource(value);
-							setPage(1);
-						}}
-					>
-						{label}
-					</Button>
-				))}
-			</fieldset>
-			{source === "gazette" && (
-				<p className="mt-2 text-sm">{messages.yazi.gazetteHint}</p>
-			)}
-			{error && (
-				<p role="alert" className="mt-4">
-					{error.message}{" "}
-					<button type="button" className="underline" onClick={() => refetch()}>
-						{messages.error.retry}
-					</button>
-				</p>
-			)}
-			{data?.count === 0 && (
-				<p className="mt-6">
-					{source === "gazette"
-						? messages.yazi.gazetteEmpty
-						: messages.yazi.empty}
-				</p>
-			)}
-			{data !== undefined && data.count > 0 && (
-				<div className="mt-6">
-					<Table>
-						<TableHeader>
-							{table.getHeaderGroups().map((group) => (
-								<TableRow key={group.id}>
-									{group.headers.map((header) => (
-										<TableHead key={header.id}>
-											<table.FlexRender header={header} />
-										</TableHead>
-									))}
-								</TableRow>
-							))}
-						</TableHeader>
-						<TableBody>
-							{table.getRowModel().rows.map((row) => (
-								<TableRow key={row.id}>
-									{row.getAllCells().map((cell) => (
-										<TableCell key={cell.id}>
-											<table.FlexRender cell={cell} />
-										</TableCell>
-									))}
-								</TableRow>
-							))}
-						</TableBody>
-					</Table>
-				</div>
-			)}
-			{(pages > 1 || page > 1) && (
-				<div className="mt-4 flex items-center gap-2">
-					<Button
-						type="button"
-						variant="outline"
-						size="sm"
-						disabled={page === 1}
-						onClick={() => setPage(page - 1)}
-					>
-						{messages.yazi.previous}
-					</Button>
-					<span className="text-sm">
-						{page} / {Math.max(pages, 1)}
-					</span>
-					<Button
-						type="button"
-						variant="outline"
-						size="sm"
-						disabled={page >= pages}
-						onClick={() => setPage(page + 1)}
-					>
-						{messages.yazi.next}
-					</Button>
-				</div>
-			)}
+			<h1 className="text-2xl font-extrabold">{messages.yazi.heading}</h1>
+			<Sheet id="yazi-new" label={messages.yazi.newLabel} className="mt-4">
+				<NewYazi />
+			</Sheet>
+			<Sheet id="yazi-list" label={messages.yazi.listLabel} className="mt-6">
+				<fieldset className="flex flex-wrap items-center gap-2">
+					<legend className="sr-only">{messages.yazi.sources.label}</legend>
+					{sources.map(([value, label]) => (
+						<Button
+							key={label}
+							type="button"
+							size="sm"
+							variant={source === value ? "default" : "outline"}
+							aria-pressed={source === value}
+							onClick={() => {
+								setSource(value);
+								setPage(1);
+							}}
+						>
+							{label}
+						</Button>
+					))}
+				</fieldset>
+				{source === "gazette" && (
+					<p className="mt-2 text-sm">{messages.yazi.gazetteHint}</p>
+				)}
+				{error && (
+					<p role="alert" className="mt-4">
+						{error.message}{" "}
+						<button
+							type="button"
+							className="underline"
+							onClick={() => refetch()}
+						>
+							{messages.error.retry}
+						</button>
+					</p>
+				)}
+				{data?.count === 0 && (
+					<p className="mt-6">
+						{source === "gazette"
+							? messages.yazi.gazetteEmpty
+							: messages.yazi.empty}
+					</p>
+				)}
+				{data !== undefined && data.count > 0 && (
+					<div className="mt-6">
+						<Table>
+							<TableHeader>
+								{table.getHeaderGroups().map((group) => (
+									<TableRow key={group.id}>
+										{group.headers.map((header) => (
+											<TableHead
+												key={header.id}
+												className={wideClass(header.column.id)}
+											>
+												<table.FlexRender header={header} />
+											</TableHead>
+										))}
+									</TableRow>
+								))}
+							</TableHeader>
+							<TableBody>
+								{table.getRowModel().rows.map((row) => (
+									<TableRow key={row.id}>
+										{row.getAllCells().map((cell) => (
+											<TableCell
+												key={cell.id}
+												className={wideClass(cell.column.id)}
+											>
+												<table.FlexRender cell={cell} />
+											</TableCell>
+										))}
+									</TableRow>
+								))}
+							</TableBody>
+						</Table>
+					</div>
+				)}
+				{(pages > 1 || page > 1) && (
+					<div className="mt-4 flex items-center gap-2">
+						<Button
+							type="button"
+							variant="outline"
+							size="sm"
+							disabled={page === 1}
+							onClick={() => setPage(page - 1)}
+						>
+							{messages.yazi.previous}
+						</Button>
+						<span className="text-sm">
+							{page} / {Math.max(pages, 1)}
+						</span>
+						<Button
+							type="button"
+							variant="outline"
+							size="sm"
+							disabled={page >= pages}
+							onClick={() => setPage(page + 1)}
+						>
+							{messages.yazi.next}
+						</Button>
+					</div>
+				)}
+			</Sheet>
 		</>
 	);
 }

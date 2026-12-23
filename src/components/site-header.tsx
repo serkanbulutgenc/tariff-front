@@ -1,55 +1,190 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useRouterState } from "@tanstack/react-router";
+import {
+	Info,
+	ListTree,
+	type LucideIcon,
+	Menu,
+	Newspaper,
+	Search,
+	X,
+} from "lucide-react";
+import { useEffect, useState } from "react";
 import { AccountNav } from "#/components/account-nav";
-import { SearchForm } from "#/components/search-form";
+import { ThemeButton } from "#/components/theme-button";
 import { messages } from "#/lib/messages";
 import { yaziEnabledQuery } from "#/lib/public-yazi";
-import { parseSearchParams } from "#/lib/search";
-import { parseTheme, type Theme } from "#/lib/theme";
-import { chooseTheme } from "#/lib/theme-store";
+import type { Theme } from "#/lib/theme";
+import { cn } from "#/lib/utils";
+
+// A bordered pill, which takes Blue Copy when it is the current area.
+const pill =
+	"inline-flex items-center gap-2 rounded-md border border-transparent px-3 py-1.5 text-sm font-semibold hover:border-input aria-[current=page]:border-input aria-[current=page]:bg-copy-blue";
+
+type Item = {
+	key: string;
+	label: string;
+	current: boolean;
+	Icon: LucideIcon;
+};
 
 /** The header of every page. */
 export function SiteHeader({ theme }: { theme: Theme | null }) {
-	// On the search page the box shows what was searched for.
-	const query = useRouterState({
-		select: ({ location }) =>
-			location.pathname === "/ara"
-				? parseSearchParams(location.search).q
-				: undefined,
+	const pathname = useRouterState({
+		select: ({ location }) => location.pathname,
 	});
+	const [open, setOpen] = useState(false);
 
 	// Nothing at all while YAZI_ENABLED is off.
 	const { data: yazilar } = useQuery(yaziEnabledQuery());
 
+	// A new page is a closed menu.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: closes on navigation
+	useEffect(() => setOpen(false), [pathname]);
+
+	// Escape closes the menu while it is open.
+	useEffect(() => {
+		if (!open) return;
+		const close = (event: KeyboardEvent) => {
+			if (event.key === "Escape") setOpen(false);
+		};
+		document.addEventListener("keydown", close);
+		return () => document.removeEventListener("keydown", close);
+	}, [open]);
+
+	const items: Item[] = [
+		{
+			key: "tarife",
+			label: messages.nav.tarife,
+			Icon: ListTree,
+			current:
+				pathname === "/tarife" ||
+				pathname.startsWith("/bolum/") ||
+				pathname.startsWith("/tarife/"),
+		},
+		...(yazilar
+			? [
+					{
+						key: "yazilar",
+						label: messages.yazilar.navLabel,
+						Icon: Newspaper,
+						current: pathname.startsWith("/yazilar"),
+					},
+				]
+			: []),
+		{
+			key: "hakkinda",
+			label: messages.nav.about,
+			Icon: Info,
+			current: pathname === "/hakkinda",
+		},
+	];
+
 	return (
-		<header className="border-b">
-			<div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8">
-				<Link to="/" className="font-semibold">
-					{messages.app.title}
-				</Link>
-				{yazilar && (
-					<Link to="/yazilar" search={{}} className="underline">
-						{messages.yazilar.navLabel}
-					</Link>
-				)}
-				<AccountNav />
-				<label className="flex items-center gap-2 text-sm">
-					{messages.theme.label}
-					<select
-						className="h-9 rounded-md border border-input bg-background px-2"
-						defaultValue={theme ?? "system"}
-						onChange={(event) => chooseTheme(parseTheme(event.target.value))}
+		<header className="border-b border-input bg-card">
+			<div className="mx-auto max-w-6xl px-4 py-3 sm:px-8">
+				<div className="flex items-center gap-x-4 md:gap-x-6">
+					<Link
+						to="/"
+						className="flex shrink-0 items-center gap-2 text-lg font-extrabold"
 					>
-						<option value="system">{messages.theme.system}</option>
-						<option value="light">{messages.theme.light}</option>
-						<option value="dark">{messages.theme.dark}</option>
-					</select>
-				</label>
-				{/* A row of its own, so that it has room on a narrow screen. */}
-				<div className="w-full">
-					<SearchForm defaultValue={query} />
+						<span className="comb text-sm" aria-hidden="true">
+							<span>GT</span>
+							<span>İP</span>
+						</span>
+						{messages.app.title}
+					</Link>
+					<div className="ml-auto flex items-center gap-3">
+						{/* The home page and the search page have a box of their own. */}
+						{pathname !== "/" && pathname !== "/ara" && (
+							<Link
+								to="/ara"
+								aria-label={messages.search.label}
+								className="flex size-9 items-center justify-center rounded-md border border-input outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
+							>
+								<Search aria-hidden="true" className="size-5" />
+							</Link>
+						)}
+						<ThemeButton theme={theme} className="hidden sm:flex" />
+						<AccountNav />
+						<button
+							type="button"
+							className="flex size-9 items-center justify-center rounded-md border border-input outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50 md:hidden"
+							aria-expanded={open}
+							aria-controls="site-menu"
+							aria-label={open ? messages.nav.closeMenu : messages.nav.openMenu}
+							onClick={() => setOpen((value) => !value)}
+						>
+							{open ? (
+								<X aria-hidden="true" className="size-5" />
+							) : (
+								<Menu aria-hidden="true" className="size-5" />
+							)}
+						</button>
+					</div>
+				</div>
+				{/* Under the brand row, centered; a phone has the menu. */}
+				<nav
+					aria-label={messages.nav.main}
+					className="mt-3 hidden justify-center md:flex"
+				>
+					<ul className="flex items-center gap-1">
+						{items.map((item) => (
+							<li key={item.key}>
+								<NavLink item={item} />
+							</li>
+						))}
+					</ul>
+				</nav>
+				{/* The phone menu: the same links, the theme, and a visitor's way in. */}
+				<div
+					id="site-menu"
+					hidden={!open}
+					className={cn("mt-3 border-t border-input pt-3 md:hidden")}
+				>
+					<nav aria-label={messages.nav.main}>
+						<ul className="flex flex-col gap-1">
+							{items.map((item) => (
+								<li key={item.key}>
+									<NavLink item={item} className="flex py-3" />
+								</li>
+							))}
+						</ul>
+					</nav>
+					<div className="mt-3 flex flex-wrap items-center gap-3">
+						<ThemeButton theme={theme} showLabel className="sm:hidden" />
+						<AccountNav placement="menu" />
+					</div>
 				</div>
 			</div>
 		</header>
 	);
+}
+
+function NavLink({ item, className }: { item: Item; className?: string }) {
+	const aria = item.current ? ({ "aria-current": "page" } as const) : {};
+	const common = { className: cn(pill, className), ...aria };
+	switch (item.key) {
+		case "tarife":
+			return (
+				<Link to="/tarife" {...common}>
+					<item.Icon aria-hidden="true" className="size-4" />
+					{item.label}
+				</Link>
+			);
+		case "yazilar":
+			return (
+				<Link to="/yazilar" search={{}} {...common}>
+					<item.Icon aria-hidden="true" className="size-4" />
+					{item.label}
+				</Link>
+			);
+		default:
+			return (
+				<Link to="/hakkinda" {...common}>
+					<item.Icon aria-hidden="true" className="size-4" />
+					{item.label}
+				</Link>
+			);
+	}
 }

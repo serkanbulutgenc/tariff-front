@@ -43,7 +43,7 @@ function GuestStar() {
 	const [invited, setInvited] = useState(false);
 
 	return (
-		<div className="mt-3">
+		<div className="contents">
 			<Button
 				type="button"
 				variant="outline"
@@ -54,7 +54,7 @@ function GuestStar() {
 				<Star aria-hidden="true" />
 				{messages.favorites.add}
 			</Button>
-			<output className="mt-2 block text-sm">
+			<output className={invited ? "mt-2 block w-full text-sm" : "w-full"}>
 				{invited && (
 					<>
 						{messages.favorites.invite}{" "}
@@ -116,7 +116,7 @@ function MemberStar({ code, email }: { code: string; email: string }) {
 	}
 
 	return (
-		<div className="mt-3">
+		<div className="contents">
 			<Button
 				type="button"
 				variant="outline"
@@ -129,7 +129,7 @@ function MemberStar({ code, email }: { code: string; email: string }) {
 				{starred ? messages.favorites.added : messages.favorites.add}
 			</Button>
 			{data?.status === "error" && (
-				<p role="alert" className="mt-2 text-sm">
+				<p role="alert" className="mt-2 w-full text-sm">
 					{messages.favorites.unavailable}{" "}
 					<button type="button" className="underline" onClick={() => refetch()}>
 						{messages.error.retry}
@@ -137,7 +137,7 @@ function MemberStar({ code, email }: { code: string; email: string }) {
 				</p>
 			)}
 			{problem && (
-				<p role="alert" className="mt-2 text-sm font-medium">
+				<p role="alert" className="mt-2 w-full text-sm font-medium">
 					{problem}
 				</p>
 			)}

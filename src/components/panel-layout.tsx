@@ -1,13 +1,31 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link, Outlet, useNavigate } from "@tanstack/react-router";
-import { Database, LayoutDashboard, Newspaper, Users } from "lucide-react";
+import {
+	Link,
+	Outlet,
+	useNavigate,
+	useRouterState,
+} from "@tanstack/react-router";
+import {
+	ArrowLeft,
+	Database,
+	LayoutDashboard,
+	LogOut,
+	Newspaper,
+	Users,
+} from "lucide-react";
 import { useState } from "react";
 import { NotFound } from "#/components/fallbacks";
-import { Button } from "#/components/ui/button";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuLabel,
+	DropdownMenuSeparator,
+	DropdownMenuTrigger,
+} from "#/components/ui/dropdown-menu";
 import {
 	Sidebar,
 	SidebarContent,
-	SidebarFooter,
 	SidebarGroup,
 	SidebarGroupContent,
 	SidebarHeader,
@@ -83,7 +101,10 @@ function Panel({ yonetici }: { yonetici: Yonetici }) {
 							<SidebarGroupContent>
 								<SidebarMenu>
 									<SidebarMenuItem>
-										<SidebarMenuButton asChild>
+										<SidebarMenuButton
+											asChild
+											className="data-[status=active]:bg-sidebar-accent data-[status=active]:font-semibold data-[status=active]:text-sidebar-accent-foreground"
+										>
 											<Link to="/yonetim" activeOptions={{ exact: true }}>
 												<LayoutDashboard aria-hidden="true" />
 												<span>{messages.panel.overview}</span>
@@ -91,7 +112,10 @@ function Panel({ yonetici }: { yonetici: Yonetici }) {
 										</SidebarMenuButton>
 									</SidebarMenuItem>
 									<SidebarMenuItem>
-										<SidebarMenuButton asChild>
+										<SidebarMenuButton
+											asChild
+											className="data-[status=active]:bg-sidebar-accent data-[status=active]:font-semibold data-[status=active]:text-sidebar-accent-foreground"
+										>
 											<Link to="/yonetim/uyeler">
 												<Users aria-hidden="true" />
 												<span>{messages.uyeler.heading}</span>
@@ -99,7 +123,10 @@ function Panel({ yonetici }: { yonetici: Yonetici }) {
 										</SidebarMenuButton>
 									</SidebarMenuItem>
 									<SidebarMenuItem>
-										<SidebarMenuButton asChild>
+										<SidebarMenuButton
+											asChild
+											className="data-[status=active]:bg-sidebar-accent data-[status=active]:font-semibold data-[status=active]:text-sidebar-accent-foreground"
+										>
 											<Link to="/yonetim/yazilar">
 												<Newspaper aria-hidden="true" />
 												<span>{messages.yazi.heading}</span>
@@ -107,7 +134,10 @@ function Panel({ yonetici }: { yonetici: Yonetici }) {
 										</SidebarMenuButton>
 									</SidebarMenuItem>
 									<SidebarMenuItem>
-										<SidebarMenuButton asChild>
+										<SidebarMenuButton
+											asChild
+											className="data-[status=active]:bg-sidebar-accent data-[status=active]:font-semibold data-[status=active]:text-sidebar-accent-foreground"
+										>
 											<Link to="/yonetim/tarife">
 												<Database aria-hidden="true" />
 												<span>{messages.tarife.heading}</span>
@@ -119,26 +149,81 @@ function Panel({ yonetici }: { yonetici: Yonetici }) {
 						</SidebarGroup>
 					</nav>
 				</SidebarContent>
-				<SidebarFooter>
-					<p className="px-2 text-sm break-all">{yonetici.email}</p>
-					<Link to="/" className="px-2 text-sm underline">
-						{messages.panel.backToSite}
-					</Link>
-					<Button type="button" variant="outline" size="sm" onClick={logout}>
-						{messages.auth.logout}
-					</Button>
-					{failed && (
-						<p role="alert" className="px-2 text-sm">
-							{messages.auth.logoutFailed}
-						</p>
-					)}
-				</SidebarFooter>
 			</Sidebar>
-			{/* The page's <main>, which SidebarInset renders. */}
-			<SidebarInset className="min-w-0 p-4 sm:p-8">
-				<SidebarTrigger className="mb-4 self-start" />
-				<Outlet />
-			</SidebarInset>
+			<div className="flex min-w-0 flex-1 flex-col">
+				<PanelHeader email={yonetici.email} onLogout={logout} failed={failed} />
+				{/* The page's <main>, which SidebarInset renders. */}
+				<SidebarInset className="min-w-0 p-4 sm:p-8">
+					<Outlet />
+				</SidebarInset>
+			</div>
 		</SidebarProvider>
+	);
+}
+
+/** The section the Yönetici is in, by its path. */
+function useSectionTitle() {
+	const path = useRouterState({ select: (state) => state.location.pathname });
+	if (path.startsWith("/yonetim/uyeler")) return messages.uyeler.heading;
+	if (path.startsWith("/yonetim/yazilar")) return messages.yazi.heading;
+	if (path.startsWith("/yonetim/tarife")) return messages.tarife.heading;
+	return messages.panel.overview;
+}
+
+/** The panel's top bar: where this is, and the Yönetici's own menu. */
+function PanelHeader({
+	email,
+	onLogout,
+	failed,
+}: {
+	email: string;
+	onLogout: () => void;
+	failed: boolean;
+}) {
+	const section = useSectionTitle();
+
+	return (
+		<header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-input bg-card px-4 sm:px-8">
+			<SidebarTrigger />
+			<p className="min-w-0 flex-1 truncate">
+				<span className="text-muted-foreground">{messages.panel.title}</span>
+				<span aria-hidden="true" className="px-2 text-muted-foreground">
+					/
+				</span>
+				<span className="font-bold">{section}</span>
+			</p>
+			{failed && (
+				<p role="alert" className="text-sm">
+					{messages.auth.logoutFailed}
+				</p>
+			)}
+			<DropdownMenu>
+				<DropdownMenuTrigger
+					className="flex size-9 items-center justify-center rounded-md border border-input bg-copy-blue font-mono text-base font-bold uppercase outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=open]:bg-accent"
+					aria-label={`${messages.panel.account}: ${email}`}
+				>
+					<span aria-hidden="true">{email.slice(0, 1)}</span>
+				</DropdownMenuTrigger>
+				<DropdownMenuContent align="end">
+					<DropdownMenuLabel>
+						<span className="block text-xs text-muted-foreground">
+							{messages.panel.signedInAs}
+						</span>
+						<span className="block font-semibold break-all">{email}</span>
+					</DropdownMenuLabel>
+					<DropdownMenuSeparator />
+					<DropdownMenuItem asChild>
+						<Link to="/">
+							<ArrowLeft aria-hidden="true" />
+							{messages.panel.backToSite}
+						</Link>
+					</DropdownMenuItem>
+					<DropdownMenuItem onSelect={onLogout}>
+						<LogOut aria-hidden="true" />
+						{messages.auth.logout}
+					</DropdownMenuItem>
+				</DropdownMenuContent>
+			</DropdownMenu>
+		</header>
 	);
 }
