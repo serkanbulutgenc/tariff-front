@@ -24,6 +24,7 @@ import { messages } from "#/lib/messages";
 import { roleOf, VISITOR_RECENTS_ENABLED } from "#/lib/recent";
 import { browserRecents } from "#/lib/recents";
 import { browserAuth, useSession } from "#/lib/session";
+import { cn } from "#/lib/utils";
 
 /**
  * The header's way in and out. Nothing at all while membership is off.
@@ -128,37 +129,43 @@ function Account({ placement }: { placement: "bar" | "menu" }) {
 		);
 	}
 
-	// A visitor. On a phone these sit in the menu instead of the bar.
+	// A visitor. Giriş and Kayıt sit in the menu below sm; Son Ziyaretler has
+	// no room in the bar until md, so it sits in the menu until then.
 	return (
-		<div
-			className={
-				placement === "bar"
-					? "hidden items-center gap-3 sm:flex"
-					: "flex flex-wrap items-center gap-3 sm:hidden"
-			}
-		>
-			{VISITOR_RECENTS_ENABLED && placement === "menu" && (
+		<>
+			{VISITOR_RECENTS_ENABLED && (
 				<Link
 					to="/son-ziyaretler"
 					search={{}}
-					className="rounded-md px-3 py-2 text-sm font-semibold underline-offset-4 hover:underline"
+					className={cn(
+						"rounded-md px-3 py-2 text-sm font-semibold underline-offset-4 hover:underline",
+						placement === "bar" && "max-md:hidden",
+					)}
 				>
 					{messages.recent.heading}
 				</Link>
 			)}
-			<Link
-				to="/giris"
-				className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold underline-offset-4 hover:underline"
+			<div
+				className={
+					placement === "bar"
+						? "hidden items-center gap-3 sm:flex"
+						: "flex flex-wrap items-center gap-3 sm:hidden"
+				}
 			>
-				<LogIn aria-hidden="true" className="size-4" />
-				{messages.auth.login}
-			</Link>
-			<Button asChild size="sm" className="h-9">
-				<Link to="/kayit">
-					<UserPlus aria-hidden="true" />
-					{messages.auth.signup}
+				<Link
+					to="/giris"
+					className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold underline-offset-4 hover:underline"
+				>
+					<LogIn aria-hidden="true" className="size-4" />
+					{messages.auth.login}
 				</Link>
-			</Button>
-		</div>
+				<Button asChild size="sm" className="h-9">
+					<Link to="/kayit">
+						<UserPlus aria-hidden="true" />
+						{messages.auth.signup}
+					</Link>
+				</Button>
+			</div>
+		</>
 	);
 }
