@@ -14,12 +14,9 @@ import { MAX_QUERY_LENGTH } from "#/lib/search";
 export function SearchForm({
 	defaultValue = "",
 	label,
-	large = false,
 }: {
 	defaultValue?: string;
 	label?: string;
-	/** The landing page's box: taller, with its label shown. */
-	large?: boolean;
 }) {
 	const id = useId();
 	const name = label ?? messages.search.label;
@@ -40,16 +37,12 @@ export function SearchForm({
 					type="search"
 					required
 					name="q"
-					className={large ? "h-12 flex-1 text-base" : "flex-1"}
+					className="flex-1"
 					defaultValue={defaultValue}
 					placeholder={messages.search.placeholder}
 					maxLength={MAX_QUERY_LENGTH}
 				/>
-				<Button
-					type="submit"
-					size={large ? "lg" : "default"}
-					className={large ? "h-12 px-6 text-base" : undefined}
-				>
+				<Button type="submit">
 					<Search aria-hidden="true" />
 					{messages.search.submit}
 				</Button>

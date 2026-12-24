@@ -6,7 +6,7 @@ import {
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Calculator, Percent, Search } from "lucide-react";
 import { pageClass, Sheet, Stamp } from "#/components/box";
-import { SearchForm } from "#/components/search-form";
+import { Suggestions } from "#/components/suggestions";
 import { sectionsQuery } from "#/lib/api/queries";
 import { messages } from "#/lib/messages";
 import { siteOriginQuery } from "#/lib/origin";
@@ -78,7 +78,7 @@ function Home() {
 						{home.intro}
 					</p>
 					<div className="mt-6">
-						<SearchForm label={home.searchLabel} large />
+						<Suggestions label={home.searchLabel} />
 					</div>
 					<p className="mt-4 text-sm text-muted-foreground">
 						{data === null ? (
