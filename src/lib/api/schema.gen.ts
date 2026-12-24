@@ -1250,6 +1250,8 @@ export interface components {
             page_size: number;
             /** Results */
             results: components["schemas"]["SearchResult"][];
+            /** Similar */
+            similar: boolean;
         };
         /** SearchResult */
         SearchResult: {

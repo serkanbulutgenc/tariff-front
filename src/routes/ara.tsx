@@ -76,6 +76,9 @@ function Results({ q, page }: { q: string; page: number }) {
 				</span>
 			}
 		>
+			{data.similar && (
+				<p className="mb-4 text-sm font-medium">{messages.search.similar}</p>
+			)}
 			<ul className="divide-y divide-border" aria-labelledby="results-heading">
 				{data.results.map((result) => (
 					<li
