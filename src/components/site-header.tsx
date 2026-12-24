@@ -6,11 +6,11 @@ import {
 	type LucideIcon,
 	Menu,
 	Newspaper,
-	Search,
 	X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { AccountNav } from "#/components/account-nav";
+import { SearchModal } from "#/components/search-modal";
 import { ThemeButton } from "#/components/theme-button";
 import { messages } from "#/lib/messages";
 import { yaziEnabledQuery } from "#/lib/public-yazi";
@@ -99,15 +99,7 @@ export function SiteHeader({ theme }: { theme: Theme | null }) {
 					</Link>
 					<div className="ml-auto flex items-center gap-2 sm:gap-3">
 						{/* The home page and the search page have a box of their own. */}
-						{pathname !== "/" && pathname !== "/ara" && (
-							<Link
-								to="/ara"
-								aria-label={messages.search.label}
-								className="flex size-9 items-center justify-center rounded-md border border-input outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
-							>
-								<Search aria-hidden="true" className="size-5" />
-							</Link>
-						)}
+						<SearchModal icon={pathname !== "/" && pathname !== "/ara"} />
 						<ThemeButton theme={theme} className="hidden sm:flex" />
 						<AccountNav />
 						<button

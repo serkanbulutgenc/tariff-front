@@ -646,6 +646,18 @@ export const messages = {
 		prompt: "Aramak için bir kod ya da eşya adı yazın.",
 		results: "sonuç",
 		noResults: "Sonuç bulunamadı.",
+		similar:
+			"Aradığınız gibi bir sonuç bulunamadı; benzer sonuçlar gösteriliyor.",
+		modal: {
+			description: "Yazdıkça öneriler listelenir.",
+			close: "Kapat",
+			waiting: "Aranıyor…",
+			suggestions: "Öneriler",
+			recents: "Son Ziyaretler",
+			all: "Tüm sonuçları göster",
+			browse: "Tarife Ağacına göz atın",
+			shortcut: "Ctrl K",
+		},
 		unavailable:
 			"Arama şu anda kullanılamıyor. Bölümlerden gezinmeye devam edebilirsiniz.",
 		resultList: "Sonuçlar",

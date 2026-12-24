@@ -72,11 +72,12 @@ export const metaQuery = () =>
 export const searchQuery = (q: string, page: number) =>
 	queryOptions({
 		queryKey: ["search", q, page],
-		queryFn: async () => {
+		queryFn: async ({ signal }) => {
 			const data = await unwrapSearch(
 				apiClient().GET("/api/v1/search/", {
 					params: { query: { q, page } },
-					signal: timeout(),
+					// The search modal drops what has been typed past.
+					signal: AbortSignal.any([signal, timeout()]),
 				}),
 			);
 			return (

@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+	isSearchShortcut,
 	pageCount,
 	parseQueryString,
 	parseSearchParams,
 	stringifyQueryString,
+	suggestionView,
 } from "./search";
 
 describe("query strings", () => {
@@ -70,5 +72,84 @@ describe("pageCount", () => {
 		[500_000, 5000],
 	])("has for %i results %i pages", (count, pages) => {
 		expect(pageCount(count, 20)).toBe(pages);
+	});
+});
+
+describe("suggestionView", () => {
+	const answer = (count: number, similar = false) => ({
+		count,
+		similar,
+		results: Array.from({ length: Math.min(count, 20) }, (_, i) => i),
+	});
+	const view = (
+		text: string,
+		data: ReturnType<typeof answer> | null | undefined,
+		{ isError = false, stale = false } = {},
+	) => suggestionView(text, { data, isError, stale });
+
+	it.each(["", "a", "  a  "])("waits for two characters, not %j", (text) => {
+		expect(view(text, answer(3))).toEqual({ kind: "before" });
+	});
+
+	it("shows the first eight", () => {
+		expect(view("at", answer(50))).toEqual({
+			kind: "results",
+			results: [0, 1, 2, 3, 4, 5, 6, 7],
+			similar: false,
+		});
+	});
+
+	it("says which are similar", () => {
+		expect(view("kahbe", answer(1, true))).toMatchObject({ similar: true });
+	});
+
+	it("takes a missing `similar` as false", () => {
+		const data = { count: 1, results: [0] };
+
+		expect(
+			suggestionView("at", { data, isError: false, stale: false }),
+		).toMatchObject({ similar: false });
+	});
+
+	it("tells nothing found from search being down", () => {
+		expect(view("zzzz", answer(0))).toEqual({ kind: "none" });
+		expect(view("at", null)).toEqual({ kind: "down" });
+		expect(view("at", undefined, { isError: true })).toEqual({ kind: "down" });
+	});
+
+	it("keeps earlier results while the next ones come", () => {
+		expect(view("atl", answer(2), { stale: true }).kind).toBe("results");
+	});
+
+	it.each([
+		["nothing", answer(0)],
+		["a failure", null],
+		["no answer", undefined],
+	])("says nothing yet after %s for an earlier text", (_, data) => {
+		expect(view("atl", data, { stale: true })).toEqual({ kind: "waiting" });
+	});
+});
+
+describe("isSearchShortcut", () => {
+	const press = (key: string, held: Record<string, boolean>) =>
+		isSearchShortcut({
+			key,
+			ctrlKey: false,
+			metaKey: false,
+			altKey: false,
+			shiftKey: false,
+			...held,
+		});
+
+	it("is Ctrl+K or ⌘K", () => {
+		expect(press("k", { ctrlKey: true })).toBe(true);
+		expect(press("K", { metaKey: true })).toBe(true);
+	});
+
+	it("is nothing else", () => {
+		expect(press("k", {})).toBe(false);
+		expect(press("j", { ctrlKey: true })).toBe(false);
+		expect(press("k", { ctrlKey: true, shiftKey: true })).toBe(false);
+		expect(press("k", { ctrlKey: true, altKey: true })).toBe(false);
 	});
 });
