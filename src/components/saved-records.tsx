@@ -5,6 +5,7 @@ import type { SavedRecord } from "#/lib/me";
 import { messages } from "#/lib/messages";
 import { MAX_QUERY_LENGTH } from "#/lib/search";
 import { formatCode, plainName } from "#/lib/tariff";
+import { codeName } from "#/lib/titles";
 
 /** The strip of a personal page: how many Kods the current edition lacks. */
 export function MissingBanner({ count }: { count: number }) {
@@ -29,7 +30,8 @@ export function SavedRecordRow({
 }) {
 	const label = (
 		<>
-			<span className="font-mono">{formatCode(record.code)}</span> {record.name}
+			<span className="font-mono">{formatCode(record.code)}</span>{" "}
+			{codeName(record.code, record.name)}
 		</>
 	);
 

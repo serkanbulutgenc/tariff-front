@@ -72,18 +72,23 @@ export function TariffPage({
 			<div className="min-w-0 space-y-6">
 				{/* The header band: the title, then its code in comb cells. */}
 				<header className="rounded-lg border border-border bg-copy-blue p-4 sm:p-5">
-					<h1 className="max-w-[40ch] text-2xl font-extrabold sm:text-3xl">
+					<h1 className="text-2xl font-extrabold text-pretty sm:text-3xl">
 						{name}
 					</h1>
-					{code && (
-						<Comb code={code} tone="ink" className="mt-3 text-lg sm:text-xl" />
-					)}
-					<p className="mt-3 text-sm text-muted-foreground">
-						{messages.tariff.edition}: {edition}
-					</p>
-					{actions}
+					{/* Under the title, edge to edge: what it is, and what can be done with it. */}
+					<div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+						<div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+							{code && (
+								<Comb code={code} tone="ink" className="text-lg sm:text-xl" />
+							)}
+							<p className="text-sm text-muted-foreground">
+								{messages.tariff.edition}: {edition}
+							</p>
+						</div>
+						{actions}
+					</div>
 					{!tabbed && definition && (
-						<p className="mt-3 max-w-[70ch] text-pretty">
+						<p className="mt-3 text-pretty">
 							<span className="font-semibold">
 								{messages.tariff.fullDefinition}:
 							</span>{" "}
@@ -94,7 +99,7 @@ export function TariffPage({
 				{/* The description leads the tabbed panel, whichever tab is open. */}
 				{tabbed && definition && (
 					<Sheet id="definition-heading" label={messages.tariff.fullDefinition}>
-						<p className="max-w-[70ch] text-pretty">{definition}</p>
+						<p className="text-pretty">{definition}</p>
 					</Sheet>
 				)}
 				{tabbed ? (

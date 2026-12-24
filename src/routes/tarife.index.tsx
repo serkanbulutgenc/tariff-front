@@ -19,15 +19,6 @@ export const Route = createFileRoute("/tarife/")({
 	component: TarifeIndex,
 });
 
-/**
- * The schedule gives section names in capitals, which is hard to read at this
- * length. Turkish-aware, so İ and I keep their dots.
- */
-function sentenceCase(name: string): string {
-	const lower = name.toLocaleLowerCase("tr");
-	return lower.charAt(0).toLocaleUpperCase("tr") + lower.slice(1);
-}
-
 /** The 21 sections: where the tariff tree starts. */
 function TarifeIndex() {
 	const { data } = useSuspenseQuery(sectionsQuery());
@@ -60,9 +51,7 @@ function TarifeIndex() {
 								{messages.tariff.section}{" "}
 								<span className="tab-nums text-foreground">{section.no}</span>
 							</span>
-							<span className="font-semibold text-pretty">
-								{sentenceCase(section.name)}
-							</span>
+							<span className="font-semibold text-pretty">{section.name}</span>
 						</Link>
 					</li>
 				))}

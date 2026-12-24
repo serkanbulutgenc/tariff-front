@@ -13,6 +13,7 @@ export const messages = {
 		openMenu: "Menüyü aç",
 		closeMenu: "Menüyü kapat",
 		account: "Hesabım",
+		visitorMenu: "Giriş ve kayıt",
 		signedInAs: "Giriş yapılan hesap",
 	},
 	theme: {

@@ -10,7 +10,6 @@ import {
 	UserRound,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Button } from "#/components/ui/button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -26,29 +25,23 @@ import { browserRecents } from "#/lib/recents";
 import { browserAuth, useSession } from "#/lib/session";
 import { cn } from "#/lib/utils";
 
-/**
- * The header's way in and out. Nothing at all while membership is off.
- *
- * "bar" is the header itself; "menu" is the phone menu, where a visitor's
- * Giriş and Kayıt live because the bar has no room for them.
- */
-export function AccountNav({
-	placement = "bar",
-}: {
-	placement?: "bar" | "menu";
-}) {
+const trigger =
+	"flex size-9 items-center justify-center rounded-md border border-input outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=open]:bg-accent";
+
+/** The header's account menu. Nothing at all while membership is off. */
+export function AccountNav() {
 	const { data: enabled } = useQuery(membershipQuery());
-	return enabled ? <Account placement={placement} /> : null;
+	return enabled ? <Account /> : null;
 }
 
-function Account({ placement }: { placement: "bar" | "menu" }) {
+function Account() {
 	const { session, setSession } = useSession();
 	const [failed, setFailed] = useState(false);
 	const role = roleOf(session?.status);
 	// The header is on every page, so a login is seen wherever it happens.
 	useEffect(() => {
-		if (role && placement === "bar") browserRecents().session(role);
-	}, [role, placement]);
+		if (role) browserRecents().session(role);
+	}, [role]);
 
 	async function logout() {
 		setFailed(false);
@@ -62,14 +55,9 @@ function Account({ placement }: { placement: "bar" | "menu" }) {
 	}
 
 	// Until the session is known, keep the room it will take.
-	if (!session) {
-		return placement === "bar" ? (
-			<div aria-hidden="true" className="h-9 w-9 sm:w-36" />
-		) : null;
-	}
+	if (!session) return <div aria-hidden="true" className="size-9" />;
 
 	if (session.status === "authenticated") {
-		if (placement === "menu") return null;
 		return (
 			<div className="flex items-center gap-3">
 				{failed && (
@@ -79,7 +67,10 @@ function Account({ placement }: { placement: "bar" | "menu" }) {
 				)}
 				<DropdownMenu>
 					<DropdownMenuTrigger
-						className="flex size-9 items-center justify-center rounded-md border border-input bg-copy-blue font-mono text-base font-bold uppercase outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=open]:bg-accent"
+						className={cn(
+							trigger,
+							"bg-copy-blue font-mono text-base font-bold uppercase",
+						)}
 						aria-label={`${messages.nav.account}: ${session.email}`}
 					>
 						<span aria-hidden="true">{session.email.slice(0, 1)}</span>
@@ -129,43 +120,40 @@ function Account({ placement }: { placement: "bar" | "menu" }) {
 		);
 	}
 
-	// A visitor. Giriş and Kayıt sit in the menu below sm; Son Ziyaretler has
-	// no room in the bar until md, so it sits in the menu until then.
+	// A visitor: the same place, with the ways in.
 	return (
-		<>
-			{VISITOR_RECENTS_ENABLED && (
-				<Link
-					to="/son-ziyaretler"
-					search={{}}
-					className={cn(
-						"rounded-md px-3 py-2 text-sm font-semibold underline-offset-4 hover:underline",
-						placement === "bar" && "max-md:hidden",
-					)}
-				>
-					{messages.recent.heading}
-				</Link>
-			)}
-			<div
-				className={
-					placement === "bar"
-						? "hidden items-center gap-3 sm:flex"
-						: "flex flex-wrap items-center gap-3 sm:hidden"
-				}
+		<DropdownMenu>
+			<DropdownMenuTrigger
+				className={cn(trigger, "hover:bg-accent")}
+				aria-label={messages.nav.visitorMenu}
 			>
-				<Link
-					to="/giris"
-					className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold underline-offset-4 hover:underline"
-				>
-					<LogIn aria-hidden="true" className="size-4" />
-					{messages.auth.login}
-				</Link>
-				<Button asChild size="sm" className="h-9">
+				<UserRound aria-hidden="true" className="size-5" />
+			</DropdownMenuTrigger>
+			<DropdownMenuContent align="end" className="min-w-56">
+				<DropdownMenuItem asChild>
+					<Link to="/giris">
+						<LogIn aria-hidden="true" />
+						{messages.auth.login}
+					</Link>
+				</DropdownMenuItem>
+				<DropdownMenuItem asChild>
 					<Link to="/kayit">
 						<UserPlus aria-hidden="true" />
 						{messages.auth.signup}
 					</Link>
-				</Button>
-			</div>
-		</>
+				</DropdownMenuItem>
+				{VISITOR_RECENTS_ENABLED && (
+					<>
+						<DropdownMenuSeparator />
+						<DropdownMenuItem asChild>
+							<Link to="/son-ziyaretler" search={{}}>
+								<History aria-hidden="true" />
+								{messages.recent.heading}
+							</Link>
+						</DropdownMenuItem>
+					</>
+				)}
+			</DropdownMenuContent>
+		</DropdownMenu>
 	);
 }

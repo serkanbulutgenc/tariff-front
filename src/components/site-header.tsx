@@ -83,18 +83,21 @@ export function SiteHeader({ theme }: { theme: Theme | null }) {
 	return (
 		<header className="border-b border-input bg-card">
 			<div className="mx-auto max-w-6xl px-4 py-3 sm:px-8">
-				<div className="flex items-center gap-x-4 md:gap-x-6">
+				<div className="flex items-center gap-x-2 sm:gap-x-4 md:gap-x-6">
 					<Link
 						to="/"
-						className="flex shrink-0 items-center gap-2 text-lg font-extrabold"
+						className="flex shrink-0 items-center gap-2 text-base font-extrabold sm:text-lg"
 					>
-						<span className="comb text-sm" aria-hidden="true">
+						<span
+							className="comb text-sm max-[23.5rem]:hidden"
+							aria-hidden="true"
+						>
 							<span>GT</span>
 							<span>İP</span>
 						</span>
 						{messages.app.title}
 					</Link>
-					<div className="ml-auto flex items-center gap-3">
+					<div className="ml-auto flex items-center gap-2 sm:gap-3">
 						{/* The home page and the search page have a box of their own. */}
 						{pathname !== "/" && pathname !== "/ara" && (
 							<Link
@@ -136,7 +139,7 @@ export function SiteHeader({ theme }: { theme: Theme | null }) {
 						))}
 					</ul>
 				</nav>
-				{/* The phone menu: the same links, the theme, and a visitor's way in. */}
+				{/* The phone menu: the same links and the theme. */}
 				<div
 					id="site-menu"
 					hidden={!open}
@@ -151,10 +154,7 @@ export function SiteHeader({ theme }: { theme: Theme | null }) {
 							))}
 						</ul>
 					</nav>
-					<div className="mt-3 flex flex-wrap items-center gap-3">
-						<ThemeButton theme={theme} showLabel className="sm:hidden" />
-						<AccountNav placement="menu" />
-					</div>
+					<ThemeButton theme={theme} showLabel className="mt-3 sm:hidden" />
 				</div>
 			</div>
 		</header>
