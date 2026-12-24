@@ -1,4 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
+import { codeName, pathTitles, titleCase, withTitle } from "#/lib/titles";
 import { apiClient } from "./client";
 import type { components } from "./schema.gen";
 import { unwrap, unwrapInput, unwrapPublished, unwrapSearch } from "./unwrap";
@@ -8,34 +9,57 @@ const timeout = () => AbortSignal.timeout(10_000);
 export const sectionsQuery = () =>
 	queryOptions({
 		queryKey: ["sections"],
-		queryFn: () =>
-			unwrapPublished(
+		queryFn: async () => {
+			const data = await unwrapPublished(
 				apiClient().GET("/api/v1/sections/", { signal: timeout() }),
-			),
+			);
+			return (
+				data && {
+					...data,
+					sections: data.sections.map((section) => ({
+						...section,
+						name: titleCase(section.name),
+					})),
+				}
+			);
+		},
 	});
 
 export const sectionQuery = (no: number) =>
 	queryOptions({
 		queryKey: ["sections", no],
-		queryFn: () =>
-			unwrap(
+		queryFn: async () => {
+			const data = await unwrap(
 				apiClient().GET("/api/v1/sections/{no}/", {
 					params: { path: { no } },
 					signal: timeout(),
 				}),
-			),
+			);
+			return {
+				...data,
+				name: titleCase(data.name),
+				children: data.children.map(withTitle),
+			};
+		},
 	});
 
 export const nodeQuery = (code: string) =>
 	queryOptions({
 		queryKey: ["nodes", code],
-		queryFn: () =>
-			unwrap(
+		queryFn: async () => {
+			const data = await unwrap(
 				apiClient().GET("/api/v1/nodes/{code}/", {
 					params: { path: { code } },
 					signal: timeout(),
 				}),
-			),
+			);
+			return {
+				...data,
+				name: codeName(data.code, data.name),
+				ancestors: data.ancestors.map(withTitle),
+				children: data.children.map(withTitle),
+			};
+		},
 	});
 
 export const metaQuery = () =>
@@ -48,13 +72,27 @@ export const metaQuery = () =>
 export const searchQuery = (q: string, page: number) =>
 	queryOptions({
 		queryKey: ["search", q, page],
-		queryFn: () =>
-			unwrapSearch(
+		queryFn: async () => {
+			const data = await unwrapSearch(
 				apiClient().GET("/api/v1/search/", {
 					params: { query: { q, page } },
 					signal: timeout(),
 				}),
-			),
+			);
+			return (
+				data && {
+					...data,
+					results: data.results.map((result) => ({
+						...result,
+						name:
+							result.level === "section"
+								? titleCase(result.name)
+								: codeName(result.code, result.name),
+						path: pathTitles(result.path),
+					})),
+				}
+			);
+		},
 	});
 
 export const calculationQuery = (

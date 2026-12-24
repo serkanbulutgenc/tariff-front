@@ -37,6 +37,7 @@ import { remarkBlocks, remarkContainers } from "#/lib/markdown-directives";
 import { sanitizeSchema } from "#/lib/markdown-schema";
 import { messages } from "#/lib/messages";
 import { formatCode, plainName } from "#/lib/tariff";
+import { codeName } from "#/lib/titles";
 import { cn } from "#/lib/utils";
 
 /**
@@ -149,7 +150,7 @@ function MdKod({ code }: { code?: string }) {
 				) : (
 					<a href={`/tarife/${code}`} className="underline underline-offset-2">
 						<span className="font-mono">{formatCode(code)}</span>
-						{card ? ` ${plainName(card.name)}` : null}
+						{card ? ` ${plainName(codeName(code, card.name))}` : null}
 					</a>
 				)}
 			</p>

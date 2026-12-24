@@ -120,7 +120,7 @@ function NodePage() {
 			actions={
 				<>
 					<RecordVisit code={data.code} name={data.name} />
-					<div className="mt-3 flex flex-wrap items-start gap-2">
+					<div className="flex flex-wrap items-start gap-2">
 						<FavoriteButton code={data.code} />
 						<ListButton code={data.code} />
 					</div>

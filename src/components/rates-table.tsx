@@ -24,7 +24,7 @@ export function RatesTable({
 		>
 			<p
 				role="note"
-				className="max-w-[70ch] rounded-md border border-border bg-copy-pink p-3 text-sm"
+				className="rounded-md border border-border bg-copy-pink p-3 text-sm"
 			>
 				{disclaimer}
 			</p>
@@ -60,7 +60,7 @@ export function RatesTable({
 								<th scope="row" className="py-2 pr-4 font-normal">
 									<span className="font-semibold">{group.name}</span>
 									{group.description && (
-										<span className="block max-w-[70ch] text-sm text-pretty text-muted-foreground">
+										<span className="block text-sm text-pretty text-muted-foreground">
 											{group.description}
 										</span>
 									)}
@@ -69,7 +69,7 @@ export function RatesTable({
 									{calculable && rate !== null ? (
 										formatPercent(rate)
 									) : (
-										<span className="block font-sans font-normal text-left">
+										<span className="block text-left font-sans font-normal whitespace-normal md:ml-auto md:max-w-xs md:text-right">
 											<span className="block text-sm text-muted-foreground">
 												{messages.rates.notCalculable}
 											</span>

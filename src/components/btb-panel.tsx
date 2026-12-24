@@ -29,7 +29,7 @@ export function BtbPanel({ result }: { result: BtbResult }) {
 		<Sheet id="btb-heading" label={t.heading}>
 			<p
 				role="note"
-				className="flex max-w-[70ch] gap-2 rounded-md border border-border bg-copy-pink p-3 text-sm"
+				className="flex gap-2 rounded-md border border-border bg-copy-pink p-3 text-sm"
 			>
 				<Scale aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
 				{t.note}
@@ -47,11 +47,11 @@ export function BtbPanel({ result }: { result: BtbResult }) {
 							</span>
 						</div>
 						{/* Verbatim, line breaks of the source kept. */}
-						<p className="mt-2 max-w-[70ch] text-pretty whitespace-pre-line">
+						<p className="mt-2 text-pretty whitespace-pre-line">
 							{btb.description}
 						</p>
 						{btb.rationale.trim() && (
-							<p className="mt-2 max-w-[70ch] text-sm text-muted-foreground whitespace-pre-line">
+							<p className="mt-2 text-sm text-muted-foreground whitespace-pre-line">
 								<span className="font-semibold">{t.rationale}:</span>{" "}
 								{btb.rationale}
 							</p>

@@ -16,7 +16,7 @@ export function SiteFooter({ theme }: { theme: Theme | null }) {
 		<footer className="mt-12 border-t border-input bg-copy-pink text-sm">
 			<div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-6 sm:px-8">
 				<Stamp />
-				<p className="max-w-[70ch] flex-1">
+				<p className="flex-1">
 					{disclaimer}{" "}
 					<Link to="/hakkinda" className="underline">
 						{messages.footer.aboutLink}
