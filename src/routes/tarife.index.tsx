@@ -1,27 +1,66 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { useRef } from "react";
 import { TariffPage } from "#/components/tariff-page";
-import { sectionsQuery } from "#/lib/api/queries";
+import { TariffTree } from "#/components/tariff-tree";
+import { Button } from "#/components/ui/button";
+import { nodeQuery, sectionQuery, sectionsQuery } from "#/lib/api/queries";
 import { messages } from "#/lib/messages";
 import { siteOriginQuery } from "#/lib/origin";
 import { canonicalUrl, pageHead } from "#/lib/seo";
+import {
+	closeBranch,
+	openBranch,
+	parseOpenKeys,
+	parseTreeSearch,
+	sectionNoOf,
+} from "#/lib/tree";
 
 export const Route = createFileRoute("/tarife/")({
-	loader: async ({ context }) => {
+	validateSearch: parseTreeSearch,
+	loaderDeps: ({ search }) => search,
+	loader: async ({ context, deps }) => {
 		await context.queryClient.ensureQueryData(sectionsQuery());
+		// The server render comes with the open branches. In the browser each one
+		// loads in its place, so that opening a row never waits for the loader.
+		// prefetchQuery never throws: a failed branch says so where it is.
+		if (import.meta.env.SSR) {
+			await Promise.all(
+				parseOpenKeys(deps.acik).map((key) => {
+					const no = sectionNoOf(key);
+					return no === null
+						? context.queryClient.prefetchQuery(nodeQuery(key))
+						: context.queryClient.prefetchQuery(sectionQuery(no));
+				}),
+			);
+		}
 		return context.queryClient.ensureQueryData(siteOriginQuery());
 	},
-	head: ({ loaderData, match }) =>
+	head: ({ loaderData }) =>
 		pageHead({
 			title: `${messages.tarifeIndex.title} | ${messages.app.title}`,
-			canonical: canonicalUrl(loaderData ?? null, match.pathname),
+			// Without the open branches: every state is the same page.
+			// Not the match's pathname, which has a trailing slash here.
+			canonical: canonicalUrl(loaderData ?? null, "/tarife"),
 		}),
 	component: TarifeIndex,
 });
 
-/** The 21 sections: where the tariff tree starts. */
+/** The Tarife Ağacı, closed at its 21 sections until a visitor opens it. */
 function TarifeIndex() {
 	const { data } = useSuspenseQuery(sectionsQuery());
+	const { acik } = Route.useSearch();
+	const navigate = Route.useNavigate();
+	const open = new Set(parseOpenKeys(acik));
+	const tree = useRef<HTMLDivElement>(null);
+
+	// Opening and closing add no history step: Back leaves the page.
+	const show = (next: (acik: string | undefined) => string | undefined) =>
+		navigate({
+			search: (previous) => ({ acik: next(previous.acik) }),
+			replace: true,
+			resetScroll: false,
+		});
 
 	if (data === null) {
 		return (
@@ -38,24 +77,35 @@ function TarifeIndex() {
 			crumbs={[]}
 			name={messages.tarifeIndex.heading}
 			listLabel={messages.home.sections}
+			actions={
+				open.size > 0 && (
+					<Button
+						variant="outline"
+						size="sm"
+						onClick={() => {
+							// This button goes away: keep the keyboard in the tree.
+							tree.current?.querySelector("button")?.focus();
+							show(() => undefined);
+						}}
+					>
+						{messages.tarifeIndex.collapseAll}
+					</Button>
+				)
+			}
 		>
-			<ul className="divide-y divide-border">
-				{data.sections.map((section) => (
-					<li key={section.no}>
-						<Link
-							to="/bolum/$no"
-							params={{ no: String(section.no) }}
-							className="-mx-2 grid gap-x-4 gap-y-0.5 rounded-md px-2 py-2.5 hover:bg-accent sm:grid-cols-[5.5rem_minmax(0,1fr)]"
-						>
-							<span className="text-xs font-bold tracking-[0.06em] text-muted-foreground uppercase sm:pt-1">
-								{messages.tariff.section}{" "}
-								<span className="tab-nums text-foreground">{section.no}</span>
-							</span>
-							<span className="font-semibold text-pretty">{section.name}</span>
-						</Link>
-					</li>
-				))}
-			</ul>
+			<div ref={tree}>
+				<TariffTree
+					sections={data.sections}
+					open={open}
+					toggle={(key, rows) =>
+						show((current) =>
+							parseOpenKeys(current).includes(key)
+								? closeBranch(current, key, rows)
+								: openBranch(current, key),
+						)
+					}
+				/>
+			</div>
 		</TariffPage>
 	);
 }
