@@ -90,6 +90,22 @@ describe("tarifeClient", () => {
 		expect((form.get("tree") as File).size).toBe(15);
 	});
 
+	it("uploads the item fields file alone and tries it", async () => {
+		const { api, fetch } = client(201, { id: 5 });
+
+		await api.upload({ items: new File(["code\n"], "kalem.csv") });
+		await api.start({ upload: 5, kind: "items", year: 2026, dryRun: true });
+
+		const form = await request(fetch).formData();
+		expect([...form.keys()]).toEqual(["items"]);
+		expect(await fetch.mock.calls[1][0].json()).toEqual({
+			upload_id: 5,
+			kind: "items",
+			year: 2026,
+			dry_run: true,
+		});
+	});
+
 	it("starts a job with the upload, the kind, the year and whether it is a try", async () => {
 		const { api, fetch } = client(201, { id: 9 });
 

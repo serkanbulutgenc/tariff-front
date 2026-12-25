@@ -15,8 +15,8 @@ export type TarifeJobDetail = components["schemas"]["TariffJobDetail"];
 export type Upload = components["schemas"]["UploadOut"];
 export type Kind = TarifeJob["kind"];
 /** What the import form offers; the others are made by publishing. */
-export type RunKind = "tree" | "rates";
-export type FileKind = "tree" | "rates" | "groups";
+export type RunKind = "tree" | "rates" | "items";
+export type FileKind = "tree" | "rates" | "groups" | "items";
 
 type Dependencies = {
 	/** Empty in a browser: the API is on the page's own origin. */

@@ -50,7 +50,7 @@ const dates = new Intl.DateTimeFormat("tr-TR", {
 });
 const date = (value: string | null | undefined) =>
 	value ? dates.format(new Date(value)) : t.none;
-const FILES: FileKind[] = ["tree", "rates", "groups"];
+const FILES: FileKind[] = ["tree", "rates", "groups", "items"];
 
 function Problem({ error }: { error: Error | null }) {
 	return error ? (
@@ -403,6 +403,7 @@ function RunForm({ data }: { data: Overview }) {
 								<SelectContent>
 									<SelectItem value="tree">{t.kinds.tree}</SelectItem>
 									<SelectItem value="rates">{t.kinds.rates}</SelectItem>
+									<SelectItem value="items">{t.kinds.items}</SelectItem>
 								</SelectContent>
 							</Select>
 						</div>
@@ -434,8 +435,16 @@ function RunForm({ data }: { data: Overview }) {
 							Number.isInteger(upload) && upload > 0 && Number.isInteger(year);
 						const tried =
 							ready && wasTried(data.jobs, upload, values.kind, year);
+						const items = values.kind === "items";
+						// Only the item fields may go into the Geçerli Sürüm.
+						const current =
+							items &&
+							data.editions.some((e) => e.is_current && e.year === year);
 						return (
 							<div className="flex flex-wrap gap-2">
+								{items && (
+									<p className="w-full max-w-2xl text-sm">{t.itemsHint}</p>
+								)}
 								<Button
 									type="submit"
 									disabled={!ready || busy || start.isPending}
@@ -448,7 +457,7 @@ function RunForm({ data }: { data: Overview }) {
 									disabled={!tried || busy || start.isPending}
 									onClick={() => start.mutate(false)}
 								>
-									{t.importDraft}
+									{current ? t.importCurrent : t.importDraft}
 								</Button>
 							</div>
 						);
@@ -470,7 +479,12 @@ const stateClass: Record<TarifeJob["state"], string> = {
 
 /** The columns that fit only a wide screen; a phone shows them under the first column. */
 const wideOnlyJobs = new Set(["id", "created_at"]);
-const wideOnlyUploads = new Set(["tree_size", "rates_size", "groups_size"]);
+const wideOnlyUploads = new Set([
+	"tree_size",
+	"rates_size",
+	"groups_size",
+	"items_size",
+]);
 const wide = (set: Set<string>, id: string) =>
 	set.has(id) ? "hidden md:table-cell" : undefined;
 
