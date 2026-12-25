@@ -169,6 +169,10 @@ export const messages = {
 	tarifeIndex: {
 		heading: "Tarife Bölümleri",
 		title: "Tarife Bölümleri",
+		detail: "Detay",
+		collapseAll: "Tümünü kapat",
+		loading: "Yükleniyor…",
+		loadFailed: "Bu dal yüklenemedi.",
 	},
 	/** The public Yazı pages. */
 	yazilar: {
