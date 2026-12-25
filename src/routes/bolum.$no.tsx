@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { ItemDescription } from "#/components/item-fields";
 import { ChildList, TariffPage } from "#/components/tariff-page";
 import { sectionQuery } from "#/lib/api/queries";
 import { messages } from "#/lib/messages";
@@ -13,7 +14,9 @@ export const Route = createFileRoute("/bolum/$no")({
 		if (no === null) throw notFound();
 		const section = await context.queryClient.ensureQueryData(sectionQuery(no));
 		const origin = await context.queryClient.ensureQueryData(siteOriginQuery());
-		return { ...section, origin };
+		// The Açıklama can be long, and the query cache already carries it.
+		const { description: _, ...rest } = section;
+		return { ...rest, origin };
 	},
 	head: ({ loaderData }) =>
 		loaderData
@@ -36,6 +39,7 @@ function SectionPage() {
 			edition={data.edition}
 			crumbs={[]}
 			name={`${messages.tariff.section} ${data.no}: ${data.name}`}
+			description={<ItemDescription source={data.description} />}
 			listLabel={messages.tariff.children}
 		>
 			<ChildList rows={data.children} />

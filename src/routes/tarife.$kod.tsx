@@ -3,6 +3,7 @@ import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { BtbPanel } from "#/components/btb-panel";
 import { Calculator } from "#/components/calculator";
 import { FavoriteButton } from "#/components/favorite-button";
+import { ItemDescription, ItemFacts } from "#/components/item-fields";
 import { ListButton } from "#/components/list-button";
 import { YaziSection } from "#/components/public-yazi";
 import { RatesTable } from "#/components/rates-table";
@@ -81,7 +82,9 @@ export const Route = createFileRoute("/tarife/$kod")({
 			await context.queryClient.ensureQueryData(btbForCodeQuery(params.kod));
 		}
 		const origin = await context.queryClient.ensureQueryData(siteOriginQuery());
-		return { ...node, origin };
+		// The Açıklama can be long, and the query cache already carries it.
+		const { description: _, ...rest } = node;
+		return { ...rest, origin };
 	},
 	head: ({ loaderData, match }) =>
 		loaderData
@@ -127,6 +130,8 @@ function NodePage() {
 				</>
 			}
 			definition={fullDefinition(data.ancestors, data.name)}
+			facts={<ItemFacts unit={data.unit} legalLimit={data.legal_limit} />}
+			description={<ItemDescription source={data.description} />}
 			listLabel={messages.tariff.children}
 			noList={data.children.length === 0}
 			rates={data.rates ? <RatesPanel rates={data.rates} /> : undefined}

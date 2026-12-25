@@ -523,6 +523,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/yonetim/tarife/kalemler/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Items
+         * @description Bölümler and coded nodes in tree order; the filters combine.
+         *
+         *     ``parent_section`` or ``parent_code`` gives what is directly under it, and
+         *     ``level=section`` the top. ``empty`` lists the items the field applies to that
+         *     have no value: unit and limit, GTİPs only.
+         */
+        get: operations["list_tariff_items"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/yonetim/tarife/kalemler/{year}/bolum/{no}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Section Item */
+        get: operations["get_tariff_section_item"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Section Item */
+        patch: operations["update_tariff_section_item"];
+        trace?: never;
+    };
+    "/api/v1/yonetim/tarife/kalemler/{year}/kod/{code}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Code Item */
+        get: operations["get_tariff_code_item"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Code Item */
+        patch: operations["update_tariff_code_item"];
+        trace?: never;
+    };
     "/api/v1/yonetim/tarife/yayinlar/": {
         parameters: {
             query?: never;
@@ -820,6 +880,18 @@ export interface components {
             validity_start: string;
         };
         /**
+         * ByHand
+         * @description Which fields were edited by hand: an import does not replace them.
+         */
+        ByHand: {
+            /** Description */
+            description: boolean;
+            /** Legal Limit */
+            legal_limit: boolean;
+            /** Unit */
+            unit: boolean;
+        };
+        /**
          * Calculation
          * @description Without a calculable rate there are no lines, and ``raw`` explains why.
          */
@@ -957,6 +1029,92 @@ export interface components {
             /** Name */
             name: string;
         };
+        /**
+         * ItemIn
+         * @description Send only what changes. Null (or empty text) clears a field.
+         */
+        ItemIn: {
+            /** Description */
+            description?: string | null;
+            /** Legal Limit */
+            legal_limit?: string | null;
+            unit?: components["schemas"]["Unit"] | null;
+        };
+        /** ItemOut */
+        ItemOut: {
+            /** Ancestors */
+            ancestors: components["schemas"]["Ancestor"][];
+            by_hand: components["schemas"]["ByHand"];
+            /** Code */
+            code: string | null;
+            /** Description */
+            description: string | null;
+            /** Editable */
+            editable: boolean;
+            /** Edited At */
+            edited_at: string | null;
+            /** Edited By */
+            edited_by: string | null;
+            /** Edition */
+            edition: number;
+            /** Has Description */
+            has_description: boolean;
+            /** Is Leaf */
+            is_leaf: boolean;
+            /** Legal Limit */
+            legal_limit: string | null;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "section" | "chapter" | "heading" | "subheading" | "gtip";
+            /** Name */
+            name: string;
+            /** Section No */
+            section_no: number | null;
+            unit: components["schemas"]["Unit"] | null;
+        };
+        /** ItemPage */
+        ItemPage: {
+            /** Count */
+            count: number;
+            /** Editable */
+            editable: boolean;
+            /** Edition */
+            edition: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Results */
+            results: components["schemas"]["ItemSummary"][];
+        };
+        /**
+         * ItemSummary
+         * @description A Bölüm has ``section_no``; every other item has ``code``.
+         */
+        ItemSummary: {
+            /** Code */
+            code: string | null;
+            /** Edited At */
+            edited_at: string | null;
+            /** Has Description */
+            has_description: boolean;
+            /** Is Leaf */
+            is_leaf: boolean;
+            /** Legal Limit */
+            legal_limit: string | null;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "section" | "chapter" | "heading" | "subheading" | "gtip";
+            /** Name */
+            name: string;
+            /** Section No */
+            section_no: number | null;
+            unit: components["schemas"]["Unit"] | null;
+        };
         /** JobIn */
         JobIn: {
             /** Dry Run */
@@ -965,7 +1123,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "tree" | "rates";
+            kind: "tree" | "rates" | "items";
             /** Upload Id */
             upload_id: number;
             /** Year */
@@ -975,6 +1133,8 @@ export interface components {
         Limits: {
             /** Groups */
             groups: number;
+            /** Items */
+            items: number;
             /** Rates */
             rates: number;
             /** Tree */
@@ -1006,10 +1166,14 @@ export interface components {
             children: components["schemas"]["Child"][];
             /** Code */
             code: string;
+            /** Description */
+            description: string | null;
             /** Edition */
             edition: number;
             /** Is Leaf */
             is_leaf: boolean;
+            /** Legal Limit */
+            legal_limit?: string | null;
             /**
              * Level
              * @enum {string}
@@ -1019,6 +1183,7 @@ export interface components {
             name: string;
             /** Rates */
             rates?: components["schemas"]["Rate"][] | null;
+            unit?: components["schemas"]["Unit"] | null;
         };
         /**
          * NodeIndex
@@ -1273,6 +1438,8 @@ export interface components {
         SectionDetail: {
             /** Children */
             children: components["schemas"]["Child"][];
+            /** Description */
+            description: string | null;
             /** Edition */
             edition: number;
             /** Name */
@@ -1317,7 +1484,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "tree" | "rates" | "publish" | "rollback";
+            kind: "tree" | "rates" | "items" | "publish" | "rollback";
             /** Report */
             report: string;
             /** Started At */
@@ -1357,7 +1524,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "tree" | "rates" | "publish" | "rollback";
+            kind: "tree" | "rates" | "items" | "publish" | "rollback";
             /** Started At */
             started_at: string | null;
             /**
@@ -1372,6 +1539,12 @@ export interface components {
             /** Year */
             year: number;
         };
+        /**
+         * Unit
+         * @description The closed list of Ölçü Birimi. "Birim yok" is a value; blank is not filled.
+         * @enum {string}
+         */
+        Unit: "Adet" | "100 Adet" | "1000 Adet" | "Çift" | "Baş" | "Hücre adedi" | "Metre" | "m2" | "m3" | "1000 m3" | "Litre" | "Litre saf alkol (%100)" | "Gram" | "Karat" | "Gram fissile izotop" | "Kg N" | "Kg K2O" | "Kg KOH" | "Kg NaOH" | "Kg P2O5" | "Kg H2O2" | "Kg U" | "Kg metil amin" | "Kg %90 kuru ürün" | "Kg net kurutulmuş ağırlık" | "Kg kolin klorür" | "1000 kWh" | "TJ" | "GT" | "ct/l" | "t CO2" | "Birim yok";
         /** UploadOut */
         UploadOut: {
             /**
@@ -1383,6 +1556,8 @@ export interface components {
             groups_size: number | null;
             /** Id */
             id: number;
+            /** Items Size */
+            items_size: number | null;
             /** Rates Size */
             rates_size: number | null;
             /** Tree Size */
@@ -2994,6 +3169,269 @@ export interface operations {
             };
         };
     };
+    list_tariff_items: {
+        parameters: {
+            query: {
+                edition: number;
+                q?: string;
+                empty?: ("description" | "unit" | "legal_limit") | null;
+                level?: ("section" | "chapter" | "heading" | "subheading" | "gtip") | null;
+                parent_section?: number | null;
+                parent_code?: string | null;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemPage"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    get_tariff_section_item: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year: number;
+                no: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    update_tariff_section_item: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year: number;
+                no: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    get_tariff_code_item: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year: number;
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    update_tariff_code_item: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year: number;
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
     publish_edition: {
         parameters: {
             query?: never;
@@ -3075,6 +3513,8 @@ export interface operations {
                 "multipart/form-data": {
                     /** Groups */
                     groups?: string | null;
+                    /** Items */
+                    items?: string | null;
                     /** Rates */
                     rates?: string | null;
                     /** Tree */

@@ -262,19 +262,40 @@ const options: Options = {
 	components: components as Components,
 };
 
+type HastNode = { type: string; tagName?: string; children?: HastNode[] };
+
+/** `#` becomes an h3: under a page's h1 and the h2 of the sheet around it. */
+function demoteHeadings(node: HastNode) {
+	const level = /^h([1-6])$/.exec(node.tagName ?? "")?.[1];
+	if (level) node.tagName = `h${Math.min(Number(level) + 2, 6)}`;
+	node.children?.forEach(demoteHeadings);
+}
+
+const rehypeUnderSheet = () => demoteHeadings;
+
+const underSheetOptions: Options = {
+	...options,
+	rehypePlugins: [...(options.rehypePlugins ?? []), rehypeUnderSheet],
+};
+
 export function Markdown({
 	source,
 	className,
 	kodCards = {},
+	underSheet = false,
 }: {
 	source: string;
 	className?: string;
 	kodCards?: KodCards;
+	/** For a text inside a Sheet: its headings start below the Sheet's own. */
+	underSheet?: boolean;
 }) {
 	return (
 		<div className={className}>
 			<KodCardsContext.Provider value={kodCards}>
-				<ReactMarkdown {...options}>{source}</ReactMarkdown>
+				<ReactMarkdown {...(underSheet ? underSheetOptions : options)}>
+					{source}
+				</ReactMarkdown>
 			</KodCardsContext.Provider>
 		</div>
 	);
