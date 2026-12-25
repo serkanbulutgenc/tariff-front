@@ -620,6 +620,16 @@ export const messages = {
 		section: "Bölüm",
 		fullDefinition: "Tam tanım",
 		children: "Alt kalemler",
+		item: {
+			description: "Açıklama",
+			showDescription: "Açıklamayı göster",
+			hideDescription: "Açıklamayı gizle",
+			facts: "Cetvel bilgileri",
+			unit: "Ölçü Birimi",
+			legalLimit: "Kanuni Vergi Haddi (bilgi amaçlı)",
+			legalLimitNote:
+				"474 sayılı Kanun'la belirlenmiş yüzdedir. Uygulanan Gümrük Vergisi değildir ve vergi hesabına girmez.",
+		},
 		tabs: {
 			label: "Kalem bilgileri",
 			detail: "Alt kalemler",

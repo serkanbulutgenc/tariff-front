@@ -26,6 +26,8 @@ export function TariffPage({
 	name,
 	actions,
 	definition,
+	facts,
+	description,
 	listLabel,
 	children,
 	after,
@@ -44,6 +46,10 @@ export function TariffPage({
 	/** What can be done with the node, under its name. */
 	actions?: ReactNode;
 	definition?: string;
+	/** A GTİP's Ölçü Birimi and Kanuni Vergi Haddi. */
+	facts?: ReactNode;
+	/** The Açıklama, before the sub-items or the tabs. */
+	description?: ReactNode;
 	listLabel: string;
 	children: ReactNode;
 	/** Content below the child list, outside its navigation landmark. */
@@ -102,6 +108,8 @@ export function TariffPage({
 						<p className="text-pretty">{definition}</p>
 					</Sheet>
 				)}
+				{facts}
+				{description}
 				{tabbed ? (
 					<TariffTabs
 						initial={initialTab}
