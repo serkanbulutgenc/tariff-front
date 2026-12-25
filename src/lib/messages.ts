@@ -407,6 +407,7 @@ export const messages = {
 		kinds: {
 			tree: "Tarife ağacı",
 			rates: "Oranlar",
+			items: "Kalem bilgileri",
 			publish: "Yayınlama",
 			rollback: "Geri dönüş",
 		},
