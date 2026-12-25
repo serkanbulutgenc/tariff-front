@@ -10,6 +10,7 @@ import { TOKEN_KEY } from "./auth";
 import { messages } from "./messages";
 import { codeName, titleCase } from "./titles";
 import { sectionKey, sectionNoOf } from "./tree";
+import { formatDate } from "./yazi";
 
 export type Item = components["schemas"]["ItemOut"];
 export type ItemSummary = components["schemas"]["ItemSummary"];
@@ -175,6 +176,23 @@ export class KalemError extends Error {
 	) {
 		super(message);
 	}
+}
+
+/**
+ * Who last edited the item, and when. A new Taslak Sürüm takes over a
+ * hand-edited Açıklama without either, so no date does not mean never edited.
+ */
+export function editNote(
+	item: Pick<Item, "edited_at" | "edited_by" | "by_hand">,
+): string {
+	const t = messages.kalemler;
+	if (item.edited_at) {
+		const who = item.edited_by ?? t.goneAccount;
+		return `${t.lastEdit}: ${who}, ${formatDate(item.edited_at)}`;
+	}
+	return Object.values(item.by_hand).some(Boolean)
+		? t.carriedOver
+		: t.neverEdited;
 }
 
 /** The server's own words (already Turkish) for these. */

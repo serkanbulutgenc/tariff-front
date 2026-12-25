@@ -20,6 +20,7 @@ import {
 import {
 	browserKalemler,
 	changes,
+	editNote,
 	formValues,
 	type Item,
 	type ItemInput,
@@ -36,7 +37,6 @@ import {
 import { messages } from "#/lib/messages";
 import { fullDefinition } from "#/lib/tariff";
 import { withTitle } from "#/lib/titles";
-import { formatDate } from "#/lib/yazi";
 
 const t = messages.kalemler;
 /** The choice list cannot hold empty text. "Birim yok" is a unit of its own. */
@@ -104,11 +104,7 @@ function Editor({
 				{ancestors.length > 0 &&
 					` · ${fullDefinition(ancestors, itemName(item))}`}
 			</p>
-			<p className="mt-2 text-sm">
-				{item.edited_at
-					? `${t.lastEdit}: ${item.edited_by ?? t.goneAccount}, ${formatDate(item.edited_at)}`
-					: t.neverEdited}
-			</p>
+			<p className="mt-2 text-sm">{editNote(item)}</p>
 			<Sheet id="kalem-fields" label={t.fieldsHeading} className="mt-4">
 				{item.editable ? (
 					<EditForm year={year} kalem={kalem} item={item} />

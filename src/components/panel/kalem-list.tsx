@@ -6,7 +6,7 @@ import {
 	tableFeatures,
 	useTable,
 } from "@tanstack/react-table";
-import { Fragment, useId } from "react";
+import { Fragment, useEffect, useId } from "react";
 import { Sheet } from "#/components/box";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
@@ -89,12 +89,7 @@ export function KalemList({ search }: { search: ListSearch }) {
 			{data && year !== undefined && (
 				<>
 					<Sheet id="kalem-find" label={t.findHeading} className="mt-4">
-						<FindForm
-							key={JSON.stringify([year, search.q, search.bos])}
-							editions={editions}
-							year={year}
-							search={search}
-						/>
+						<FindForm editions={editions} year={year} search={search} />
 					</Sheet>
 					<Results year={year} search={search} />
 				</>
@@ -129,6 +124,12 @@ function FindForm({
 				},
 			}),
 	});
+
+	// The address changed (Back, a link): show what it says. Not by remounting,
+	// which would take the focus from the search box.
+	useEffect(() => {
+		form.reset({ q: search.q ?? "", bos: search.bos ?? ANY });
+	}, [form, search.q, search.bos]);
 
 	return (
 		<form

@@ -403,7 +403,7 @@ export const messages = {
 		runHint:
 			"Önce deneyin: deneme hiçbir şey yazmaz. Aktarma, aynı dosyalarla ve aynı yıl için başarılı bir deneme gerektirir; aktarmadan önce veritabanının dökümü alınır. Önce ağacı, sonra oranları aktarın; kalem bilgileri ağaçtan sonra aktarılır.",
 		itemsHint:
-			"Kalem bilgileri Taslak Sürüm'e ya da Geçerli Sürüm'e aktarılır. Geçerli Sürüm'e aktarılanları ziyaretçiler hemen görür.",
+			"Kalem bilgileri Taslak Sürüm'e ya da Geçerli Sürüm'e aktarılır. Geçerli Sürüm'e aktarılanları ziyaretçiler birkaç dakika içinde görür.",
 		importCurrent: "Geçerli Sürüm'e aktar",
 		chooseUpload: "Yükleme",
 		year: "Yıl",
@@ -500,6 +500,7 @@ export const messages = {
 		lastEdit: "Son düzeltme",
 		goneAccount: "silinmiş Hesap",
 		neverEdited: "Bu kalem elle düzeltilmedi.",
+		carriedOver: "Elle Düzeltme başka bir Cetvel Sürümü'nden taşındı.",
 		byHand: "Elle düzeltildi",
 		descriptionHint: "Markdown. Eşya adından ayrı, açıklayıcı metin.",
 		clearDescription: "Açıklamayı boşalt",
@@ -507,7 +508,7 @@ export const messages = {
 		limitProblem:
 			"0 ile 999,999 arasında, en çok üç ondalık basamaklı bir sayı girin.",
 		saveHint:
-			"Kaydedilen alan Elle Düzeltme olur; dosya aktarımı onu değiştirmez. Geçerli Sürüm'deki değişikliği ziyaretçiler hemen görür.",
+			"Kaydedilen alan Elle Düzeltme olur; dosya aktarımı onu değiştirmez. Geçerli Sürüm'deki değişikliği ziyaretçiler birkaç dakika içinde görür.",
 		save: "Kaydet",
 		saving: "Kaydediliyor…",
 		saved: "Kaydedildi.",

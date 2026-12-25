@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { TOKEN_KEY } from "./auth";
 import {
 	changes,
+	editNote,
 	formValues,
 	type Item,
 	itemName,
@@ -90,6 +91,24 @@ describe("changes", () => {
 				heading,
 			),
 		).toEqual({ description: "Yeni." });
+	});
+});
+
+describe("editNote", () => {
+	const at = "2026-12-20T10:00:00Z";
+	const byHand = { description: true, unit: false, legal_limit: false };
+	const t = messages.kalemler;
+
+	it("says who and when, also when the Hesap is gone", () => {
+		expect(
+			editNote(item({ edited_at: at, edited_by: "a@example.com" })),
+		).toContain(`${t.lastEdit}: a@example.com, `);
+		expect(editNote(item({ edited_at: at }))).toContain(t.goneAccount);
+	});
+
+	it("tells a correction carried over from one never made", () => {
+		expect(editNote(item({ by_hand: byHand }))).toBe(t.carriedOver);
+		expect(editNote(item())).toBe(t.neverEdited);
 	});
 });
 

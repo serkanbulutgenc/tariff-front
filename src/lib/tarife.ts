@@ -1,7 +1,7 @@
 /**
  * The panel's side of /api/v1/yonetim/tarife/: upload the source files, try
- * them, import them into the draft. Call it in the browser only; the SSR server
- * has no token.
+ * them, import them into the draft (the item fields also into the Geçerli
+ * Sürüm). Call it in the browser only; the SSR server has no token.
  */
 import { queryOptions } from "@tanstack/react-query";
 import createClient from "openapi-fetch";
