@@ -1,7 +1,7 @@
 /**
  * The panel's side of /api/v1/yonetim/tarife/: upload the source files, try
- * them, import them into the draft. Call it in the browser only; the SSR server
- * has no token.
+ * them, import them into the draft (the item fields also into the Geçerli
+ * Sürüm). Call it in the browser only; the SSR server has no token.
  */
 import { queryOptions } from "@tanstack/react-query";
 import createClient from "openapi-fetch";
@@ -15,8 +15,8 @@ export type TarifeJobDetail = components["schemas"]["TariffJobDetail"];
 export type Upload = components["schemas"]["UploadOut"];
 export type Kind = TarifeJob["kind"];
 /** What the import form offers; the others are made by publishing. */
-export type RunKind = "tree" | "rates";
-export type FileKind = "tree" | "rates" | "groups";
+export type RunKind = "tree" | "rates" | "items";
+export type FileKind = "tree" | "rates" | "groups" | "items";
 
 type Dependencies = {
 	/** Empty in a browser: the API is on the page's own origin. */

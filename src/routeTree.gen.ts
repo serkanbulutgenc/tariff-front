@@ -34,8 +34,10 @@ import { Route as YonetimKurulumRouteImport } from './routes/yonetim.kurulum'
 import { Route as YonetimPanelIndexRouteImport } from './routes/yonetim._panel.index'
 import { Route as YonetimPanelTarifeRouteImport } from './routes/yonetim._panel.tarife'
 import { Route as YonetimPanelUyelerRouteImport } from './routes/yonetim._panel.uyeler'
+import { Route as YonetimPanelKalemlerIndexRouteImport } from './routes/yonetim._panel.kalemler.index'
 import { Route as YonetimPanelYazilarIndexRouteImport } from './routes/yonetim._panel.yazilar.index'
 import { Route as YonetimPanelYazilarIdRouteImport } from './routes/yonetim._panel.yazilar.$id'
+import { Route as YonetimPanelKalemlerYilKalemRouteImport } from './routes/yonetim._panel.kalemler.$yil.$kalem'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -161,6 +163,12 @@ const YonetimPanelUyelerRoute = YonetimPanelUyelerRouteImport.update({
   path: '/uyeler',
   getParentRoute: () => YonetimPanelRoute,
 } as any)
+const YonetimPanelKalemlerIndexRoute =
+  YonetimPanelKalemlerIndexRouteImport.update({
+    id: '/kalemler/',
+    path: '/kalemler/',
+    getParentRoute: () => YonetimPanelRoute,
+  } as any)
 const YonetimPanelYazilarIndexRoute =
   YonetimPanelYazilarIndexRouteImport.update({
     id: '/yazilar/',
@@ -172,6 +180,12 @@ const YonetimPanelYazilarIdRoute = YonetimPanelYazilarIdRouteImport.update({
   path: '/yazilar/$id',
   getParentRoute: () => YonetimPanelRoute,
 } as any)
+const YonetimPanelKalemlerYilKalemRoute =
+  YonetimPanelKalemlerYilKalemRouteImport.update({
+    id: '/kalemler/$yil/$kalem',
+    path: '/kalemler/$yil/$kalem',
+    getParentRoute: () => YonetimPanelRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -199,7 +213,9 @@ export interface FileRoutesByFullPath {
   '/yonetim/uyeler': typeof YonetimPanelUyelerRoute
   '/yonetim/': typeof YonetimPanelIndexRoute
   '/yonetim/yazilar/$id': typeof YonetimPanelYazilarIdRoute
+  '/yonetim/kalemler/': typeof YonetimPanelKalemlerIndexRoute
   '/yonetim/yazilar/': typeof YonetimPanelYazilarIndexRoute
+  '/yonetim/kalemler/$yil/$kalem': typeof YonetimPanelKalemlerYilKalemRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -226,7 +242,9 @@ export interface FileRoutesByTo {
   '/yonetim/tarife': typeof YonetimPanelTarifeRoute
   '/yonetim/uyeler': typeof YonetimPanelUyelerRoute
   '/yonetim/yazilar/$id': typeof YonetimPanelYazilarIdRoute
+  '/yonetim/kalemler': typeof YonetimPanelKalemlerIndexRoute
   '/yonetim/yazilar': typeof YonetimPanelYazilarIndexRoute
+  '/yonetim/kalemler/$yil/$kalem': typeof YonetimPanelKalemlerYilKalemRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -256,7 +274,9 @@ export interface FileRoutesById {
   '/yonetim/_panel/uyeler': typeof YonetimPanelUyelerRoute
   '/yonetim/_panel/': typeof YonetimPanelIndexRoute
   '/yonetim/_panel/yazilar/$id': typeof YonetimPanelYazilarIdRoute
+  '/yonetim/_panel/kalemler/': typeof YonetimPanelKalemlerIndexRoute
   '/yonetim/_panel/yazilar/': typeof YonetimPanelYazilarIndexRoute
+  '/yonetim/_panel/kalemler/$yil/$kalem': typeof YonetimPanelKalemlerYilKalemRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -286,7 +306,9 @@ export interface FileRouteTypes {
     | '/yonetim/uyeler'
     | '/yonetim/'
     | '/yonetim/yazilar/$id'
+    | '/yonetim/kalemler/'
     | '/yonetim/yazilar/'
+    | '/yonetim/kalemler/$yil/$kalem'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -313,7 +335,9 @@ export interface FileRouteTypes {
     | '/yonetim/tarife'
     | '/yonetim/uyeler'
     | '/yonetim/yazilar/$id'
+    | '/yonetim/kalemler'
     | '/yonetim/yazilar'
+    | '/yonetim/kalemler/$yil/$kalem'
   id:
     | '__root__'
     | '/'
@@ -342,7 +366,9 @@ export interface FileRouteTypes {
     | '/yonetim/_panel/uyeler'
     | '/yonetim/_panel/'
     | '/yonetim/_panel/yazilar/$id'
+    | '/yonetim/_panel/kalemler/'
     | '/yonetim/_panel/yazilar/'
+    | '/yonetim/_panel/kalemler/$yil/$kalem'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -545,6 +571,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof YonetimPanelUyelerRouteImport
       parentRoute: typeof YonetimPanelRoute
     }
+    '/yonetim/_panel/kalemler/': {
+      id: '/yonetim/_panel/kalemler/'
+      path: '/kalemler'
+      fullPath: '/yonetim/kalemler/'
+      preLoaderRoute: typeof YonetimPanelKalemlerIndexRouteImport
+      parentRoute: typeof YonetimPanelRoute
+    }
     '/yonetim/_panel/yazilar/': {
       id: '/yonetim/_panel/yazilar/'
       path: '/yazilar'
@@ -559,6 +592,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof YonetimPanelYazilarIdRouteImport
       parentRoute: typeof YonetimPanelRoute
     }
+    '/yonetim/_panel/kalemler/$yil/$kalem': {
+      id: '/yonetim/_panel/kalemler/$yil/$kalem'
+      path: '/kalemler/$yil/$kalem'
+      fullPath: '/yonetim/kalemler/$yil/$kalem'
+      preLoaderRoute: typeof YonetimPanelKalemlerYilKalemRouteImport
+      parentRoute: typeof YonetimPanelRoute
+    }
   }
 }
 
@@ -567,7 +607,9 @@ interface YonetimPanelRouteChildren {
   YonetimPanelUyelerRoute: typeof YonetimPanelUyelerRoute
   YonetimPanelIndexRoute: typeof YonetimPanelIndexRoute
   YonetimPanelYazilarIdRoute: typeof YonetimPanelYazilarIdRoute
+  YonetimPanelKalemlerIndexRoute: typeof YonetimPanelKalemlerIndexRoute
   YonetimPanelYazilarIndexRoute: typeof YonetimPanelYazilarIndexRoute
+  YonetimPanelKalemlerYilKalemRoute: typeof YonetimPanelKalemlerYilKalemRoute
 }
 
 const YonetimPanelRouteChildren: YonetimPanelRouteChildren = {
@@ -575,7 +617,9 @@ const YonetimPanelRouteChildren: YonetimPanelRouteChildren = {
   YonetimPanelUyelerRoute: YonetimPanelUyelerRoute,
   YonetimPanelIndexRoute: YonetimPanelIndexRoute,
   YonetimPanelYazilarIdRoute: YonetimPanelYazilarIdRoute,
+  YonetimPanelKalemlerIndexRoute: YonetimPanelKalemlerIndexRoute,
   YonetimPanelYazilarIndexRoute: YonetimPanelYazilarIndexRoute,
+  YonetimPanelKalemlerYilKalemRoute: YonetimPanelKalemlerYilKalemRoute,
 }
 
 const YonetimPanelRouteWithChildren = YonetimPanelRoute._addFileChildren(
