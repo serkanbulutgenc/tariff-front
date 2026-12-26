@@ -140,42 +140,21 @@ describe("parseLimit", () => {
 });
 
 describe("list", () => {
-	it("starts the tree at the Bölümler", () => {
-		expect(listParams(2026, {})).toEqual({
-			edition: 2026,
-			page: 1,
-			level: "section",
-		});
-	});
-
-	it("lists what is under a Bölüm or a Kod", () => {
-		expect(listParams(2026, { ust: "b10" })).toEqual({
-			edition: 2026,
-			page: 1,
-			parent_section: 10,
-		});
-		expect(listParams(2026, { ust: "10", sayfa: 2 })).toEqual({
-			edition: 2026,
-			page: 2,
-			parent_code: "10",
-		});
-	});
-
-	it("searches and filters the whole edition", () => {
-		expect(listParams(2026, { q: "at", bos: "unit", ust: "01" })).toEqual({
+	it("searches the whole edition, a page at a time", () => {
+		expect(listParams(2026, { q: "at", acik: "b1" })).toEqual({
 			edition: 2026,
 			page: 1,
 			q: "at",
-			empty: "unit",
 		});
+		expect(listParams(2026, { q: "at", sayfa: 2 }).page).toBe(2);
 	});
 
 	it("reads the address, where a Kod may look like a number", () => {
 		expect(
-			parseListSearch({ yil: 2027, q: 8471, ust: 10, sayfa: 3, bos: "unit" }),
-		).toEqual({ yil: 2027, q: "8471", ust: "10", sayfa: 3, bos: "unit" });
+			parseListSearch({ yil: 2027, q: 8471, acik: "b16_84", sayfa: 3 }),
+		).toEqual({ yil: 2027, q: "8471", acik: "b16_84", sayfa: 3 });
 		expect(
-			parseListSearch({ yil: "x", q: " ", ust: "../a", sayfa: 1, bos: "kod" }),
+			parseListSearch({ yil: "x", q: " ", acik: "../a", sayfa: 1 }),
 		).toEqual({});
 	});
 
@@ -213,11 +192,23 @@ describe("kalemlerClient", () => {
 	it("asks for a page of items with the token", async () => {
 		const { api, fetch } = client(200, { results: [] });
 
-		await api.list(2026, { bos: "legal_limit" });
+		await api.list(2026, { q: "at" });
 
 		const sent = fetch.mock.calls[0][0];
-		expect(sent.url).toBe(`${root}?edition=2026&page=1&empty=legal_limit`);
+		expect(sent.url).toBe(`${root}?edition=2026&page=1&q=at`);
 		expect(sent.headers.get("x-session-token")).toBe("t1");
+	});
+
+	it.each([
+		[null, ""],
+		["b3", "?parent_section=3"],
+		["0101", "?parent_code=0101"],
+	])("reads the branch under %s", async (key, query) => {
+		const { api, fetch } = client(200, { rows: [] });
+
+		await api.tree(2026, key);
+
+		expect(fetch.mock.calls[0][0].url).toBe(`${root}2026/agac/${query}`);
 	});
 
 	it.each([

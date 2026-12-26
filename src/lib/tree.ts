@@ -1,6 +1,7 @@
 /** Which branches of the Tarife Ağacı are open, as `/tarife?acik=` keeps it. */
 
-import type { Child } from "./tariff";
+/** A row as far as closing a branch needs it. */
+type Coded = { code: string | null; children: Coded[] };
 
 export type TreeSearch = { acik?: string };
 
@@ -40,7 +41,7 @@ export function openBranch(acik: string | undefined, key: string) {
 	return written(parseOpenKeys([acik, key].filter(Boolean).join(SEPARATOR)));
 }
 
-function codesIn(rows: Child[]): string[] {
+function codesIn(rows: Coded[]): string[] {
 	return rows.flatMap((row) =>
 		row.code === null ? codesIn(row.children) : [row.code],
 	);
@@ -53,7 +54,7 @@ function codesIn(rows: Child[]): string[] {
 export function closeBranch(
 	acik: string | undefined,
 	key: string,
-	rows: Child[],
+	rows: Coded[],
 ): string | undefined {
 	const roots = sectionNoOf(key) === null ? [key] : codesIn(rows);
 	return written(
