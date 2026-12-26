@@ -588,6 +588,26 @@ export interface paths {
         patch: operations["update_tariff_section_item"];
         trace?: never;
     };
+    "/api/v1/yonetim/tarife/kalemler/{year}/bolum/{no}/gecmis/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Section History
+         * @description The Düzeltme Kaydı of a Bölüm, newest first.
+         */
+        get: operations["list_tariff_section_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/yonetim/tarife/kalemler/{year}/kod/{code}/": {
         parameters: {
             query?: never;
@@ -604,6 +624,26 @@ export interface paths {
         head?: never;
         /** Update Code Item */
         patch: operations["update_tariff_code_item"];
+        trace?: never;
+    };
+    "/api/v1/yonetim/tarife/kalemler/{year}/kod/{code}/gecmis/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Code History
+         * @description The Düzeltme Kaydı of a Kodlu Düğüm, newest first.
+         */
+        get: operations["list_tariff_code_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/yonetim/tarife/yayinlar/": {
@@ -911,6 +951,8 @@ export interface components {
             description: boolean;
             /** Legal Limit */
             legal_limit: boolean;
+            /** Name */
+            name: boolean;
             /** Unit */
             unit: boolean;
         };
@@ -994,6 +1036,38 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** CorrectionOut */
+        CorrectionOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** By */
+            by: string | null;
+            /**
+             * Field
+             * @enum {string}
+             */
+            field: "name" | "description" | "unit" | "legal_limit" | "rate";
+            /** Group */
+            group: string | null;
+            /** New */
+            new: string;
+            /** Old */
+            old: string;
+        };
+        /** CorrectionPage */
+        CorrectionPage: {
+            /** Count */
+            count: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Results */
+            results: components["schemas"]["CorrectionOut"][];
+        };
         /** DosyaOut */
         DosyaOut: {
             /** Content Type */
@@ -1061,6 +1135,18 @@ export interface components {
             description?: string | null;
             /** Legal Limit */
             legal_limit?: string | null;
+            /** Name */
+            name?: string | null;
+            /**
+             * Rates
+             * @default []
+             */
+            rates: components["schemas"]["RateIn"][];
+            /**
+             * Totp
+             * @default
+             */
+            totp: string;
             unit?: components["schemas"]["Unit"] | null;
         };
         /** ItemOut */
@@ -1082,6 +1168,8 @@ export interface components {
             edition: number;
             /** Has Description */
             has_description: boolean;
+            /** Is Current */
+            is_current: boolean;
             /** Is Leaf */
             is_leaf: boolean;
             /** Legal Limit */
@@ -1093,6 +1181,8 @@ export interface components {
             level: "section" | "chapter" | "heading" | "subheading" | "gtip";
             /** Name */
             name: string;
+            /** Rates */
+            rates: components["schemas"]["RateRow"][] | null;
             /** Section No */
             section_no: number | null;
             unit: components["schemas"]["Unit"] | null;
@@ -1346,6 +1436,51 @@ export interface components {
             description: string;
             /** Name */
             name: string;
+        };
+        /**
+         * RateIn
+         * @description A percentage, or a text (not calculable), each with an optional EMY.
+         *
+         *     Neither removes the group's rate.
+         */
+        RateIn: {
+            /**
+             * Emy Rate
+             * @default
+             */
+            emy_rate: string;
+            /** Group */
+            group: string;
+            /**
+             * Rate
+             * @default
+             */
+            rate: string;
+            /**
+             * Raw
+             * @default
+             */
+            raw: string;
+        };
+        /**
+         * RateRow
+         * @description One Menşe Grubu's rate of a GTİP. ``calculable`` is null where none is.
+         */
+        RateRow: {
+            /** By Hand */
+            by_hand: boolean;
+            /** Calculable */
+            calculable: boolean | null;
+            /** Emy Rate */
+            emy_rate: string | null;
+            /** Group */
+            group: string;
+            /** Group Name */
+            group_name: string;
+            /** Rate */
+            rate: string | null;
+            /** Raw */
+            raw: string | null;
         };
         /**
          * RecentIn
@@ -3274,6 +3409,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
         };
     };
     get_tariff_item_tree: {
@@ -3326,6 +3470,15 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
         };
     };
     get_tariff_section_item: {
@@ -3369,6 +3522,15 @@ export interface operations {
             };
             /** @description Unprocessable Content */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3430,6 +3592,76 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    list_tariff_section_history: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path: {
+                year: number;
+                no: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectionPage"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
         };
     };
     get_tariff_code_item: {
@@ -3473,6 +3705,15 @@ export interface operations {
             };
             /** @description Unprocessable Content */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3527,6 +3768,76 @@ export interface operations {
             };
             /** @description Unprocessable Content */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    list_tariff_code_history: {
+        parameters: {
+            query?: {
+                page?: number;
+            };
+            header?: never;
+            path: {
+                year: number;
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CorrectionPage"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

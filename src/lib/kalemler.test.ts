@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { TOKEN_KEY } from "./auth";
 import {
 	changes,
+	correctionText,
 	editNote,
 	formValues,
 	type Item,
@@ -10,11 +11,28 @@ import {
 	keyOf,
 	limitProblem,
 	listParams,
+	nameProblem,
+	needsCode,
 	parseLimit,
 	parseListSearch,
+	type RateRow,
+	type RateValues,
+	rateProblem,
+	rateValues,
 	UNITS,
 } from "./kalemler";
 import { messages } from "./messages";
+
+const rate = (group: string, extra: Partial<RateRow>): RateRow => ({
+	group,
+	group_name: group,
+	calculable: null,
+	rate: null,
+	raw: null,
+	emy_rate: null,
+	by_hand: false,
+	...extra,
+});
 
 const item = (extra: Partial<Item> = {}): Item => ({
 	level: "gtip",
@@ -30,7 +48,13 @@ const item = (extra: Partial<Item> = {}): Item => ({
 	editable: true,
 	ancestors: [],
 	description: "Atlar.",
-	by_hand: { description: false, unit: false, legal_limit: false },
+	is_current: true,
+	rates: [
+		rate("DU", { calculable: true, rate: "10" }),
+		rate("AB", { calculable: true, rate: "0" }),
+		rate("EAGU", {}),
+	],
+	by_hand: { name: false, description: false, unit: false, legal_limit: false },
 	edited_by: null,
 	...extra,
 });
@@ -85,18 +109,82 @@ describe("changes", () => {
 
 	it("never sends unit or limit for anything but a GTİP", () => {
 		const heading = item({ level: "heading", unit: null, legal_limit: null });
-		expect(
-			changes(
-				{ description: "Yeni.", unit: "Adet", legal_limit: "5" },
-				heading,
-			),
-		).toEqual({ description: "Yeni." });
+		const typed = { ...formValues(item()), description: "Yeni." };
+		expect(changes({ ...typed, name: heading.name }, heading)).toEqual({
+			description: "Yeni.",
+		});
+	});
+});
+
+/** The form of `item()` with one group's rate typed over. */
+const typedRate = (group: string, typed: Partial<RateValues>) => ({
+	rates: formValues(item()).rates.map((row) =>
+		row.group === group ? { ...row, ...typed } : row,
+	),
+});
+
+describe("names and rates", () => {
+	const row = (group: string) =>
+		item().rates?.find((each) => each.group === group) as RateRow;
+	const problem = (group: string, typed: Partial<RateValues>) =>
+		rateProblem({ ...rateValues(row(group)), ...typed }, row(group));
+	const t = messages.kalemler;
+
+	it("sends a new name, trimmed, and never an empty one", () => {
+		expect(edited({ name: " Atlar " })).toEqual({ name: "Atlar" });
+		expect(edited({ name: `${item().name}  ` })).toEqual({});
+		expect(edited({ name: "  " })).toEqual({});
+		expect(nameProblem("  ")).toBe(t.nameRequired);
+	});
+
+	it("sends only the groups that changed, with a point", () => {
+		expect(edited(typedRate("DU", { rate: "7,5", emy_rate: "2" }))).toEqual({
+			rates: [{ group: "DU", rate: "7.5", raw: "", emy_rate: "2" }],
+		});
+		expect(edited(typedRate("AB", { rate: "", raw: " T1 + 3 " }))).toEqual({
+			rates: [{ group: "AB", rate: "", raw: "T1 + 3", emy_rate: "" }],
+		});
+		expect(edited(typedRate("DU", { rate: "10,0" }))).toEqual({});
+	});
+
+	it("removes a rate when all is cleared, but never DU's", () => {
+		expect(edited(typedRate("AB", { rate: "" }))).toEqual({
+			rates: [{ group: "AB", rate: "", raw: "", emy_rate: "" }],
+		});
+		expect(edited(typedRate("DU", { rate: "" }))).toEqual({});
+		expect(problem("DU", { rate: "" })).toBe(t.generalRequired);
+	});
+
+	it("says why a rate cannot be saved", () => {
+		expect(problem("DU", { rate: "101" })).toBe(t.percentProblem);
+		expect(problem("DU", { raw: "x" })).toBe(t.rateAndText);
+		expect(problem("AB", { rate: "", emy_rate: "1" })).toBe(t.emyAlone);
+		// A group without a rate has nothing wrong with it.
+		expect(problem("EAGU", {})).toBeUndefined();
+	});
+
+	it("asks for a code only for a name or rate of the Geçerli Sürüm", () => {
+		expect(needsCode({ name: "x" }, item())).toBe(true);
+		expect(needsCode({ rates: [] }, item())).toBe(true);
+		expect(needsCode({ unit: "Adet" }, item())).toBe(false);
+		expect(needsCode({ name: "x" }, item({ is_current: false }))).toBe(false);
+	});
+
+	it("writes the history's values the Turkish way", () => {
+		expect(correctionText("rate", "%7.5, EMY %2")).toBe("%7,5, EMY %2");
+		expect(correctionText("rate", "en çok 12.5")).toBe("en çok 12.5");
+		expect(correctionText("name", "")).toBe(t.empty);
 	});
 });
 
 describe("editNote", () => {
 	const at = "2026-12-20T10:00:00Z";
-	const byHand = { description: true, unit: false, legal_limit: false };
+	const byHand = {
+		name: false,
+		description: true,
+		unit: false,
+		legal_limit: false,
+	};
 	const t = messages.kalemler;
 
 	it("says who and when, also when the Hesap is gone", () => {

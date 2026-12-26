@@ -463,7 +463,7 @@ export const messages = {
 	kalemler: {
 		heading: "Kalem bilgileri",
 		intro:
-			"Ağaçtan bir kalem seçin ya da arayın; Açıklama, Ölçü Birimi ve Kanuni Vergi Haddi'ni düzeltin. Ölçü Birimi ve Kanuni Vergi Haddi yalnızca GTİP'te olur.",
+			"Ağaçtan bir kalem seçin ya da arayın; eşya adını, oranları, Açıklama'yı, Ölçü Birimi'ni ve Kanuni Vergi Haddi'ni düzeltin. Oranlar, Ölçü Birimi ve Kanuni Vergi Haddi yalnızca GTİP'te olur.",
 		findHeading: "Kalem bul",
 		edition: "Cetvel Sürümü",
 		query: "Kod ya da eşya adı",
@@ -477,10 +477,37 @@ export const messages = {
 		backToTree: "Tarife Ağacı'na dön",
 		collapseAll: "Tümünü kapat",
 		fields: {
+			name: "Eşya adı",
 			description: "Açıklama",
 			unit: "Ölçü Birimi",
 			legal_limit: "Kanuni Vergi Haddi (%)",
+			rate: "Oran",
 		},
+		nameHint:
+			"Kayıtlı yazımıyla düzeltin; sayfalarda başlık biçiminde gösterilebilir.",
+		nameRequired: "Eşya adı boş olamaz.",
+		ratesHeading: "Menşe Grubu oranları",
+		ratesHint:
+			"Her grupta ya bir yüzde ya da hesaplanamayan oranın metni yazılır; EMY isteğe bağlıdır. Hepsi boşsa o grubun oranı yoktur. DU oranı kaldırılamaz.",
+		noGroups: "Bu Cetvel Sürümü'nün oranları henüz aktarılmadı.",
+		percent: "GV (%)",
+		rateText: "Metin (hesaplanamaz)",
+		emy: "EMY (%)",
+		noRate: "Oran yok",
+		percentProblem:
+			"0 ile 100 arasında, en çok üç ondalık basamaklı bir sayı girin.",
+		rateAndText: "Yüzde ve metinden yalnızca biri yazılabilir.",
+		emyAlone: "EMY tek başına yazılamaz; yüzde ya da metin girin.",
+		generalRequired: "DU oranı değiştirilebilir ama kaldırılamaz.",
+		code: "Doğrulayıcı uygulama kodu",
+		codeHint:
+			"Geçerli Sürüm'de ad ya da oran kaydetmek için yeni bir kod gerekir. Girişte kullandığınız kod sayılmaz.",
+		history: "Değişiklik geçmişi",
+		noHistory: "Kayıtlı değişiklik yok.",
+		empty: "Boş",
+		newer: "Daha yeni",
+		older: "Daha eski",
+		showAll: "Tamamını göster",
 		fieldsHeading: "Kalem alanları",
 		notFilled: "Boş",
 		edit: "Düzenle",

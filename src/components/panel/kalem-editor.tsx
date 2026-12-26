@@ -4,6 +4,7 @@ import { Link, useBlocker } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { Sheet } from "#/components/box";
 import { Markdown } from "#/components/markdown/markdown";
+import { KalemHistory } from "#/components/panel/kalem-history";
 import { itemLabel } from "#/components/panel/kalem-list";
 import { YaziBody } from "#/components/panel/yazi-body";
 import { Badge } from "#/components/ui/badge";
@@ -17,11 +18,13 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "#/components/ui/select";
+import { Textarea } from "#/components/ui/textarea";
 import {
 	browserKalemler,
 	changes,
 	editNote,
 	formValues,
+	historyKey,
 	type Item,
 	type ItemInput,
 	type ItemValues,
@@ -29,8 +32,14 @@ import {
 	itemListKey,
 	itemName,
 	itemQuery,
+	itemTreeKey,
+	KalemError,
 	type ListSearch,
 	limitProblem,
+	nameProblem,
+	needsCode,
+	type RateRow,
+	rateProblem,
 	UNITS,
 	type Unit,
 } from "#/lib/kalemler";
@@ -112,6 +121,7 @@ function Editor({
 					<ReadOnly item={item} />
 				)}
 			</Sheet>
+			<KalemHistory year={year} kalem={kalem} />
 		</>
 	);
 }
@@ -157,8 +167,29 @@ function ReadOnly({ item }: { item: Item }) {
 					))}
 				</dl>
 			)}
+			{item.rates && item.rates.length > 0 && (
+				<>
+					<h3 className="mt-4 font-semibold">{t.ratesHeading}</h3>
+					<ul className="mt-1 flex flex-col gap-2">
+						{item.rates.map((row) => (
+							<li key={row.group} className="flex flex-wrap items-center gap-2">
+								<span className="font-semibold">{row.group_name}:</span>
+								<span>{rateSummary(row)}</span>
+								<ByHand on={row.by_hand} />
+							</li>
+						))}
+					</ul>
+				</>
+			)}
 		</>
 	);
+}
+
+function rateSummary(row: RateRow): string {
+	if (row.calculable === null) return t.noRate;
+	const percent = (value: string) => `%${value.replace(".", ",")}`;
+	const text = row.calculable ? percent(row.rate ?? "") : (row.raw ?? "");
+	return row.emy_rate ? `${text}, EMY ${percent(row.emy_rate)}` : text;
 }
 
 type Write = { body: ItemInput; typed: ItemValues };
@@ -185,9 +216,19 @@ function EditForm({
 	const form = useForm({ defaultValues: initial });
 	const values = useStore(form.store, (state) => state.values);
 	const gtip = item.level === "gtip";
+	const badName = nameProblem(values.name);
 	const badLimit = gtip ? limitProblem(values.legal_limit) : undefined;
+	const badRates = values.rates.map((typed, index) => {
+		const row = baseline.rates?.[index];
+		return row && rateProblem(typed, row);
+	});
+	const invalid = Boolean(badName || badLimit || badRates.some(Boolean));
 	const body = changes(values, baseline);
 	const dirty = Object.keys(body).length > 0;
+	const [code, setCode] = useState("");
+	// The draft may have become the Geçerli Sürüm while the form was open.
+	const [codeAsked, setCodeAsked] = useState(false);
+	const askCode = codeAsked || needsCode(body, baseline);
 
 	const save = useMutation({
 		mutationFn: ({ body }: Write) =>
@@ -195,22 +236,42 @@ function EditForm({
 		onSuccess: (next, { typed }) => {
 			queryClient.setQueryData(itemKey(year, kalem), next);
 			queryClient.removeQueries({ queryKey: itemListKey });
+			queryClient.removeQueries({ queryKey: itemTreeKey });
+			queryClient.invalidateQueries({ queryKey: historyKey(year, kalem) });
 			// Unless it has been typed in since, a field shows what was kept.
 			const kept = formValues(next);
-			for (const name of ["description", "unit", "legal_limit"] as const) {
+			for (const name of [
+				"name",
+				"description",
+				"unit",
+				"legal_limit",
+			] as const) {
 				if (form.getFieldValue(name) === typed[name]) {
 					form.setFieldValue(name, kept[name]);
 				}
 			}
+			kept.rates.forEach((row, index) => {
+				const now = form.getFieldValue(`rates[${index}]`);
+				if (JSON.stringify(now) === JSON.stringify(typed.rates[index])) {
+					form.setFieldValue(`rates[${index}]`, row);
+				}
+			});
 			setBaseline(next);
+			setCode("");
+			setCodeAsked(false);
+		},
+		onError: (error) => {
+			if (error instanceof KalemError && error.code === "code_required") {
+				setCodeAsked(true);
+			}
 		},
 	});
 
 	useBlocker({
-		shouldBlockFn: () =>
-			(dirty || badLimit !== undefined) && !window.confirm(t.leave),
-		enableBeforeUnload: () => dirty || badLimit !== undefined,
+		shouldBlockFn: () => (dirty || invalid) && !window.confirm(t.leave),
+		enableBeforeUnload: () => dirty || invalid,
 	});
+	const ready = dirty && !invalid && !(askCode && !code.trim());
 
 	return (
 		<form
@@ -218,12 +279,46 @@ function EditForm({
 			noValidate
 			onSubmit={(event) => {
 				event.preventDefault();
-				if (dirty && !badLimit && !save.isPending) {
-					save.mutate({ body, typed: values });
+				if (ready && !save.isPending) {
+					save.mutate({
+						body: askCode ? { ...body, totp: code.trim() } : body,
+						typed: values,
+					});
 				}
 			}}
 			className="flex flex-col gap-4"
 		>
+			<form.Field name="name">
+				{(field) => (
+					<div className="flex flex-col gap-2">
+						<div className="flex flex-wrap items-center gap-2">
+							<Label htmlFor={`${id}-name`}>{t.fields.name}</Label>
+							<ByHand on={baseline.by_hand.name} />
+						</div>
+						<Textarea
+							id={`${id}-name`}
+							rows={2}
+							maxLength={5000}
+							value={field.state.value}
+							aria-invalid={badName !== undefined}
+							aria-describedby={`${id}-name-note`}
+							onBlur={field.handleBlur}
+							onChange={(event) => field.handleChange(event.target.value)}
+						/>
+						<p
+							id={`${id}-name-note`}
+							role={badName ? "alert" : undefined}
+							className={
+								badName
+									? "text-sm font-medium"
+									: "text-sm text-muted-foreground"
+							}
+						>
+							{badName ?? t.nameHint}
+						</p>
+					</div>
+				)}
+			</form.Field>
 			<form.Field name="description">
 				{(field) => (
 					<div className="flex flex-col gap-2">
@@ -315,7 +410,79 @@ function EditForm({
 							</div>
 						)}
 					</form.Field>
+					<fieldset className="flex flex-col gap-3">
+						<legend className="font-semibold">{t.ratesHeading}</legend>
+						<p className="text-sm text-muted-foreground">
+							{baseline.rates?.length ? t.ratesHint : t.noGroups}
+						</p>
+						{baseline.rates?.map((row, index) => (
+							<fieldset key={row.group} className="border p-3">
+								<legend className="px-1 text-sm font-semibold">
+									{row.group_name} ({row.group})
+								</legend>
+								<div className="grid gap-3 sm:grid-cols-[7rem_1fr_7rem]">
+									{(
+										[
+											["rate", t.percent],
+											["raw", t.rateText],
+											["emy_rate", t.emy],
+										] as const
+									).map(([part, label]) => (
+										<form.Field key={part} name={`rates[${index}].${part}`}>
+											{(field) => (
+												<div className="flex flex-col gap-1">
+													<Label htmlFor={`${id}-${row.group}-${part}`}>
+														{label}
+													</Label>
+													<Input
+														id={`${id}-${row.group}-${part}`}
+														inputMode={part === "raw" ? "text" : "decimal"}
+														maxLength={part === "raw" ? 2000 : 7}
+														className="font-mono"
+														value={field.state.value}
+														aria-invalid={badRates[index] !== undefined}
+														onBlur={field.handleBlur}
+														onChange={(event) =>
+															field.handleChange(event.target.value)
+														}
+													/>
+												</div>
+											)}
+										</form.Field>
+									))}
+								</div>
+								{badRates[index] && (
+									<p role="alert" className="mt-2 text-sm font-medium">
+										{badRates[index]}
+									</p>
+								)}
+								{row.by_hand && (
+									<p className="mt-2">
+										<ByHand on />
+									</p>
+								)}
+							</fieldset>
+						))}
+					</fieldset>
 				</>
+			)}
+			{askCode && (
+				<div className="flex flex-col gap-1">
+					<Label htmlFor={`${id}-code`}>{t.code}</Label>
+					<Input
+						id={`${id}-code`}
+						inputMode="numeric"
+						autoComplete="one-time-code"
+						maxLength={20}
+						className="max-w-40 font-mono"
+						aria-describedby={`${id}-code-note`}
+						value={code}
+						onChange={(event) => setCode(event.target.value)}
+					/>
+					<p id={`${id}-code-note`} className="text-sm text-muted-foreground">
+						{t.codeHint}
+					</p>
+				</div>
 			)}
 			{save.error && (
 				<p role="alert" className="text-sm font-medium">
@@ -324,10 +491,7 @@ function EditForm({
 			)}
 			<p className="text-sm">{t.saveHint}</p>
 			<div className="flex flex-wrap items-center gap-3">
-				<Button
-					type="submit"
-					disabled={!dirty || badLimit !== undefined || save.isPending}
-				>
+				<Button type="submit" disabled={!ready || save.isPending}>
 					{save.isPending ? t.saving : t.save}
 				</Button>
 				<output className="text-sm">
