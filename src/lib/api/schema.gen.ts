@@ -547,6 +547,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/yonetim/tarife/kalemler/{year}/agac/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Item Tree
+         * @description One branch of the Tarife Ağacı: what is directly under the parent.
+         *
+         *     Without a parent, the Bölümler. Grouping rows stay, with their rows nested,
+         *     and nothing is paged. ``parent_code`` wins over ``parent_section``.
+         */
+        get: operations["get_tariff_item_tree"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/yonetim/tarife/kalemler/{year}/bolum/{no}/": {
         parameters: {
             query?: never;
@@ -1115,6 +1138,15 @@ export interface components {
             section_no: number | null;
             unit: components["schemas"]["Unit"] | null;
         };
+        /** ItemTree */
+        ItemTree: {
+            /** Editable */
+            editable: boolean;
+            /** Edition */
+            edition: number;
+            /** Rows */
+            rows: components["schemas"]["TreeRow"][];
+        };
         /** JobIn */
         JobIn: {
             /** Dry Run */
@@ -1538,6 +1570,26 @@ export interface components {
             upload_id: number | null;
             /** Year */
             year: number;
+        };
+        /**
+         * TreeRow
+         * @description A Bölüm has ``section_no``, a Kodlu Düğüm ``code``; neither does a grouping.
+         *
+         *     A ``grouping`` row nests the rows under it; the others nest nothing.
+         */
+        TreeRow: {
+            /** Children */
+            children: components["schemas"]["TreeRow"][];
+            /** Code */
+            code: string | null;
+            /** Is Leaf */
+            is_leaf: boolean;
+            /** Level */
+            level: ("section" | "chapter" | "heading" | "subheading" | "gtip") | null;
+            /** Name */
+            name: string;
+            /** Section No */
+            section_no: number | null;
         };
         /**
          * Unit
@@ -3193,6 +3245,58 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemPage"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    get_tariff_item_tree: {
+        parameters: {
+            query?: {
+                parent_section?: number | null;
+                parent_code?: string | null;
+            };
+            header?: never;
+            path: {
+                year: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemTree"];
                 };
             };
             /** @description Not Found */

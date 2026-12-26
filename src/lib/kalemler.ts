@@ -9,15 +9,16 @@ import type { components, paths } from "./api/schema.gen";
 import { TOKEN_KEY } from "./auth";
 import { messages } from "./messages";
 import { codeName, titleCase } from "./titles";
-import { sectionKey, sectionNoOf } from "./tree";
+import { parseTreeSearch, sectionKey, sectionNoOf } from "./tree";
 import { formatDate } from "./yazi";
 
 export type Item = components["schemas"]["ItemOut"];
 export type ItemSummary = components["schemas"]["ItemSummary"];
 export type ItemPage = components["schemas"]["ItemPage"];
+export type ItemTree = components["schemas"]["ItemTree"];
+export type TreeRow = components["schemas"]["TreeRow"];
 export type ItemInput = components["schemas"]["ItemIn"];
 export type Unit = components["schemas"]["Unit"];
-export type Empty = "description" | "unit" | "legal_limit";
 
 /** A record, so that a unit the API gains or loses fails the typecheck. */
 const UNIT_SET: Record<Unit, true> = {
@@ -61,14 +62,12 @@ export type ListSearch = {
 	yil?: number;
 	/** A Kod or words of the name. */
 	q?: string;
-	/** Only the items with this field empty. */
-	bos?: Empty;
-	/** The item whose children are listed: `b3` for a Bölüm, else its Kod. */
-	ust?: string;
+	/** The open branches of the tree, as `lib/tree` writes them. */
+	acik?: string;
+	/** Of the search results. */
 	sayfa?: number;
 };
 
-const EMPTIES: Empty[] = ["description", "unit", "legal_limit"];
 // A Bölüm No is marked, so that Bölüm 10 is not Fasıl 10.
 const ITEM_KEY = /^(b[1-9]\d?|\d{1,12})$/;
 
@@ -86,32 +85,21 @@ export function parseListSearch(search: Record<string, unknown>): ListSearch {
 	const text = (value: unknown) =>
 		typeof value === "string" || typeof value === "number" ? String(value) : "";
 	const q = text(search.q).trim().slice(0, 200);
-	const ust = text(search.ust);
 	const page = Number(search.sayfa);
 	return {
 		yil: parseYear(search.yil),
 		q: q || undefined,
-		bos: EMPTIES.find((empty) => empty === search.bos),
-		ust: isItemKey(ust) ? ust : undefined,
+		acik: parseTreeSearch(search).acik,
 		sayfa: Number.isInteger(page) && page > 1 ? page : undefined,
 	};
 }
 
-/**
- * The API's filters all apply at once, and a parent means only what is directly
- * under it. So a search or an empty-field filter looks at the whole edition, and
- * otherwise the Tarife Ağacı is browsed from the Bölüm down.
- */
-export function listParams(year: number, search: ListSearch) {
-	const { q, bos, ust, sayfa } = search;
-	const base = { edition: year, page: sayfa ?? 1 };
-	if (q || bos) return { ...base, q, empty: bos };
-	if (!ust) return { ...base, level: "section" as const };
-	const no = sectionNoOf(ust);
-	return no === null
-		? { ...base, parent_code: ust }
-		: { ...base, parent_section: no };
-}
+/** The search looks at the whole edition; without one the tree is shown. */
+export const listParams = (year: number, { q, sayfa }: ListSearch) => ({
+	edition: year,
+	page: sayfa ?? 1,
+	q,
+});
 
 export const keyOf = (item: Pick<ItemSummary, "code" | "section_no">) =>
 	item.code ?? sectionKey(item.section_no ?? 0);
@@ -267,6 +255,21 @@ export function kalemlerClient({ baseUrl, fetch, storage }: Dependencies) {
 					...options,
 				}),
 			),
+		/** What is directly under `key`; without one, the Bölümler. */
+		tree: (year: number, key: string | null) =>
+			send<ItemTree>((options) => {
+				const no = key === null ? null : sectionNoOf(key);
+				return api.GET("/api/v1/yonetim/tarife/kalemler/{year}/agac/", {
+					params: {
+						path: { year },
+						query:
+							no === null
+								? { parent_code: key ?? undefined }
+								: { parent_section: no },
+					},
+					...options,
+				});
+			}),
 		get: (year: number, key: string) =>
 			send<Item>((options) => {
 				const no = sectionNoOf(key);
@@ -320,6 +323,17 @@ export const itemListQuery = (year: number, search: ListSearch) =>
 		queryFn: () => browserKalemler().list(year, search),
 		staleTime: 0,
 		gcTime: 0,
+		retry: false,
+	});
+
+export const itemTreeKey = ["yonetim", "kalemler", "tree"];
+
+/** Kept for a while, so that coming back from an item finds the tree as it was. */
+export const itemTreeQuery = (year: number, key: string | null) =>
+	queryOptions({
+		queryKey: [...itemTreeKey, year, key],
+		queryFn: () => browserKalemler().tree(year, key),
+		staleTime: 30_000,
 		retry: false,
 	});
 
