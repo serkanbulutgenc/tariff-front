@@ -2,11 +2,18 @@ import { describe, expect, it, vi } from "vitest";
 import { TOKEN_KEY } from "./auth";
 import { messages } from "./messages";
 import {
+	defaultYear,
 	formatSize,
+	midYearUpload,
+	type Overview,
 	pollWhileActive,
 	type TarifeJob,
 	tarifeClient,
+	type Upload,
+	uploadFor,
+	uploadsFor,
 	wasTried,
+	yearStep,
 } from "./tarife";
 
 function client(status: number, body: object = {}) {
@@ -213,5 +220,153 @@ describe("progress", () => {
 		expect(formatSize(900)).toBe("900 B");
 		expect(formatSize(3_871_644)).toBe("3,7 MB");
 		expect(formatSize(16 * 1024 * 1024)).toBe("16 MB");
+	});
+});
+
+const upload = (id: number, files: string, day = id): Upload => ({
+	id,
+	created_at: `2026-12-${String(day).padStart(2, "0")}T09:00:00Z`,
+	tree_size: files.includes("tree") ? 1 : null,
+	rates_size: files.includes("rates") ? 1 : null,
+	groups_size: files.includes("groups") ? 1 : null,
+	items_size: files.includes("items") ? 1 : null,
+});
+
+const edition = (year: number, state: "current" | "published" | "draft") => ({
+	year,
+	is_current: state === "current",
+	published: state !== "draft",
+});
+
+/** An import that succeeded on the given day, from upload 1. */
+const imported = (id: number, kind: "tree" | "rates", day: number) =>
+	job({
+		id,
+		kind,
+		upload_id: 1,
+		dry_run: false,
+		created_at: `2026-12-${String(day).padStart(2, "0")}T10:00:00Z`,
+	});
+
+const overview = (extra: Partial<Overview>): Overview => ({
+	limits: { tree: 1, rates: 1, groups: 1, items: 1 },
+	editions: [edition(2026, "current")],
+	uploads: [],
+	jobs: [],
+	...extra,
+});
+
+describe("uploads", () => {
+	const uploads = [
+		upload(3, "items"),
+		upload(2, "rates"),
+		upload(1, "tree rates groups items"),
+	];
+
+	it("takes the newest upload holding every file the job reads", () => {
+		expect(uploadFor(uploads, "tree")?.id).toBe(1);
+		expect(uploadFor(uploads, "rates")?.id).toBe(1);
+		expect(uploadFor(uploads, "items")?.id).toBe(3);
+	});
+
+	it("takes only an items file sent alone for the mid-year path", () => {
+		expect(midYearUpload(uploads)?.id).toBe(3);
+		expect(midYearUpload([uploads[2]])).toBeUndefined();
+	});
+});
+
+describe("uploadsFor", () => {
+	const uploads = [upload(3, "items", 8), upload(2, "items", 4)];
+
+	it("leaves out what was sent before another year was published", () => {
+		const jobs = [
+			job({
+				kind: "publish",
+				upload_id: null,
+				year: 2027,
+				dry_run: false,
+				created_at: "2026-12-06T10:00:00Z",
+			}),
+		];
+		expect(uploadsFor(uploads, jobs, 2028).map((u) => u.id)).toEqual([3]);
+		expect(uploadsFor(uploads, jobs, 2027)).toHaveLength(2);
+	});
+});
+
+describe("defaultYear", () => {
+	it("is the draft after the Geçerli Sürüm, even past New Year", () => {
+		const editions = [
+			edition(2028, "draft"),
+			edition(2027, "draft"),
+			edition(2026, "current"),
+		];
+		expect(defaultYear(editions, 2027)).toBe(2027);
+	});
+
+	it("is otherwise the year after the Geçerli Sürüm", () => {
+		expect(defaultYear([edition(2026, "current")], 2027)).toBe(2027);
+		expect(defaultYear([], 2027)).toBe(2027);
+	});
+});
+
+describe("yearStep", () => {
+	const all = [upload(1, "tree rates groups")];
+	const draft = [edition(2027, "draft"), edition(2026, "current")];
+	const both = [imported(2, "rates", 3), imported(1, "tree", 2)];
+
+	it("asks for files first, then the tree, the rates and publishing", () => {
+		expect(yearStep(overview({}), 2027)).toBe("upload");
+		expect(yearStep(overview({ uploads: all }), 2027)).toBe("tree");
+		expect(
+			yearStep(
+				overview({ uploads: all, editions: draft, jobs: [both[1]] }),
+				2027,
+			),
+		).toBe("rates");
+		expect(
+			yearStep(overview({ uploads: all, editions: draft, jobs: both }), 2027),
+		).toBe("publish");
+	});
+
+	it("asks for files again when the rates have none", () => {
+		const uploads = [upload(1, "tree")];
+		expect(yearStep(overview({ uploads, editions: draft }), 2027)).toBe(
+			"upload",
+		);
+	});
+
+	it("goes back for a file uploaded after its import", () => {
+		const state = (files: string) =>
+			overview({
+				uploads: [upload(2, files, 5), ...all],
+				editions: draft,
+				jobs: both,
+			});
+		expect(yearStep(state("tree"), 2027)).toBe("tree");
+		expect(yearStep(state("rates groups"), 2027)).toBe("rates");
+	});
+
+	it("wants the rates again after the tree was imported again", () => {
+		const jobs = [imported(3, "tree", 4), ...both];
+		expect(
+			yearStep(overview({ uploads: all, editions: draft, jobs }), 2027),
+		).toBe("rates");
+	});
+
+	it("stays with the job that is running", () => {
+		const jobs = [job({ state: "running", kind: "tree", year: 2027 }), ...both];
+		expect(
+			yearStep(overview({ uploads: all, editions: draft, jobs }), 2027),
+		).toBe("tree");
+	});
+
+	it("does not take another year's files for a new year", () => {
+		expect(yearStep(overview({ uploads: all, jobs: both }), 2028)).toBe(
+			"upload",
+		);
+		const editions = [edition(2028, "draft"), ...draft];
+		expect(
+			yearStep(overview({ uploads: all, editions, jobs: both }), 2028),
+		).toBe("upload");
 	});
 });
