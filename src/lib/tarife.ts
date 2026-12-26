@@ -76,6 +76,122 @@ export function wasTried(
 	);
 }
 
+const NEEDS: Record<RunKind, FileKind[]> = {
+	tree: ["tree"],
+	rates: ["rates", "groups"],
+	items: ["items"],
+};
+
+const holds = (upload: Upload, kind: FileKind) =>
+	upload[`${kind}_size`] != null;
+
+/** The newest upload with every file this kind of job reads. */
+export const uploadFor = (uploads: Upload[], kind: RunKind) =>
+	uploads.find((upload) => NEEDS[kind].every((file) => holds(upload, file)));
+
+/** The mid-year file comes alone; one that came with a year's files is not it. */
+export const midYearUpload = (uploads: Upload[]) =>
+	uploads.find(
+		(upload) =>
+			holds(upload, "items") &&
+			!(["tree", "rates", "groups"] as const).some((file) =>
+				holds(upload, file),
+			),
+	);
+
+/**
+ * The uploads still meant for ``year``: not those already imported into another
+ * year, nor those sent before another year was published.
+ */
+export const uploadsFor = (
+	uploads: Upload[],
+	jobs: TarifeJob[],
+	year: number,
+) =>
+	uploads.filter(
+		(upload) =>
+			!jobs.some(
+				(job) =>
+					job.year !== year &&
+					!job.dry_run &&
+					job.state === "succeeded" &&
+					(job.upload_id === upload.id ||
+						(job.kind === "publish" && !newer(upload, job))),
+			),
+	);
+
+/** The newest job of this very upload, kind and year. */
+export const jobFor = (
+	jobs: TarifeJob[],
+	upload: number,
+	kind: Kind,
+	year: number,
+) =>
+	jobs.find(
+		(job) => job.upload_id === upload && job.kind === kind && job.year === year,
+	);
+
+const lastImport = (jobs: TarifeJob[], kind: RunKind, year: number) =>
+	jobs.find(
+		(job) =>
+			job.kind === kind &&
+			job.year === year &&
+			!job.dry_run &&
+			job.state === "succeeded",
+	);
+
+const newer = (upload: Upload | undefined, job: TarifeJob) =>
+	upload !== undefined &&
+	Date.parse(upload.created_at) > Date.parse(job.created_at);
+
+/** The draft already being prepared, else the year after the Geçerli Sürüm. */
+export function defaultYear(
+	editions: Overview["editions"],
+	thisYear = new Date().getFullYear(),
+) {
+	const current = editions.find((e) => e.is_current)?.year;
+	const drafts = editions
+		.filter((e) => !e.published && e.year > (current ?? 0))
+		.map((e) => e.year);
+	if (drafts.length) return Math.min(...drafts);
+	return current === undefined ? thisYear : current + 1;
+}
+
+export const YEAR_STEPS = ["upload", "tree", "rates", "publish"] as const;
+export type YearStep = (typeof YEAR_STEPS)[number];
+
+/**
+ * Where preparing a year stands. The job history is short, so what is missing
+ * from it can only send the Yönetici back a step, never lock anything: the
+ * editions list offers publishing whatever this says.
+ */
+export function yearStep(
+	{ editions, uploads, jobs }: Overview,
+	year: number,
+): YearStep {
+	const active = jobs.find((job) => isActive(job) && job.year === year);
+	if (active) {
+		if (active.kind === "tree" || active.kind === "rates") return active.kind;
+		return "publish";
+	}
+	const usable = uploadsFor(uploads, jobs, year);
+	const tree = uploadFor(usable, "tree");
+	const treeImport = lastImport(jobs, "tree", year);
+	const draft = editions.some((e) => e.year === year && !e.published);
+	if (!draft || (treeImport && newer(tree, treeImport))) {
+		return tree ? "tree" : "upload";
+	}
+	const rates = uploadFor(usable, "rates");
+	const ratesImport = lastImport(jobs, "rates", year);
+	// Importing the tree again removes the rates.
+	const ratesDone =
+		ratesImport &&
+		!newer(rates, ratesImport) &&
+		!(treeImport && treeImport.id > ratesImport.id);
+	if (!ratesDone) return rates ? "rates" : "upload";
+	return "publish";
+}
+
 export function tarifeClient({ baseUrl, fetch, storage }: Dependencies) {
 	const api = createClient<paths>({ baseUrl, fetch });
 
