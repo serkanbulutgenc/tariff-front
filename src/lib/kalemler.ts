@@ -1,7 +1,7 @@
 /**
  * The panel's side of /api/v1/yonetim/tarife/kalemler/: find an item and
- * correct its Açıklama, Ölçü Birimi and Kanuni Vergi Haddi (ADR 0005). Call it
- * in the browser only; the SSR server has no token.
+ * correct its name, rates, Açıklama, Ölçü Birimi and Kanuni Vergi Haddi (ADR
+ * 0005 and 0006). Call it in the browser only; the SSR server has no token.
  */
 import { queryOptions } from "@tanstack/react-query";
 import createClient from "openapi-fetch";
@@ -17,7 +17,13 @@ export type ItemSummary = components["schemas"]["ItemSummary"];
 export type ItemPage = components["schemas"]["ItemPage"];
 export type ItemTree = components["schemas"]["ItemTree"];
 export type TreeRow = components["schemas"]["TreeRow"];
-export type ItemInput = components["schemas"]["ItemIn"];
+type ItemBody = components["schemas"]["ItemIn"];
+/** Only what changes: `rates` and `totp` are left out when there is none. */
+export type ItemInput = Partial<ItemBody>;
+export type RateInput = NonNullable<ItemBody["rates"]>[number];
+export type RateRow = components["schemas"]["RateRow"];
+export type CorrectionPage = components["schemas"]["CorrectionPage"];
+export type Correction = components["schemas"]["CorrectionOut"];
 export type Unit = components["schemas"]["Unit"];
 
 /** A record, so that a unit the API gains or loses fails the typecheck. */
@@ -108,18 +114,42 @@ export const keyOf = (item: Pick<ItemSummary, "code" | "section_no">) =>
 export const itemName = (item: Pick<ItemSummary, "code" | "name">) =>
 	item.code === null ? titleCase(item.name) : codeName(item.code, item.name);
 
+/** One Menşe Grubu's rate as typed; all empty means there is none. */
+export type RateValues = {
+	group: string;
+	/** A percentage, or nothing where the rate is a text. */
+	rate: string;
+	/** The text of a rate that is not calculable. */
+	raw: string;
+	emy_rate: string;
+};
+
 /** What the form holds. Empty text is a field that is not filled. */
 export type ItemValues = {
+	name: string;
 	description: string;
 	unit: Unit | "";
 	/** As typed, with a decimal comma or point. */
 	legal_limit: string;
+	/** Every Menşe Grubu, on a GTİP. */
+	rates: RateValues[];
 };
 
+const comma = (value: string | null) => value?.replace(".", ",") ?? "";
+
+export const rateValues = (row: RateRow): RateValues => ({
+	group: row.group,
+	rate: comma(row.rate),
+	raw: row.raw ?? "",
+	emy_rate: comma(row.emy_rate),
+});
+
 export const formValues = (item: Item): ItemValues => ({
+	name: item.name,
 	description: item.description ?? "",
 	unit: item.unit ?? "",
-	legal_limit: item.legal_limit?.replace(".", ",") ?? "",
+	legal_limit: comma(item.legal_limit),
+	rates: (item.rates ?? []).map(rateValues),
 });
 
 /** The limit as the API takes it; null if empty, undefined if it is no limit. */
@@ -132,15 +162,63 @@ export function parseLimit(typed: string): string | null | undefined {
 export const limitProblem = (typed: string) =>
 	parseLimit(typed) === undefined ? messages.kalemler.limitProblem : undefined;
 
+/** As `parseLimit`, up to 100: what a rate or an EMY may be. */
+export function parsePercent(typed: string): string | null | undefined {
+	const value = parseLimit(typed);
+	return value && Number(value) > 100 ? undefined : value;
+}
+
+/** Every Cetvel's general group: its rate can be changed, never removed. */
+const GENERAL_GROUP = "DU";
+
 /** As the server tidies a description before comparing it. */
 const tidy = (text: string) => text.replace(/\r\n?/g, "\n").trim();
 
+// Compared as numbers: 12,50 is 12.5, and 0 is not empty.
+const number = (text: string | null) => (text === null ? null : Number(text));
+
+function rateChanged(typed: RateValues, row: RateRow): boolean {
+	const differs = (value: string, kept: string | null) => {
+		const parsed = parsePercent(value);
+		return parsed === undefined || number(parsed) !== number(kept);
+	};
+	return (
+		differs(typed.rate, row.rate) ||
+		typed.raw.trim() !== (row.raw ?? "").trim() ||
+		differs(typed.emy_rate, row.emy_rate)
+	);
+}
+
+/** Why this rate, if changed, cannot be saved. */
+export function rateProblem(
+	typed: RateValues,
+	row: RateRow,
+): string | undefined {
+	if (!rateChanged(typed, row)) return undefined;
+	const t = messages.kalemler;
+	const rate = parsePercent(typed.rate);
+	const emy = parsePercent(typed.emy_rate);
+	if (rate === undefined || emy === undefined) return t.percentProblem;
+	const raw = typed.raw.trim();
+	if (rate !== null && raw) return t.rateAndText;
+	if (rate === null && !raw) {
+		if (emy !== null) return t.emyAlone;
+		if (row.group === GENERAL_GROUP) return t.generalRequired;
+	}
+	return undefined;
+}
+
+export const nameProblem = (typed: string) =>
+	typed.trim() ? undefined : messages.kalemler.nameRequired;
+
 /**
  * Only the fields that differ from `item`, as PATCH takes them: null clears one.
- * Unit and limit are never sent for anything but a GTİP, not even as null.
+ * Unit, limit and rates are never sent for anything but a GTİP.
  */
 export function changes(values: ItemValues, item: Item): ItemInput {
 	const changed: ItemInput = {};
+	const name = values.name.trim();
+	if (name && name !== item.name.trim()) changed.name = name;
 	const description = tidy(values.description);
 	if (description !== tidy(item.description ?? "")) {
 		changed.description = description || null;
@@ -148,12 +226,37 @@ export function changes(values: ItemValues, item: Item): ItemInput {
 	if (item.level !== "gtip") return changed;
 	if ((values.unit || null) !== item.unit) changed.unit = values.unit || null;
 	const limit = parseLimit(values.legal_limit);
-	// Compared as numbers: 12,50 is 12.5, and 0 is not empty.
-	const number = (text: string | null) => (text === null ? null : Number(text));
 	if (limit !== undefined && number(limit) !== number(item.legal_limit)) {
 		changed.legal_limit = limit;
 	}
+	const rates: RateInput[] = [];
+	for (const typed of values.rates) {
+		const row = item.rates?.find((each) => each.group === typed.group);
+		if (!row || !rateChanged(typed, row) || rateProblem(typed, row)) continue;
+		rates.push({
+			group: typed.group,
+			rate: parsePercent(typed.rate) ?? "",
+			raw: typed.raw.trim(),
+			emy_rate: parsePercent(typed.emy_rate) ?? "",
+		});
+	}
+	if (rates.length) changed.rates = rates;
 	return changed;
+}
+
+/** A new name or rate is what the Geçerli Sürüm asks a code for. */
+export const needsCode = (body: ItemInput, item: Pick<Item, "is_current">) =>
+	item.is_current && (body.name !== undefined || body.rates !== undefined);
+
+/** A value of the history as the panel writes it. */
+export function correctionText(
+	field: Correction["field"],
+	text: string,
+): string {
+	if (!text) return messages.kalemler.empty;
+	if (field === "legal_limit") return text.replace(".", ",");
+	// Percentages only: a rate that is a text keeps its points.
+	return field === "rate" ? text.replace(/%(\d+)\.(\d+)/g, "%$1,$2") : text;
 }
 
 export class KalemError extends Error {
@@ -190,6 +293,15 @@ const TOLD = new Set([
 	"edition_read_only",
 	"field_not_for_level",
 	"validation_error",
+	"code_required",
+	"bad_code",
+	"too_many_codes",
+	"rate_and_text",
+	"emy_without_rate",
+	"general_rate_required",
+	"unknown_group",
+	"duplicate_group",
+	"name_required",
 ]);
 
 /** How pydantic starts the message of a validator written for the API. */
@@ -283,18 +395,32 @@ export function kalemlerClient({ baseUrl, fetch, storage }: Dependencies) {
 							...options,
 						});
 			}),
+		history: (year: number, key: string, page: number) =>
+			send<CorrectionPage>((options) => {
+				const no = sectionNoOf(key);
+				const query = { page };
+				return no === null
+					? api.GET(
+							"/api/v1/yonetim/tarife/kalemler/{year}/kod/{code}/gecmis/",
+							{ params: { path: { year, code: key }, query }, ...options },
+						)
+					: api.GET(
+							"/api/v1/yonetim/tarife/kalemler/{year}/bolum/{no}/gecmis/",
+							{ params: { path: { year, no }, query }, ...options },
+						);
+			}),
 		update: (year: number, key: string, body: ItemInput) =>
 			send<Item>((options) => {
 				const no = sectionNoOf(key);
 				return no === null
 					? api.PATCH("/api/v1/yonetim/tarife/kalemler/{year}/kod/{code}/", {
 							params: { path: { year, code: key } },
-							body,
+							body: body as ItemBody,
 							...options,
 						})
 					: api.PATCH("/api/v1/yonetim/tarife/kalemler/{year}/bolum/{no}/", {
 							params: { path: { year, no } },
-							body,
+							body: body as ItemBody,
 							...options,
 						});
 			}),
@@ -346,5 +472,22 @@ export const itemQuery = (year: number, key: string) =>
 		gcTime: 0,
 		refetchOnWindowFocus: false,
 		refetchOnReconnect: false,
+		retry: false,
+	});
+
+export const historyKey = (year: number, key: string) => [
+	"yonetim",
+	"kalemler",
+	"history",
+	year,
+	key,
+];
+
+export const historyQuery = (year: number, key: string, page: number) =>
+	queryOptions({
+		queryKey: [...historyKey(year, key), page],
+		queryFn: () => browserKalemler().history(year, key, page),
+		staleTime: 0,
+		gcTime: 0,
 		retry: false,
 	});
