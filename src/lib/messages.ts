@@ -490,6 +490,7 @@ export const messages = {
 		ratesHint:
 			"Her grupta ya bir yüzde ya da hesaplanamayan oranın metni yazılır; EMY isteğe bağlıdır. Hepsi boşsa o grubun oranı yoktur. DU oranı kaldırılamaz.",
 		noGroups: "Bu Cetvel Sürümü'nün oranları henüz aktarılmadı.",
+		group: "Menşe Grubu",
 		percent: "GV (%)",
 		rateText: "Metin (hesaplanamaz)",
 		emy: "EMY (%)",

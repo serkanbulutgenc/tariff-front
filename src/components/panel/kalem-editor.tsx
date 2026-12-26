@@ -50,6 +50,14 @@ import { withTitle } from "#/lib/titles";
 const t = messages.kalemler;
 /** The choice list cannot hold empty text. "Birim yok" is a unit of its own. */
 const NOT_FILLED = "not-filled";
+/** One row per Menşe Grubu; on a phone the name takes a line of its own. */
+const RATE_COLUMNS =
+	"grid-cols-[5rem_minmax(0,1fr)_5rem] gap-2 sm:grid-cols-[minmax(0,14rem)_5rem_minmax(0,1fr)_5rem]";
+const RATE_PARTS = [
+	["rate", t.percent],
+	["raw", t.rateText],
+	["emy_rate", t.emy],
+] as const;
 
 export function KalemEditor({
 	year,
@@ -415,23 +423,40 @@ function EditForm({
 						<p className="text-sm text-muted-foreground">
 							{baseline.rates?.length ? t.ratesHint : t.noGroups}
 						</p>
+						{Boolean(baseline.rates?.length) && (
+							// The inputs have their own labels; these head the columns.
+							<div
+								aria-hidden="true"
+								className={`hidden text-sm font-semibold sm:grid ${RATE_COLUMNS}`}
+							>
+								<span>{t.group}</span>
+								{RATE_PARTS.map(([part, label]) => (
+									<span key={part}>{label}</span>
+								))}
+							</div>
+						)}
 						{baseline.rates?.map((row, index) => (
-							<fieldset key={row.group} className="border p-3">
-								<legend className="px-1 text-sm font-semibold">
+							<fieldset key={row.group} className="min-w-0 border-t pt-2">
+								<legend className="sr-only">
 									{row.group_name} ({row.group})
 								</legend>
-								<div className="grid gap-3 sm:grid-cols-[7rem_1fr_7rem]">
-									{(
-										[
-											["rate", t.percent],
-											["raw", t.rateText],
-											["emy_rate", t.emy],
-										] as const
-									).map(([part, label]) => (
+								<div
+									className={`grid items-end sm:items-start ${RATE_COLUMNS}`}
+								>
+									<div className="col-span-3 flex flex-wrap items-center gap-2 text-sm sm:col-span-1 sm:pt-2">
+										<span aria-hidden="true" className="font-semibold">
+											{row.group_name} ({row.group})
+										</span>
+										<ByHand on={row.by_hand} />
+									</div>
+									{RATE_PARTS.map(([part, label]) => (
 										<form.Field key={part} name={`rates[${index}].${part}`}>
 											{(field) => (
-												<div className="flex flex-col gap-1">
-													<Label htmlFor={`${id}-${row.group}-${part}`}>
+												<div className="flex min-w-0 flex-col gap-1">
+													<Label
+														htmlFor={`${id}-${row.group}-${part}`}
+														className="sm:sr-only"
+													>
 														{label}
 													</Label>
 													<Input
@@ -452,13 +477,8 @@ function EditForm({
 									))}
 								</div>
 								{badRates[index] && (
-									<p role="alert" className="mt-2 text-sm font-medium">
+									<p role="alert" className="mt-1 text-sm font-medium">
 										{badRates[index]}
-									</p>
-								)}
-								{row.by_hand && (
-									<p className="mt-2">
-										<ByHand on />
 									</p>
 								)}
 							</fieldset>
