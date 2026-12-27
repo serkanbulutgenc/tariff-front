@@ -29,7 +29,7 @@ export function YaziList({
 							{formatDate(item.published_at)}
 						</time>
 					</p>
-					{item.summary && <p className="mt-1 max-w-[70ch]">{item.summary}</p>}
+					{item.summary && <p className="mt-1">{item.summary}</p>}
 				</li>
 			))}
 		</ul>

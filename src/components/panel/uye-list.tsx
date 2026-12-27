@@ -221,7 +221,7 @@ function SearchForm({ onSearch }: { onSearch: (q: string) => void }) {
 					event.preventDefault();
 					form.handleSubmit();
 				}}
-				className="mt-4 flex max-w-xl flex-col gap-2"
+				className="mt-4 flex flex-col gap-2"
 			>
 				<form.Field name="q">
 					{(field) => (

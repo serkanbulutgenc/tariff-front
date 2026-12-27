@@ -70,9 +70,7 @@ function YaziPage() {
 				<Alert variant="warning" className="mt-4">
 					<AlertDescription>{messages.yazilar.notBinding}</AlertDescription>
 				</Alert>
-				{data.summary && (
-					<p className="mt-4 max-w-[70ch] text-lg">{data.summary}</p>
-				)}
+				{data.summary && <p className="mt-4 text-lg">{data.summary}</p>}
 				{data.cover_image && (
 					<img
 						src={data.cover_image}

@@ -54,12 +54,23 @@ function Home() {
 	});
 	const home = messages.home;
 	const steps = [
-		{ Icon: Search, term: home.steps.find, text: home.steps.findText },
-		{ Icon: Percent, term: home.steps.read, text: home.steps.readText },
+		{
+			Icon: Search,
+			term: home.steps.find,
+			text: home.steps.findText,
+			copy: "blue",
+		},
+		{
+			Icon: Percent,
+			term: home.steps.read,
+			text: home.steps.readText,
+			copy: "blue",
+		},
 		{
 			Icon: Calculator,
 			term: home.steps.calculate,
 			text: home.steps.calculateText,
+			copy: "green",
 		},
 	];
 
@@ -68,15 +79,13 @@ function Home() {
 			<div className="min-w-0 space-y-6">
 				{/* The opening sheet: the promise, the search, then what it gives. */}
 				<header className="rounded-lg border border-border bg-copy-blue p-4 sm:p-8">
-					<div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-						<h1 className="max-w-[24ch] text-3xl font-extrabold text-balance sm:text-4xl">
+					<div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3 sm:flex-nowrap">
+						<h1 className="min-w-0 text-3xl font-extrabold text-balance sm:text-4xl">
 							{home.lead}
 						</h1>
 						<Stamp />
 					</div>
-					<p className="mt-3 max-w-[60ch] text-muted-foreground">
-						{home.intro}
-					</p>
+					<p className="mt-3 text-muted-foreground">{home.intro}</p>
 					<div className="mt-6">
 						<Suggestions label={home.searchLabel} />
 					</div>
@@ -91,18 +100,20 @@ function Home() {
 					</p>
 				</header>
 
-				{/* What the tool does, apart from the hero: three cells, hairlines between. */}
+				{/* What the tool does: three sheets, tinted by their job. */}
 				<ol
 					aria-label={home.stepsLabel}
-					className="grid gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-3"
+					className="grid gap-4 md:grid-cols-3 md:gap-6"
 				>
-					{steps.map(({ Icon, term, text }) => (
-						<li key={term} className="bg-card p-4 sm:p-5">
-							<h2 className="flex items-center gap-2 font-bold">
-								<Icon aria-hidden="true" className="size-5 shrink-0" />
-								{term}
-							</h2>
-							<p className="mt-1 text-sm text-muted-foreground">{text}</p>
+					{steps.map(({ Icon, term, text, copy }) => (
+						<li key={term} className="sheet" data-copy={copy}>
+							<div className="sheet-label py-3">
+								<h2 className="text-base font-extrabold tracking-normal normal-case">
+									{term}
+								</h2>
+								<Icon aria-hidden="true" className="size-6 shrink-0" />
+							</div>
+							<p className="p-4 sm:p-5">{text}</p>
 						</li>
 					))}
 				</ol>
@@ -125,10 +136,10 @@ function Home() {
 					>
 						<ul
 							aria-label={messages.yazilar.latest}
-							className="grid gap-px overflow-hidden rounded-b-lg bg-border sm:grid-cols-2 lg:grid-cols-3"
+							className="divide-y divide-border"
 						>
 							{latest.results.map((item) => (
-								<YaziCell key={item.slug} item={item} />
+								<YaziRow key={item.slug} item={item} />
 							))}
 						</ul>
 					</Sheet>
@@ -137,7 +148,7 @@ function Home() {
 				{data !== null && (
 					<Sheet id="browse-heading" label={home.browse}>
 						<div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-							<p className="max-w-[60ch]">
+							<p>
 								{home.browseText}{" "}
 								<span className="tab-nums text-muted-foreground">
 									{data.sections.length} {home.sectionCount}
@@ -158,11 +169,11 @@ function Home() {
 	);
 }
 
-/** One Yazı as a hairline cell; the whole cell is the link. */
-function YaziCell({ item }: { item: PublicYaziSummary }) {
+/** One Yazı as a ruled row, its date in the margin; the whole row is the link. */
+function YaziRow({ item }: { item: PublicYaziSummary }) {
 	return (
-		<li className="relative bg-card p-4 hover:bg-copy-pink sm:p-5">
-			<h3 className="line-clamp-2 font-semibold text-balance">
+		<li className="relative grid gap-x-6 gap-y-1 px-4 py-4 last:rounded-b-lg hover:bg-copy-pink sm:grid-cols-[minmax(0,1fr)_auto] sm:items-baseline sm:px-5">
+			<h3 className="text-lg font-semibold text-balance">
 				<Link
 					to="/yazilar/$slug"
 					params={{ slug: item.slug }}
@@ -171,13 +182,13 @@ function YaziCell({ item }: { item: PublicYaziSummary }) {
 					{item.title}
 				</Link>
 			</h3>
-			<p className="mt-1 text-sm text-muted-foreground">
+			<p className="tab-nums text-sm text-muted-foreground">
 				<time dateTime={item.published_at}>
 					{formatDate(item.published_at)}
 				</time>
 			</p>
 			{item.summary && (
-				<p className="mt-2 line-clamp-3 text-sm">{item.summary}</p>
+				<p className="line-clamp-2 text-pretty sm:col-span-2">{item.summary}</p>
 			)}
 		</li>
 	);

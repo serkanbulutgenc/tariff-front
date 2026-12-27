@@ -15,10 +15,25 @@ import {
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
-import { EditorState, type Extension } from "@codemirror/state";
+import {
+	EditorState,
+	type Extension,
+	type TransactionSpec,
+} from "@codemirror/state";
 import { EditorView, keymap } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
+import {
+	Bold,
+	Heading2,
+	Italic,
+	Link,
+	List,
+	ListOrdered,
+	Quote,
+} from "lucide-react";
 import { type Ref, useEffect, useImperativeHandle, useRef } from "react";
+import { Button } from "#/components/ui/button";
+import { insertLink, toggleInline, toggleLines } from "#/lib/markdown-format";
 import {
 	defaultSlashCommands,
 	matchCommands,
@@ -77,10 +92,25 @@ const highlight = HighlightStyle.define([
 	{ tag: tags.quote, opacity: "0.75" },
 ]);
 
+const t = messages.markdown.toolbar;
+
+const tools: {
+	label: string;
+	Icon: typeof Bold;
+	edit: (state: EditorState) => TransactionSpec;
+}[] = [
+	{ label: t.bold, Icon: Bold, edit: (s) => toggleInline(s, "**") },
+	{ label: t.italic, Icon: Italic, edit: (s) => toggleInline(s, "*") },
+	{ label: t.heading, Icon: Heading2, edit: (s) => toggleLines(s, "heading") },
+	{ label: t.bullet, Icon: List, edit: (s) => toggleLines(s, "bullet") },
+	{ label: t.number, Icon: ListOrdered, edit: (s) => toggleLines(s, "number") },
+	{ label: t.quote, Icon: Quote, edit: (s) => toggleLines(s, "quote") },
+	{ label: t.link, Icon: Link, edit: (s) => insertLink(s, t.linkText) },
+];
+
 /** Colours come from the site's tokens, so dark mode needs nothing more. */
 const theme = EditorView.theme({
 	"&": {
-		minHeight: "16rem",
 		color: "var(--foreground)",
 		backgroundColor: "transparent",
 		border: "1px solid var(--input)",
@@ -96,7 +126,11 @@ const theme = EditorView.theme({
 		fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
 		lineHeight: "1.6",
 	},
-	".cm-content": { padding: "0.5rem 0.75rem", caretColor: "var(--foreground)" },
+	".cm-content": {
+		minHeight: "16rem",
+		padding: "0.5rem 0.75rem",
+		caretColor: "var(--foreground)",
+	},
 	".cm-cursor": { borderLeftColor: "var(--foreground)" },
 	"&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground, .cm-selectionBackground":
 		{ background: "color-mix(in oklab, var(--ring) 35%, transparent)" },
@@ -221,7 +255,39 @@ export function MarkdownEditor({
 		}
 	}, [value]);
 
-	return <div ref={host} data-slot="markdown-editor" />;
+	function format(edit: (state: EditorState) => TransactionSpec) {
+		const editor = view.current;
+		if (!editor) return;
+		editor.dispatch({
+			...edit(editor.state),
+			userEvent: "input.format",
+			scrollIntoView: true,
+		});
+		editor.focus();
+	}
+
+	return (
+		<div className="flex flex-col gap-1">
+			<fieldset aria-label={t.label} className="flex min-w-0 flex-wrap gap-1">
+				{tools.map(({ label, Icon, edit }) => (
+					<Button
+						key={label}
+						type="button"
+						variant="outline"
+						size="icon-sm"
+						aria-label={label}
+						title={label}
+						// The editor keeps its focus and selection.
+						onMouseDown={(event) => event.preventDefault()}
+						onClick={() => format(edit)}
+					>
+						<Icon aria-hidden="true" />
+					</Button>
+				))}
+			</fieldset>
+			<div ref={host} data-slot="markdown-editor" />
+		</div>
+	);
 }
 
 export default MarkdownEditor;

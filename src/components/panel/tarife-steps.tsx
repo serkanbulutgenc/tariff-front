@@ -102,7 +102,7 @@ function UploadForm({
 					event.preventDefault();
 					form.handleSubmit();
 				}}
-				className="mt-4 flex max-w-xl flex-col gap-3"
+				className="mt-4 flex flex-col gap-3"
 			>
 				{kinds.map((kind) => (
 					<form.Field key={kind} name={kind}>
@@ -331,7 +331,7 @@ export function NewYear({
 							)}
 							{(shown === "tree" || shown === "rates") && (
 								<>
-									<p className="mt-2 max-w-2xl text-sm">{t.tryHint}</p>
+									<p className="mt-2 text-sm">{t.tryHint}</p>
 									<FileRun
 										key={`${shown}-${year}`}
 										data={data}
@@ -346,7 +346,7 @@ export function NewYear({
 							)}
 							{shown === "publish" && (
 								<>
-									<p className="mt-2 max-w-2xl text-sm">{t.publishHint}</p>
+									<p className="mt-2 text-sm">{t.publishHint}</p>
 									<div className="mt-4">
 										<PublishDialog
 											year={year}
@@ -394,8 +394,8 @@ export function MidYear({ data }: { data: Overview }) {
 		<Step step={sending ? "upload" : "items"}>
 			{uploaded && <output className="mt-4 block text-sm">{t.uploaded}</output>}
 			<Section title={`${t.kinds.items}: ${year}`} copy="green">
-				<p className="mt-2 max-w-2xl text-sm">{t.midYearHint}</p>
-				<p className="mt-2 max-w-2xl text-sm">{t.itemsHint}</p>
+				<p className="mt-2 text-sm">{t.midYearHint}</p>
+				<p className="mt-2 text-sm">{t.itemsHint}</p>
 				{sending ? (
 					<UploadForm
 						kinds={["items"]}

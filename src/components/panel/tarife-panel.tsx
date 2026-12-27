@@ -59,7 +59,7 @@ function Panel({ data }: { data: Overview }) {
 	return (
 		<>
 			{data.jobs.some(isActive) && (
-				<output className="mt-4 block max-w-[70ch] rounded-md border border-border bg-copy-pink p-3 text-sm">
+				<output className="mt-4 block rounded-md border border-border bg-copy-pink p-3 text-sm">
 					{t.busyNote}
 				</output>
 			)}
