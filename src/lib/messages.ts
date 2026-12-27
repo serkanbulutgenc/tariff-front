@@ -840,4 +840,27 @@ export const messages = {
 		notCalculable: "Hesaplanamıyor",
 		none: "—",
 	},
+	ulke: {
+		label: "Ülke",
+		choose: "Ülke seçin",
+		clear: "Seçimi kaldır",
+		close: "Kapat",
+		search: "Ülke ara",
+		list: "Ülkeler",
+		noMatch: "Eşleşen ülke yok.",
+		pickerHint:
+			"Yazarak arayın, ok tuşlarıyla gezin, Enter ile seçin. Seçtiğiniz ülkenin yer aldığı gruplar oran tablosunda vurgulanır.",
+		found: "bu GTİP'te şu gruplarda yer alıyor:",
+		general:
+			"bu GTİP'te oranı olan hiçbir grubun üye listesinde görünmüyor. Bu durumda genel grup vurgulanır:",
+		noGroup:
+			"bu GTİP'te oranı olan hiçbir grubun üye listesinde görünmüyor ve bu GTİP'te genel grup oranı yok.",
+		caveats:
+			"Bu gösterim bağlayıcı değildir. Tercihli oranlardan yararlanmak için menşe ispatı gerekir. Dipnotlar ve istisnalar uygulanacak oranı değiştirebilir.",
+		highlighted: "Seçilen ülkeyi kapsıyor",
+		note: "Not",
+		members: "Ülke listesi",
+		// Its wording may change (ÖTDÜ, serkanbulutgenc/tariff-infra#180).
+		membersUnknown: "Bu grubun üyesi olan ülkeler bilinmiyor.",
+	},
 } as const;
