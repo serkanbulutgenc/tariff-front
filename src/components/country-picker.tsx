@@ -1,6 +1,6 @@
 import { useCommandState } from "cmdk";
 import { ChevronsUpDown, X } from "lucide-react";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { CountryFlag } from "#/components/country-flag";
 import { Button } from "#/components/ui/button";
 import {
@@ -62,7 +62,14 @@ export function CountryPicker({
 							<ChevronsUpDown aria-hidden="true" />
 						</Button>
 					</DialogTrigger>
-					<DialogContent>
+					<DialogContent
+						// To the box, not to the close button, which comes first.
+						onOpenAutoFocus={(event) => {
+							event.preventDefault();
+							const content = event.currentTarget as HTMLElement;
+							content.querySelector("input")?.focus();
+						}}
+					>
 						<div className="flex items-center justify-between gap-4 border-b px-4 py-3">
 							<DialogTitle className="font-bold">{text.choose}</DialogTitle>
 							<DialogClose className="flex size-9 items-center justify-center rounded-md border border-input outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50">
@@ -80,6 +87,7 @@ export function CountryPicker({
 									className="h-11 w-full rounded-md border border-input bg-card px-3 text-base outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
 								/>
 							</div>
+							<ActiveDescendant />
 							<output className="block px-4 empty:hidden">
 								<NoMatch />
 							</output>
@@ -120,6 +128,31 @@ export function CountryPicker({
 			</div>
 		</div>
 	);
+}
+
+/**
+ * cmdk leaves the box's aria-activedescendant unset for the entry it highlights
+ * by itself, on opening and on typing: a screen reader would not say what Enter
+ * picks.
+ */
+function ActiveDescendant() {
+	const value = useCommandState((state) => state.value);
+	const here = useRef<HTMLSpanElement>(null);
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: `value` is when
+	useEffect(() => {
+		// After cmdk has marked the entry.
+		const timer = setTimeout(() => {
+			const command = here.current?.closest("[cmdk-root]");
+			const box = command?.querySelector("[cmdk-input]");
+			const entry = command?.querySelector("[cmdk-item][data-selected=true]");
+			if (entry) box?.setAttribute("aria-activedescendant", entry.id);
+			else box?.removeAttribute("aria-activedescendant");
+		});
+		return () => clearTimeout(timer);
+	}, [value]);
+
+	return <span ref={here} hidden />;
 }
 
 function NoMatch() {
