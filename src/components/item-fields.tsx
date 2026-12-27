@@ -20,7 +20,7 @@ export function ItemDescription({ source }: { source?: string | null }) {
 		<Markdown
 			source={source}
 			underSheet
-			className="max-w-[70ch] break-words [&_h5]:font-semibold [&_h6]:font-semibold [&>:first-child]:mt-0 [&>:last-child]:mb-0"
+			className="break-words [&_h5]:font-semibold [&_h6]:font-semibold [&>:first-child]:mt-0 [&>:last-child]:mb-0"
 		/>
 	);
 
@@ -77,7 +77,7 @@ export function ItemFacts({
 							<span className="font-mono font-bold tab-nums">
 								{formatPercent(legalLimit)}
 							</span>
-							<span className="block max-w-[70ch] text-sm text-pretty text-muted-foreground">
+							<span className="block text-sm text-pretty text-muted-foreground">
 								{messages.tariff.item.legalLimitNote}
 							</span>
 						</dd>

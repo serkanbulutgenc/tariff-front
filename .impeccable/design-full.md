@@ -126,7 +126,7 @@ Ink-blue print on cool, faintly tinted paper, with three copy tints and one stam
 ### Hierarchy
 - **Display** (800, 2.25rem, 1.15): page titles.
 - **Title** (800, 1.5rem): section and area titles.
-- **Body** (400, 1rem, 1.5; measure 65-70ch): running text.
+- **Body** (400, 1rem, 1.5): running text, as wide as its container; no character-measure cap.
 - **Label** (700, 0.75rem, 0.06em, uppercase): sheet label strips.
 - **Code** (mono 700, tabular figures): GTİP, percentages, amounts.
 

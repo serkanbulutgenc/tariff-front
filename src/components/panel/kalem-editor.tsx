@@ -71,7 +71,7 @@ export function KalemEditor({
 	const { data, error, refetch } = useQuery(itemQuery(year, kalem));
 
 	return (
-		<div className="max-w-3xl">
+		<div>
 			<Link
 				to="/yonetim/kalemler"
 				search={{ ...search, yil: year }}

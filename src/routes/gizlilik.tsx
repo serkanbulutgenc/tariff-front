@@ -40,7 +40,7 @@ function Privacy() {
 					{draft}
 				</p>
 			)}
-			<p className="mt-4 max-w-[70ch]">{intro}</p>
+			<p className="mt-4">{intro}</p>
 			{Object.entries(shown).map(([key, section]) => (
 				<section key={key} aria-labelledby={key}>
 					<h2 id={key} className="mt-8 text-lg font-semibold">

@@ -65,7 +65,7 @@ export function KalemList({ search }: { search: ListSearch }) {
 	return (
 		<>
 			<h1 className="text-2xl font-extrabold">{t.heading}</h1>
-			<p className="mt-2 max-w-[70ch] text-sm">{t.intro}</p>
+			<p className="mt-2 text-sm">{t.intro}</p>
 			{error && <Failure error={error} retry={() => refetch()} />}
 			{data && year === undefined && (
 				<p className="mt-4">{messages.tarife.noEditions}</p>

@@ -173,7 +173,7 @@ function Editor({ yazi }: { yazi: Yazi }) {
 	const failed = write.error ?? unpublish.error ?? remove.error;
 
 	return (
-		<div className="max-w-3xl">
+		<div>
 			<BackToList />
 			<h1 className="mt-2 text-2xl font-extrabold">
 				{messages.yazi.editHeading}
