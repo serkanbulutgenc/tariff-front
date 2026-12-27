@@ -102,7 +102,7 @@ const PHONE_CELLS: Record<string, string> = {
 };
 const helper = createColumnHelper<typeof features, MemberValues>();
 
-/** Kept on the server until saved, so one code covers every change at once. */
+/** Kept in the browser until saved, so one code covers every change at once. */
 function Members({
 	year,
 	group,
@@ -378,7 +378,7 @@ function AddCountry({
 	onAdd: (country: CountryName) => void;
 }) {
 	const [typed, setTyped] = useState("");
-	const { data } = useQuery(overviewQuery(year));
+	const { data, error, refetch } = useQuery(overviewQuery(year));
 	const wanted = foldName(typed.trim());
 	const found = wanted
 		? (data?.countries ?? []).filter(
@@ -415,6 +415,14 @@ function AddCountry({
 					))}
 				</CommandList>
 			</Command>
+			{error && (
+				<p role="alert" className="mt-1 text-sm">
+					{error.message}{" "}
+					<button type="button" className="underline" onClick={() => refetch()}>
+						{messages.error.retry}
+					</button>
+				</p>
+			)}
 			{wanted && data && found.length === 0 && (
 				<output className="mt-1 block text-sm">{t.noMatch}</output>
 			)}
