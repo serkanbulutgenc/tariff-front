@@ -853,6 +853,8 @@ export const messages = {
 		found: "bu GTİP'te şu gruplarda yer alıyor:",
 		general:
 			"bu GTİP'te oranı olan hiçbir grubun üye listesinde görünmüyor. Bu durumda genel grup vurgulanır:",
+		noGroup:
+			"bu GTİP'te oranı olan hiçbir grubun üye listesinde görünmüyor ve bu GTİP'te genel grup oranı yok.",
 		caveats:
 			"Bu gösterim bağlayıcı değildir. Tercihli oranlardan yararlanmak için menşe ispatı gerekir. Dipnotlar ve istisnalar uygulanacak oranı değiştirebilir.",
 		highlighted: "Seçilen ülkeyi kapsıyor",

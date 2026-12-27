@@ -88,7 +88,7 @@ export function CountryPicker({
 								/>
 							</div>
 							<ActiveDescendant />
-							<output className="block px-4 empty:hidden">
+							<output className="block px-4">
 								<NoMatch />
 							</output>
 							<CommandList

@@ -74,6 +74,10 @@ describe("highlightedGroups", () => {
 		expect(highlightedGroups(rates, "MY")).toEqual(["MLZ", "D_8"]);
 	});
 
+	it("is nothing when no group has it and there is no DU row", () => {
+		expect(highlightedGroups([rate("GUR", "GE")], "MY")).toEqual([]);
+	});
+
 	it("is DU only when no group of the GTİP has it", () => {
 		expect(highlightedGroups(rates, "BR")).toEqual(["DU"]);
 		expect(highlightedGroups([rate("DU"), rate("GUR", "GE")], "MY")).toEqual([

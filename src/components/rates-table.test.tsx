@@ -73,6 +73,14 @@ describe("RatesTable with membership", () => {
 		expect(summary).toContain("görünmüyor");
 	});
 
+	it("says so when no group has the Ülke and there is no DU row", () => {
+		const { marked, summary } = render("XK", rates.slice(1));
+		expect(marked).toEqual([]);
+		expect(summary).toContain(messages.ulke.noGroup);
+		expect(summary).not.toContain(messages.ulke.general);
+		expect(summary).toContain("menşe ispatı");
+	});
+
 	it("highlights and says nothing before a choice", () => {
 		const { marked, summary } = render();
 		expect(marked).toEqual([]);

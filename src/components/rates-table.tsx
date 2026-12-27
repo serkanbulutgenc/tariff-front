@@ -170,8 +170,14 @@ function ChoiceSummary({
 	chosen?: Country;
 	groups: Rate[];
 }) {
-	// "Diğer Ülkeler" is highlighted only when no group has the Ülke.
-	const general = groups.every((rate) => rate.group.code === GENERAL_GROUP);
+	// None: no group has the Ülke and there is no "Diğer Ülkeler" row. That one
+	// is highlighted only when no group has the Ülke.
+	const lead =
+		groups.length === 0
+			? messages.ulke.noGroup
+			: groups.every((rate) => rate.group.code === GENERAL_GROUP)
+				? messages.ulke.general
+				: messages.ulke.found;
 
 	return (
 		// The live region stays, so that what appears in it is announced.
@@ -180,8 +186,7 @@ function ChoiceSummary({
 				<span className="mt-3 block rounded-md border border-border p-3 text-sm">
 					<span className="block">
 						<CountryFlag code={chosen.code} className="mr-1.5" />
-						<strong>{chosen.name}</strong>,{" "}
-						{general ? messages.ulke.general : messages.ulke.found}{" "}
+						<strong>{chosen.name}</strong>, {lead}{" "}
 						<strong>{groups.map((rate) => rate.group.name).join("; ")}</strong>
 					</span>
 					<span className="mt-2 block text-muted-foreground">
