@@ -41,6 +41,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/countries/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Countries
+         * @description Every Ülke. Which Menşe Grubu holds it is on the GTİP.
+         */
+        get: operations["list_countries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/delete/": {
         parameters: {
             query?: never;
@@ -1068,6 +1088,20 @@ export interface components {
             /** Results */
             results: components["schemas"]["CorrectionOut"][];
         };
+        /** Country */
+        Country: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+        };
+        /** CountryList */
+        CountryList: {
+            /** Countries */
+            countries: components["schemas"]["Country"][];
+            /** Edition */
+            edition: number;
+        };
         /** DosyaOut */
         DosyaOut: {
             /** Content Type */
@@ -1239,13 +1273,18 @@ export interface components {
         };
         /** JobIn */
         JobIn: {
+            /**
+             * Code
+             * @default
+             */
+            code: string;
             /** Dry Run */
             dry_run: boolean;
             /**
              * Kind
              * @enum {string}
              */
-            kind: "tree" | "rates" | "items";
+            kind: "tree" | "rates" | "items" | "members";
             /** Upload Id */
             upload_id: number;
             /** Year */
@@ -1257,6 +1296,8 @@ export interface components {
             groups: number;
             /** Items */
             items: number;
+            /** Members */
+            members: number;
             /** Rates */
             rates: number;
             /** Tree */
@@ -1268,6 +1309,16 @@ export interface components {
             code: string;
             /** Name */
             name: string | null;
+        };
+        /**
+         * Member
+         * @description An Ülke of a Menşe Grubu; ``note`` is such as a sector exclusion.
+         */
+        Member: {
+            /** Country */
+            country: string;
+            /** Note */
+            note: string | null;
         };
         /** Meta */
         Meta: {
@@ -1292,6 +1343,8 @@ export interface components {
             description: string | null;
             /** Edition */
             edition: number;
+            /** Has Membership */
+            has_membership?: boolean | null;
             /** Is Leaf */
             is_leaf: boolean;
             /** Legal Limit */
@@ -1423,6 +1476,8 @@ export interface components {
             /** Emy Rate */
             emy_rate: string | null;
             group: components["schemas"]["RateGroup"];
+            /** Members */
+            members: components["schemas"]["Member"][];
             /** Rate */
             rate: string | null;
             /** Raw */
@@ -1651,7 +1706,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "tree" | "rates" | "items" | "publish" | "rollback";
+            kind: "tree" | "rates" | "items" | "members" | "publish" | "rollback";
             /** Report */
             report: string;
             /** Started At */
@@ -1691,7 +1746,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "tree" | "rates" | "items" | "publish" | "rollback";
+            kind: "tree" | "rates" | "items" | "members" | "publish" | "rollback";
             /** Started At */
             started_at: string | null;
             /**
@@ -1745,6 +1800,8 @@ export interface components {
             id: number;
             /** Items Size */
             items_size: number | null;
+            /** Members Size */
+            members_size: number | null;
             /** Rates Size */
             rates_size: number | null;
             /** Tree Size */
@@ -1979,6 +2036,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    list_countries: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountryList"];
                 };
             };
             /** @description Service Unavailable */
@@ -3930,6 +4016,8 @@ export interface operations {
                     groups?: string | null;
                     /** Items */
                     items?: string | null;
+                    /** Members */
+                    members?: string | null;
                     /** Rates */
                     rates?: string | null;
                     /** Tree */

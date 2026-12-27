@@ -7,6 +7,7 @@ const rate = (rest: Partial<Rate> = {}): Rate => ({
 	rate: "10",
 	raw: null,
 	emy_rate: null,
+	members: [],
 	...rest,
 });
 

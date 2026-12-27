@@ -161,6 +161,7 @@ const wideOnlyUploads = new Set([
 	"rates_size",
 	"groups_size",
 	"items_size",
+	"members_size",
 ]);
 const wide = (set: Set<string>, id: string) =>
 	set.has(id) ? "hidden md:table-cell" : undefined;
