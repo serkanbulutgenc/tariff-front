@@ -69,6 +69,18 @@ export const metaQuery = () =>
 			unwrap(apiClient().GET("/api/v1/meta/", { signal: timeout() })),
 	});
 
+/** Every Ülke. Which Menşe Grubu holds one is on the GTİP's rates. */
+export const countriesQuery = () =>
+	queryOptions({
+		queryKey: ["countries"],
+		queryFn: async () => {
+			const data = await unwrap(
+				apiClient().GET("/api/v1/countries/", { signal: timeout() }),
+			);
+			return data.countries;
+		},
+	});
+
 export const searchQuery = (q: string, page: number) =>
 	queryOptions({
 		queryKey: ["search", q, page],

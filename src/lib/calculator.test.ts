@@ -15,6 +15,7 @@ const rate = (code: string, calculable: boolean): Rate => ({
 	rate: calculable ? "10" : null,
 	raw: calculable ? null : "30 (1)",
 	emy_rate: null,
+	members: [],
 });
 
 const defaults = { group: "DU", kdvRate: "20" };

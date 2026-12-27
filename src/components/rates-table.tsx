@@ -1,19 +1,46 @@
+import type { ReactNode } from "react";
 import { Sheet, Stamp } from "#/components/box";
+import { CountryFlag } from "#/components/country-flag";
 import { messages } from "#/lib/messages";
-import { formatPercent, hasEmy, type Rate } from "#/lib/rates";
+import { formatPercent, GENERAL_GROUP, hasEmy, type Rate } from "#/lib/rates";
+import {
+	byName,
+	type Country,
+	highlightedGroups,
+	membersUnknown,
+} from "#/lib/ulke";
+import { cn } from "#/lib/utils";
+
+/** The edition's Ülke membership, and the visitor's choice. */
+export type Membership = {
+	countries: Country[];
+	chosen?: Country;
+	picker: ReactNode;
+};
 
 /**
  * A GTİP's duty rate per origin group, under the "not binding" warning. A rate
  * that cannot be calculated shows the source text instead of a number.
+ *
+ * With `membership` the groups name their Ülke, and those of the chosen one are
+ * highlighted.
  */
 export function RatesTable({
 	rates,
 	disclaimer,
+	membership,
 }: {
 	rates: Rate[];
 	disclaimer: string;
+	/** Omitted while the edition has none. */
+	membership?: Membership;
 }) {
 	const emy = hasEmy(rates);
+	const chosen = membership?.chosen;
+	const highlighted = chosen ? highlightedGroups(rates, chosen.code) : [];
+	const names = new Map(
+		membership?.countries.map((country) => [country.code, country]),
+	);
 
 	return (
 		<Sheet
@@ -28,6 +55,17 @@ export function RatesTable({
 			>
 				{disclaimer}
 			</p>
+			{membership && (
+				<div className="mt-4">
+					{membership.picker}
+					<ChoiceSummary
+						chosen={chosen}
+						groups={rates.filter((rate) =>
+							highlighted.includes(rate.group.code),
+						)}
+					/>
+				</div>
+			)}
 			<div className="mt-4 overflow-x-auto">
 				<table
 					className="w-full text-left wrap-anywhere"
@@ -55,45 +93,169 @@ export function RatesTable({
 						</tr>
 					</thead>
 					<tbody>
-						{rates.map(({ group, calculable, rate, raw, emy_rate }) => (
-							<tr key={group.code} className="border-b border-border align-top">
-								<th scope="row" className="py-2 pr-4 font-normal">
-									<span className="font-semibold">{group.name}</span>
-									{group.description && (
-										<span className="block text-sm text-pretty text-muted-foreground">
-											{group.description}
-										</span>
+						{rates.map((row) => {
+							const { group, calculable, rate, raw, emy_rate } = row;
+							const marked = highlighted.includes(group.code);
+							return (
+								<tr
+									key={group.code}
+									className={cn(
+										"border-b border-border align-top",
+										marked && "bg-copy-blue",
 									)}
-								</th>
-								<td className="py-2 pr-4 text-right font-mono font-bold whitespace-nowrap tab-nums">
-									{calculable && rate !== null ? (
-										formatPercent(rate)
-									) : (
-										<span className="block text-left font-sans font-normal whitespace-normal md:ml-auto md:max-w-xs md:text-right">
-											<span className="block text-sm text-muted-foreground">
-												{messages.rates.notCalculable}
+								>
+									<th
+										scope="row"
+										className={cn(
+											"py-2 pr-4 font-normal",
+											marked && "border-l-4 border-l-primary pl-2",
+										)}
+									>
+										<span className="font-semibold">{group.name}</span>
+										{marked && (
+											<span className="mt-1 block text-xs font-bold">
+												✓ {messages.ulke.highlighted}
 											</span>
-											{raw}
-										</span>
-									)}
-									{emy_rate !== null && (
-										<span className="mt-1 block font-sans text-xs font-normal text-muted-foreground md:hidden">
-											{messages.rates.emy}: {formatPercent(emy_rate)}
-										</span>
-									)}
-								</td>
-								{emy && (
-									<td className="hidden py-2 text-right font-mono tab-nums md:table-cell">
-										{emy_rate === null
-											? messages.rates.none
-											: formatPercent(emy_rate)}
+										)}
+										{/* The member list replaces the description's own. */}
+										{group.description &&
+											!(membership && row.members.length > 0) && (
+												<span className="block text-sm text-pretty text-muted-foreground">
+													{group.description}
+												</span>
+											)}
+										{membership && (
+											<GroupMembers row={row} names={names} chosen={chosen} />
+										)}
+									</th>
+									<td className="py-2 pr-4 text-right font-mono font-bold whitespace-nowrap tab-nums">
+										{calculable && rate !== null ? (
+											formatPercent(rate)
+										) : (
+											<span className="block text-left font-sans font-normal whitespace-normal md:ml-auto md:max-w-xs md:text-right">
+												<span className="block text-sm text-muted-foreground">
+													{messages.rates.notCalculable}
+												</span>
+												{raw}
+											</span>
+										)}
+										{emy_rate !== null && (
+											<span className="mt-1 block font-sans text-xs font-normal text-muted-foreground md:hidden">
+												{messages.rates.emy}: {formatPercent(emy_rate)}
+											</span>
+										)}
 									</td>
-								)}
-							</tr>
-						))}
+									{emy && (
+										<td className="hidden py-2 text-right font-mono tab-nums md:table-cell">
+											{emy_rate === null
+												? messages.rates.none
+												: formatPercent(emy_rate)}
+										</td>
+									)}
+								</tr>
+							);
+						})}
 					</tbody>
 				</table>
 			</div>
 		</Sheet>
+	);
+}
+
+/** What the choice means, said aloud when it changes. Not a promise of a rate. */
+function ChoiceSummary({
+	chosen,
+	groups,
+}: {
+	chosen?: Country;
+	groups: Rate[];
+}) {
+	// "Diğer Ülkeler" is highlighted only when no group has the Ülke.
+	const general = groups.every((rate) => rate.group.code === GENERAL_GROUP);
+
+	return (
+		// The live region stays, so that what appears in it is announced.
+		<output className="block">
+			{chosen && (
+				<span className="mt-3 block rounded-md border border-border p-3 text-sm">
+					<span className="block">
+						<CountryFlag code={chosen.code} className="mr-1.5" />
+						<strong>{chosen.name}</strong>,{" "}
+						{general ? messages.ulke.general : messages.ulke.found}{" "}
+						<strong>{groups.map((rate) => rate.group.name).join("; ")}</strong>
+					</span>
+					<span className="mt-2 block text-muted-foreground">
+						{messages.ulke.caveats}
+					</span>
+				</span>
+			)}
+		</output>
+	);
+}
+
+/** A group's Ülke: the chosen one's note in sight, the whole list on demand. */
+function GroupMembers({
+	row,
+	names,
+	chosen,
+}: {
+	row: Rate;
+	names: Map<string, Country>;
+	chosen?: Country;
+}) {
+	if (membersUnknown(row)) {
+		return (
+			<span className="mt-1 block text-sm font-medium">
+				{messages.ulke.membersUnknown}
+			</span>
+		);
+	}
+	if (row.members.length === 0) return null;
+
+	const note = row.members.find(
+		(member) => member.country === chosen?.code,
+	)?.note;
+	const members = row.members
+		.map((member) => ({
+			code: member.country,
+			name: names.get(member.country)?.name ?? member.country,
+			note: member.note,
+		}))
+		.sort(byName);
+
+	return (
+		<>
+			{note && (
+				<span className="mt-1 block text-sm">
+					{messages.ulke.note} ({chosen?.name}): {note}
+				</span>
+			)}
+			<details className="mt-1 text-sm">
+				<summary className="cursor-pointer py-1 font-semibold underline decoration-input underline-offset-4">
+					{messages.ulke.members} ({members.length})
+					<span className="sr-only">: {row.group.name}</span>
+				</summary>
+				<ul className="mt-1 space-y-1">
+					{members.map((member) => (
+						<li key={member.code} className="flex items-start gap-2">
+							<CountryFlag code={member.code} className="mt-1" />
+							<span
+								className={cn(
+									"min-w-0",
+									member.code === chosen?.code && "font-bold",
+								)}
+							>
+								{member.name}
+								{member.note && (
+									<span className="block font-normal text-muted-foreground">
+										{member.note}
+									</span>
+								)}
+							</span>
+						</li>
+					))}
+				</ul>
+			</details>
+		</>
 	);
 }
