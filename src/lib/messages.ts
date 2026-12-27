@@ -409,7 +409,7 @@ export const messages = {
 		membersOptional:
 			"members.csv isteğe bağlıdır: oranlarla birlikte aktarılır; yüklenmezse var olan Ülke üyelikleri korunur.",
 		membersNeedRates:
-			"members.csv burada oranlarla birlikte yüklenir. Yalnız üyelikler için Ülke üyelikleri sekmesini kullanın.",
+			"members.csv burada oranlarla birlikte yüklenir. Yalnız üyelikler için Üyelik yükleme sekmesini kullanın.",
 		withMembers:
 			"Bu yüklemede members.csv var: Ülke üyelikleri onunla değiştirilir.",
 		withoutMembers:
@@ -422,7 +422,7 @@ export const messages = {
 		remove: "Sil",
 		newYear: "Yeni yıl",
 		midYear: "Yıl içi kalem bilgileri",
-		members: "Ülke üyelikleri",
+		members: "Üyelik yükleme",
 		membersHint:
 			"Yalnız üyelik dosyasını yükleyin, deneyin ve aktarın; oranlar ve Menşe Grupları değişmez. Geçerli Sürüm'e aktarmak için doğrulayıcı uygulama kodu istenir.",
 		membersEdition: "Cetvel Sürümü",
