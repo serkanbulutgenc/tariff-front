@@ -666,6 +666,67 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/yonetim/tarife/uyelik/{year}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Overview
+         * @description The edition's Menşe Grubu that take members, and every Ülke.
+         */
+        get: operations["get_tariff_membership"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/yonetim/tarife/uyelik/{year}/grup/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Group */
+        get: operations["get_tariff_group_members"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Group
+         * @description Add and remove Ülke and set their notes, as Elle Düzeltme.
+         */
+        patch: operations["update_tariff_group_members"];
+        trace?: never;
+    };
+    "/api/v1/yonetim/tarife/uyelik/{year}/grup/gecmis/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Group History
+         * @description The Düzeltme Kaydı of a group's membership, newest first.
+         */
+        get: operations["list_tariff_group_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/yonetim/tarife/yayinlar/": {
         parameters: {
             query?: never;
@@ -1160,6 +1221,32 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** GroupMembers */
+        GroupMembers: {
+            /** Code */
+            code: string;
+            /** Description */
+            description: string;
+            /** Editable */
+            editable: boolean;
+            /** Edition */
+            edition: number;
+            /** Is Current */
+            is_current: boolean;
+            /** Members */
+            members: components["schemas"]["MemberOut"][];
+            /** Name */
+            name: string;
+        };
+        /** GroupSummary */
+        GroupSummary: {
+            /** Code */
+            code: string;
+            /** Members */
+            members: number;
+            /** Name */
+            name: string;
+        };
         /**
          * ItemIn
          * @description Send only what changes. Null (or empty text) clears a field.
@@ -1312,6 +1399,90 @@ export interface components {
             country: string;
             /** Note */
             note: string | null;
+        };
+        /** MemberCorrectionOut */
+        MemberCorrectionOut: {
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** By */
+            by: string | null;
+            /** Country */
+            country: string;
+            /** Name */
+            name: string;
+            /** New */
+            new: string;
+            /** Old */
+            old: string;
+        };
+        /** MemberCorrectionPage */
+        MemberCorrectionPage: {
+            /** Count */
+            count: number;
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Results */
+            results: components["schemas"]["MemberCorrectionOut"][];
+        };
+        /**
+         * MemberIn
+         * @description What one Ülke is to be: in the group with this note, or not in it.
+         */
+        MemberIn: {
+            /** Country */
+            country: string;
+            /**
+             * Member
+             * @default true
+             */
+            member: boolean;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /** MemberOut */
+        MemberOut: {
+            /** By Hand */
+            by_hand: boolean;
+            /** Country */
+            country: string;
+            /** Name */
+            name: string;
+            /** Note */
+            note: string;
+        };
+        /**
+         * MembersIn
+         * @description Send only the Ülke that change.
+         */
+        MembersIn: {
+            /** Members */
+            members: components["schemas"]["MemberIn"][];
+            /**
+             * Totp
+             * @default
+             */
+            totp: string;
+        };
+        /** MembershipOverview */
+        MembershipOverview: {
+            /** Countries */
+            countries: components["schemas"]["Country"][];
+            /** Editable */
+            editable: boolean;
+            /** Edition */
+            edition: number;
+            /** Groups */
+            groups: components["schemas"]["GroupSummary"][];
+            /** Is Current */
+            is_current: boolean;
         };
         /** Meta */
         Meta: {
@@ -3884,6 +4055,249 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CorrectionPage"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    get_tariff_membership: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                year: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MembershipOverview"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    get_tariff_group_members: {
+        parameters: {
+            query: {
+                group: string;
+            };
+            header?: never;
+            path: {
+                year: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupMembers"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    update_tariff_group_members: {
+        parameters: {
+            query: {
+                group: string;
+            };
+            header?: never;
+            path: {
+                year: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MembersIn"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GroupMembers"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    list_tariff_group_history: {
+        parameters: {
+            query: {
+                group: string;
+                page?: number;
+            };
+            header?: never;
+            path: {
+                year: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemberCorrectionPage"];
                 };
             };
             /** @description Not Found */
