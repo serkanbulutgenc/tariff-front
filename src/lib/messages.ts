@@ -910,6 +910,6 @@ export const messages = {
 		note: "Not",
 		members: "Ülke listesi",
 		// Its wording may change (ÖTDÜ, serkanbulutgenc/tariff-infra#180).
-		membersUnknown: "Bu grubun üyesi olan ülkeler bilinmiyor.",
+		membersUnknown: "Bu grup için listelenmiş ülke yok.",
 	},
 } as const;
