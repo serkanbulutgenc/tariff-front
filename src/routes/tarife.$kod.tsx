@@ -2,6 +2,7 @@ import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { BtbPanel } from "#/components/btb-panel";
 import { Calculator } from "#/components/calculator";
+import { CountryPicker } from "#/components/country-picker";
 import { FavoriteButton } from "#/components/favorite-button";
 import { ItemDescription, ItemFacts } from "#/components/item-fields";
 import { ListButton } from "#/components/list-button";
@@ -9,7 +10,12 @@ import { YaziSection } from "#/components/public-yazi";
 import { RatesTable } from "#/components/rates-table";
 import { RecordVisit } from "#/components/record-visit";
 import { ChildList, TariffPage } from "#/components/tariff-page";
-import { calculationQuery, metaQuery, nodeQuery } from "#/lib/api/queries";
+import {
+	calculationQuery,
+	countriesQuery,
+	metaQuery,
+	nodeQuery,
+} from "#/lib/api/queries";
 import {
 	btbEnabledQuery,
 	btbForCodeQuery,
@@ -17,6 +23,7 @@ import {
 	hasBtbTab,
 } from "#/lib/btb";
 import {
+	type CalculatorSearch,
 	calculableGroups,
 	calculationRequest,
 	parseCalculatorSearch,
@@ -34,9 +41,13 @@ import {
 	pageHead,
 } from "#/lib/seo";
 import { breadcrumbOf, fullDefinition, normalizeCode } from "#/lib/tariff";
+import { chosenCountry, parseUlkeSearch } from "#/lib/ulke";
 
 export const Route = createFileRoute("/tarife/$kod")({
-	validateSearch: parseCalculatorSearch,
+	validateSearch: (search: Record<string, unknown>) => ({
+		...parseCalculatorSearch(search),
+		...parseUlkeSearch(search),
+	}),
 	beforeLoad: ({ params, search }) => {
 		const kod = normalizeCode(params.kod);
 		if (kod === null) throw notFound();
@@ -49,7 +60,8 @@ export const Route = createFileRoute("/tarife/$kod")({
 			});
 		}
 	},
-	loaderDeps: ({ search }) => search,
+	// Choosing an Ülke is no reason to load again.
+	loaderDeps: ({ search: { ulke: _, ...calculation } }) => calculation,
 	loader: async ({ context, params, deps }) => {
 		const node = await context.queryClient.ensureQueryData(
 			nodeQuery(params.kod),
@@ -67,6 +79,11 @@ export const Route = createFileRoute("/tarife/$kod")({
 				await context.queryClient.ensureQueryData(calculationQuery(request));
 			}
 		}
+		// The Ülke names come with the server render, for a shared `?ulke=`. A
+		// failure leaves the page without the picker.
+		if (node.has_membership) {
+			await context.queryClient.prefetchQuery(countriesQuery());
+		}
 		// The Yazılar linked to the Kod come with the server render.
 		if (await context.queryClient.ensureQueryData(yaziEnabledQuery())) {
 			await context.queryClient.ensureQueryData(
@@ -82,8 +99,9 @@ export const Route = createFileRoute("/tarife/$kod")({
 			await context.queryClient.ensureQueryData(btbForCodeQuery(params.kod));
 		}
 		const origin = await context.queryClient.ensureQueryData(siteOriginQuery());
-		// The Açıklama can be long, and the query cache already carries it.
-		const { description: _, ...rest } = node;
+		// The Açıklama and the rates, with their members, can be long, and the
+		// query cache already carries them.
+		const { description: _, rates: __, ...rest } = node;
 		return { ...rest, origin };
 	},
 	head: ({ loaderData, match }) =>
@@ -101,7 +119,7 @@ export const Route = createFileRoute("/tarife/$kod")({
 function NodePage() {
 	const { kod } = Route.useParams();
 	const { data } = useSuspenseQuery(nodeQuery(kod));
-	const search = Route.useSearch();
+	const { ulke, ...search } = Route.useSearch();
 	const { data: enabled } = useQuery(yaziEnabledQuery());
 	const { data: yazilar } = useQuery({
 		...publicYaziForCodeQuery(kod),
@@ -134,10 +152,22 @@ function NodePage() {
 			description={<ItemDescription source={data.description} />}
 			listLabel={messages.tariff.children}
 			noList={data.children.length === 0}
-			rates={data.rates ? <RatesPanel rates={data.rates} /> : undefined}
+			rates={
+				data.rates ? (
+					<RatesPanel
+						rates={data.rates}
+						hasMembership={data.has_membership === true}
+					/>
+				) : undefined
+			}
 			calculator={
 				data.rates ? (
-					<CalculatorPanel code={data.code} rates={data.rates} />
+					<CalculatorPanel
+						code={data.code}
+						rates={data.rates}
+						search={search}
+						country={ulke}
+					/>
 				) : undefined
 			}
 			btb={
@@ -148,7 +178,9 @@ function NodePage() {
 						}
 					: undefined
 			}
-			initialTab={isCalculatorVariant(search) ? "calculation" : "detail"}
+			initialTab={
+				isCalculatorVariant(search) ? "calculation" : ulke ? "rates" : "detail"
+			}
 			after={
 				<YaziSection heading={messages.yazilar.related} items={yazilar ?? []} />
 			}
@@ -158,13 +190,71 @@ function NodePage() {
 	);
 }
 
-function RatesPanel({ rates }: { rates: Rate[] }) {
+function RatesPanel({
+	rates,
+	hasMembership,
+}: {
+	rates: Rate[];
+	hasMembership: boolean;
+}) {
 	const { data } = useSuspenseQuery(metaQuery());
-	return <RatesTable rates={rates} disclaimer={data.disclaimer} />;
+	const { data: countries } = useQuery({
+		...countriesQuery(),
+		enabled: hasMembership,
+	});
+	const { ulke } = Route.useSearch();
+	const navigate = Route.useNavigate();
+	const chosen = chosenCountry(countries ?? [], ulke);
+
+	return (
+		<RatesTable
+			rates={rates}
+			disclaimer={data.disclaimer}
+			membership={
+				hasMembership && countries
+					? {
+							countries,
+							chosen,
+							picker: (
+								<CountryPicker
+									countries={countries}
+									chosen={chosen}
+									onChange={(code) =>
+										void navigate({
+											search: (previous) => ({ ...previous, ulke: code }),
+											hash: true,
+											replace: true,
+											resetScroll: false,
+										})
+									}
+								/>
+							),
+						}
+					: undefined
+			}
+		/>
+	);
 }
 
-function CalculatorPanel({ code, rates }: { code: string; rates: Rate[] }) {
+function CalculatorPanel({
+	code,
+	rates,
+	search,
+	country,
+}: {
+	code: string;
+	rates: Rate[];
+	search: CalculatorSearch;
+	country?: string;
+}) {
 	const { data } = useSuspenseQuery(metaQuery());
-	const search = Route.useSearch();
-	return <Calculator code={code} rates={rates} meta={data} search={search} />;
+	return (
+		<Calculator
+			code={code}
+			rates={rates}
+			meta={data}
+			search={search}
+			country={country}
+		/>
+	);
 }

@@ -586,6 +586,36 @@ export const messages = {
 		failed: "İşlem tamamlanamadı. Biraz sonra yeniden deneyin.",
 		noAccess: "Yönetici oturumunuz sona ermiş. Yeniden giriş yapın.",
 	},
+	uyelik: {
+		heading: "Ülke üyelikleri",
+		intro:
+			"Bir Menşe Grubu açın; Ülke ekleyin, çıkarın ve notları düzeltin. Grup listesi değiştirilemez; DU grubunun üye listesi yoktur.",
+		editionHeading: "Cetvel Sürümü seç",
+		groupsHeading: "Menşe Grupları",
+		group: "Menşe Grubu",
+		count: "Ülke sayısı",
+		noGroups: "Bu Cetvel Sürümü'nün oranları henüz aktarılmadı.",
+		backToGroups: "Menşe Gruplarına dön",
+		membersHeading: "Üyeler",
+		noMembers: "Bu grubun üyesi yok.",
+		country: "Ülke",
+		note: "Not",
+		noteOf: "notu",
+		action: "İşlem",
+		addHeading: "Ülke ekle",
+		addSearch: "Ülke adı ya da kodu",
+		noMatch: "Eklenebilecek Ülke bulunamadı.",
+		add: "Ekle",
+		remove: "Çıkar",
+		undo: "Geri al",
+		toAdd: "Eklenecek",
+		toRemove: "Çıkarılacak",
+		codeHint:
+			"Geçerli Sürüm'de üyelik kaydetmek için yeni bir kod gerekir. Girişte kullandığınız kod sayılmaz.",
+		saveHint:
+			"Kaydedilen üyelik Elle Düzeltme olur; dosya yüklemesi onu değiştirmez. Geçerli Sürüm'deki değişikliği ziyaretçiler birkaç dakika içinde görür.",
+		notMember: "Üye değil",
+	},
 	auth: {
 		account: "Hesap",
 		login: "Giriş yap",
@@ -858,5 +888,28 @@ export const messages = {
 		emy: "Ek Mali Yükümlülük (EMY)",
 		notCalculable: "Hesaplanamıyor",
 		none: "—",
+	},
+	ulke: {
+		label: "Ülke",
+		choose: "Ülke seçin",
+		clear: "Seçimi kaldır",
+		close: "Kapat",
+		search: "Ülke ara",
+		list: "Ülkeler",
+		noMatch: "Eşleşen ülke yok.",
+		pickerHint:
+			"Yazarak arayın, ok tuşlarıyla gezin, Enter ile seçin. Seçtiğiniz ülkenin yer aldığı gruplar oran tablosunda vurgulanır.",
+		found: "bu GTİP'te şu gruplarda yer alıyor:",
+		general:
+			"bu GTİP'te oranı olan hiçbir grubun üye listesinde görünmüyor. Bu durumda genel grup vurgulanır:",
+		noGroup:
+			"bu GTİP'te oranı olan hiçbir grubun üye listesinde görünmüyor ve bu GTİP'te genel grup oranı yok.",
+		caveats:
+			"Bu gösterim bağlayıcı değildir. Tercihli oranlardan yararlanmak için menşe ispatı gerekir. Dipnotlar ve istisnalar uygulanacak oranı değiştirebilir.",
+		highlighted: "Seçilen ülkeyi kapsıyor",
+		note: "Not",
+		members: "Ülke listesi",
+		// Its wording may change (ÖTDÜ, serkanbulutgenc/tariff-infra#180).
+		membersUnknown: "Bu grubun üyesi olan ülkeler bilinmiyor.",
 	},
 } as const;

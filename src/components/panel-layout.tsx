@@ -8,6 +8,7 @@ import {
 import {
 	ArrowLeft,
 	Database,
+	Globe,
 	LayoutDashboard,
 	ListChecks,
 	LogOut,
@@ -156,6 +157,17 @@ function Panel({ yonetici }: { yonetici: Yonetici }) {
 											</Link>
 										</SidebarMenuButton>
 									</SidebarMenuItem>
+									<SidebarMenuItem>
+										<SidebarMenuButton
+											asChild
+											className="data-[status=active]:bg-sidebar-accent data-[status=active]:font-semibold data-[status=active]:text-sidebar-accent-foreground"
+										>
+											<Link to="/yonetim/uyelikler">
+												<Globe aria-hidden="true" />
+												<span>{messages.uyelik.heading}</span>
+											</Link>
+										</SidebarMenuButton>
+									</SidebarMenuItem>
 								</SidebarMenu>
 							</SidebarGroupContent>
 						</SidebarGroup>
@@ -180,6 +192,7 @@ function useSectionTitle() {
 	if (path.startsWith("/yonetim/yazilar")) return messages.yazi.heading;
 	if (path.startsWith("/yonetim/tarife")) return messages.tarife.heading;
 	if (path.startsWith("/yonetim/kalemler")) return messages.kalemler.heading;
+	if (path.startsWith("/yonetim/uyelikler")) return messages.uyelik.heading;
 	return messages.panel.overview;
 }
 
