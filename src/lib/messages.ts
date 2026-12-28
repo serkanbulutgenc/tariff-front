@@ -860,6 +860,12 @@ export const messages = {
 	calculator: {
 		heading: "Vergi hesabı",
 		group: "Menşe Grubu",
+		chooseGroup: "Menşe Grubu seçin",
+		/** Follows the name of "Diğer Ülkeler" offered beside an Ülke's groups. */
+		generalOption: "(genel oran)",
+		usingGeneral: "Genel oran (Diğer Ülkeler) kullanılıyor.",
+		usingGroup: "Kullanılan Menşe Grubu:",
+		countryBlocked: "Seçilen ülke için bu GTİP'te hesap yapılamıyor.",
 		cif: "CIF değeri (TL)",
 		kdvRate: "KDV oranı",
 		igvRate: "İGV oranı (%, isteğe bağlı)",
@@ -898,10 +904,13 @@ export const messages = {
 		list: "Ülkeler",
 		noMatch: "Eşleşen ülke yok.",
 		pickerHint:
-			"Yazarak arayın, ok tuşlarıyla gezin, Enter ile seçin. Seçtiğiniz ülkenin yer aldığı gruplar oran tablosunda vurgulanır.",
+			"Yazarak arayın, ok tuşlarıyla gezin, Enter ile seçin. Seçtiğiniz ülkenin yer aldığı gruplar gösterilir.",
 		found: "bu GTİP'te şu gruplarda yer alıyor:",
 		general:
 			"bu GTİP'te oranı olan hiçbir grubun üye listesinde görünmüyor. Bu durumda genel grup vurgulanır:",
+		/** `general` without the table's highlight, for the calculator. */
+		generalApplies:
+			"bu GTİP'te oranı olan hiçbir grubun üye listesinde görünmüyor. Bu durumda genel grup gösterilir:",
 		noGroup:
 			"bu GTİP'te oranı olan hiçbir grubun üye listesinde görünmüyor ve bu GTİP'te genel grup oranı yok.",
 		caveats:
