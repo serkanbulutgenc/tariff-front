@@ -1360,13 +1360,18 @@ export interface components {
         };
         /** JobIn */
         JobIn: {
+            /**
+             * Code
+             * @default
+             */
+            code: string;
             /** Dry Run */
             dry_run: boolean;
             /**
              * Kind
              * @enum {string}
              */
-            kind: "tree" | "rates" | "items";
+            kind: "tree" | "rates" | "items" | "members";
             /** Upload Id */
             upload_id: number;
             /** Year */
@@ -1378,6 +1383,8 @@ export interface components {
             groups: number;
             /** Items */
             items: number;
+            /** Members */
+            members: number;
             /** Rates */
             rates: number;
             /** Tree */
@@ -1870,7 +1877,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "tree" | "rates" | "items" | "publish" | "rollback";
+            kind: "tree" | "rates" | "items" | "members" | "publish" | "rollback";
             /** Report */
             report: string;
             /** Started At */
@@ -1910,7 +1917,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "tree" | "rates" | "items" | "publish" | "rollback";
+            kind: "tree" | "rates" | "items" | "members" | "publish" | "rollback";
             /** Started At */
             started_at: string | null;
             /**
@@ -1964,6 +1971,8 @@ export interface components {
             id: number;
             /** Items Size */
             items_size: number | null;
+            /** Members Size */
+            members_size: number | null;
             /** Rates Size */
             rates_size: number | null;
             /** Tree Size */
@@ -4421,6 +4430,8 @@ export interface operations {
                     groups?: string | null;
                     /** Items */
                     items?: string | null;
+                    /** Members */
+                    members?: string | null;
                     /** Rates */
                     rates?: string | null;
                     /** Tree */

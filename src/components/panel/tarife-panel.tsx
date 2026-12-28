@@ -3,7 +3,12 @@ import { useState } from "react";
 import { History } from "#/components/panel/tarife-history";
 import { CurrentJob } from "#/components/panel/tarife-job";
 import { Section } from "#/components/panel/tarife-shared";
-import { MidYear, NewYear, validYear } from "#/components/panel/tarife-steps";
+import {
+	Memberships,
+	MidYear,
+	NewYear,
+	validYear,
+} from "#/components/panel/tarife-steps";
 import { PublishDialog } from "#/components/panel/yayin-dialog";
 import { Badge } from "#/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
@@ -68,6 +73,7 @@ function Panel({ data }: { data: Overview }) {
 				<TabsList>
 					<TabsTrigger value="year">{t.newYear}</TabsTrigger>
 					<TabsTrigger value="items">{t.midYear}</TabsTrigger>
+					<TabsTrigger value="members">{t.members}</TabsTrigger>
 				</TabsList>
 				<TabsContent value="year">
 					<NewYear
@@ -85,6 +91,9 @@ function Panel({ data }: { data: Overview }) {
 				</TabsContent>
 				<TabsContent value="items">
 					<MidYear data={data} />
+				</TabsContent>
+				<TabsContent value="members">
+					<Memberships data={data} />
 				</TabsContent>
 			</Tabs>
 			<History data={data} />

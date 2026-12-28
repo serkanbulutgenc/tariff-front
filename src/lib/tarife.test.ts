@@ -4,6 +4,7 @@ import { messages } from "./messages";
 import {
 	defaultYear,
 	formatSize,
+	membersUpload,
 	midYearUpload,
 	type Overview,
 	pollWhileActive,
@@ -13,6 +14,7 @@ import {
 	uploadFor,
 	uploadsFor,
 	wasTried,
+	writableEditions,
 	yearStep,
 } from "./tarife";
 
@@ -73,6 +75,7 @@ describe("tarifeClient", () => {
 		"year_mismatch",
 		"too_many_codes",
 		"edition_current",
+		"code_required",
 	])("tells the server's own words for %s", async (code) => {
 		const { api } = client(422, { code, message: "Sunucunun sözü." });
 
@@ -110,6 +113,7 @@ describe("tarifeClient", () => {
 			kind: "items",
 			year: 2026,
 			dry_run: true,
+			code: "",
 		});
 	});
 
@@ -124,6 +128,24 @@ describe("tarifeClient", () => {
 			kind: "rates",
 			year: 2027,
 			dry_run: false,
+			code: "",
+		});
+	});
+
+	it("sends the code to apply the membership to the Geçerli Sürüm", async () => {
+		const { api, fetch } = client(201, { id: 9 });
+
+		await api.start({
+			upload: 3,
+			kind: "members",
+			year: 2026,
+			dryRun: false,
+			code: "123456",
+		});
+
+		expect(await request(fetch).json()).toMatchObject({
+			kind: "members",
+			code: "123456",
 		});
 	});
 
@@ -230,6 +252,7 @@ const upload = (id: number, files: string, day = id): Upload => ({
 	rates_size: files.includes("rates") ? 1 : null,
 	groups_size: files.includes("groups") ? 1 : null,
 	items_size: files.includes("items") ? 1 : null,
+	members_size: files.includes("members") ? 1 : null,
 });
 
 const edition = (year: number, state: "current" | "published" | "draft") => ({
@@ -249,7 +272,7 @@ const imported = (id: number, kind: "tree" | "rates", day: number) =>
 	});
 
 const overview = (extra: Partial<Overview>): Overview => ({
-	limits: { tree: 1, rates: 1, groups: 1, items: 1 },
+	limits: { tree: 1, rates: 1, groups: 1, items: 1, members: 1 },
 	editions: [edition(2026, "current")],
 	uploads: [],
 	jobs: [],
@@ -272,6 +295,33 @@ describe("uploads", () => {
 	it("takes only an items file sent alone for the mid-year path", () => {
 		expect(midYearUpload(uploads)?.id).toBe(3);
 		expect(midYearUpload([uploads[2]])).toBeUndefined();
+	});
+});
+
+describe("membership uploads", () => {
+	const uploads = [
+		upload(3, "rates groups members"),
+		upload(2, "members"),
+		upload(1, "items"),
+	];
+
+	it("takes only a members file sent alone for the membership tab", () => {
+		expect(membersUpload(uploads)?.id).toBe(2);
+		expect(midYearUpload(uploads)?.id).toBe(1);
+	});
+
+	it("loads into a Taslak or the Geçerli Sürüm only", () => {
+		const editions = [
+			edition(2027, "draft"),
+			edition(2026, "current"),
+			edition(2025, "published"),
+		];
+		expect(writableEditions(editions).map((e) => e.year)).toEqual([2027, 2026]);
+	});
+
+	it("does not move the year's steps while it runs", () => {
+		const jobs = [job({ state: "running", kind: "members" })];
+		expect(yearStep(overview({ jobs }), 2027)).toBe("upload");
 	});
 });
 

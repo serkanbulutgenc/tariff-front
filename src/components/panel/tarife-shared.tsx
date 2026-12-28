@@ -10,7 +10,13 @@ const dates = new Intl.DateTimeFormat("tr-TR", {
 export const date = (value: string | null | undefined) =>
 	value ? dates.format(new Date(value)) : messages.tarife.none;
 
-export const FILES: FileKind[] = ["tree", "rates", "groups", "items"];
+export const FILES: FileKind[] = [
+	"tree",
+	"rates",
+	"groups",
+	"items",
+	"members",
+];
 
 export function Section({
 	title,

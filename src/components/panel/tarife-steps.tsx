@@ -3,10 +3,18 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { CurrentJob, Problem } from "#/components/panel/tarife-job";
 import { date, FILES, Section } from "#/components/panel/tarife-shared";
+import { ApplyDialog } from "#/components/panel/uyelik-dialog";
 import { PublishDialog } from "#/components/panel/yayin-dialog";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "#/components/ui/select";
 import { messages } from "#/lib/messages";
 import {
 	browserTarife,
@@ -14,6 +22,7 @@ import {
 	formatSize,
 	isActive,
 	jobFor,
+	membersUpload,
 	midYearUpload,
 	type Overview,
 	type RunKind,
@@ -22,6 +31,7 @@ import {
 	uploadFor,
 	uploadsFor,
 	wasTried,
+	writableEditions,
 	YEAR_STEPS,
 	type YearStep,
 } from "#/lib/tarife";
@@ -83,7 +93,18 @@ function UploadForm({
 			const chosen = Object.values(value).some(Boolean);
 			// A rates job reads both, so one of them alone could never be tried.
 			const halfPair = Boolean(value.rates) !== Boolean(value.groups);
-			const why = !chosen ? t.pickFile : halfPair ? t.ratesPair : null;
+			// Among a year's files, only the rates import reads members.csv.
+			const unread =
+				kinds.includes("rates") &&
+				value.members &&
+				!(value.rates && value.groups);
+			const why = !chosen
+				? t.pickFile
+				: halfPair
+					? t.ratesPair
+					: unread
+						? t.membersNeedRates
+						: null;
 			setRefused(why);
 			if (!why) send.mutate(value);
 		},
@@ -95,6 +116,9 @@ function UploadForm({
 				{t.uploadHint}{" "}
 				{kinds.map((kind) => `${kind}: ${formatSize(limits[kind])}`).join(", ")}
 			</p>
+			{kinds.includes("rates") && (
+				<p className="mt-2 text-sm">{t.membersOptional}</p>
+			)}
 			<form
 				key={round}
 				method="post"
@@ -164,8 +188,8 @@ function FileRun({
 	const queryClient = useQueryClient();
 	const busy = data.jobs.some(isActive);
 	const start = useMutation({
-		mutationFn: (dryRun: boolean) =>
-			browserTarife().start({ upload: upload.id, kind, year, dryRun }),
+		mutationFn: ({ dryRun, code }: { dryRun: boolean; code?: string }) =>
+			browserTarife().start({ upload: upload.id, kind, year, dryRun, code }),
 		onSettled: () => queryClient.invalidateQueries({ queryKey: tarifeKey }),
 	});
 	const tried = wasTried(data.jobs, upload.id, kind, year);
@@ -189,25 +213,41 @@ function FileRun({
 			<p className="mt-2 text-sm">
 				{t.usingUpload}: {t.uploadNo} #{upload.id} ({date(upload.created_at)})
 			</p>
+			{kind === "rates" && (
+				<p className="mt-2 text-sm">
+					{upload.members_size == null ? t.withoutMembers : t.withMembers}
+				</p>
+			)}
 			{job && <CurrentJob job={job} />}
 			<div className="mt-4 flex flex-wrap gap-2">
-				{!imported && (
+				{!imported && kind === "members" && current && tried ? (
+					<ApplyDialog
+						year={year}
+						disabled={busy}
+						onApply={async (code) => {
+							onStart();
+							await start.mutateAsync({ dryRun: false, code });
+						}}
+					/>
+				) : !imported ? (
 					<Button
 						type="button"
 						disabled={busy || start.isPending}
 						onClick={() => {
 							onStart();
-							start.mutate(!tried);
+							start.mutate({ dryRun: !tried });
 						}}
 					>
 						{!tried ? t.dryRun : current ? t.importCurrent : t.importDraft}
 					</Button>
-				)}
+				) : null}
 				<Button type="button" variant="outline" onClick={onOtherFile}>
 					{t.otherFile}
 				</Button>
 			</div>
-			<Problem error={start.error} />
+			{!(kind === "members" && current && tried) && (
+				<Problem error={start.error} />
+			)}
 		</>
 	);
 }
@@ -421,5 +461,83 @@ export function MidYear({ data }: { data: Overview }) {
 				)}
 			</Section>
 		</Step>
+	);
+}
+
+/**
+ * The Ülke membership alone, into a Taslak or the Geçerli Sürüm: rates and
+ * Menşe Grubu stay as they are.
+ */
+export function Memberships({ data }: { data: Overview }) {
+	const id = useId();
+	const [chosen, setChosen] = useState<number | null>(null);
+	const [again, setAgain] = useState(false);
+	const [uploaded, setUploaded] = useState(false);
+	const editions = writableEditions(data.editions);
+	const edition =
+		editions.find((e) => e.year === chosen) ??
+		editions.find((e) => e.is_current) ??
+		editions[0];
+	if (!edition) return <p className="mt-4">{t.noWritable}</p>;
+	const { year } = edition;
+	const upload = membersUpload(uploadsFor(data.uploads, data.jobs, year));
+	const sending = again || !upload;
+
+	return (
+		<>
+			<div className="mt-4 flex max-w-52 flex-col gap-1">
+				<Label htmlFor={`${id}-edition`}>{t.membersEdition}</Label>
+				<Select
+					value={String(year)}
+					onValueChange={(value) => {
+						setUploaded(false);
+						setChosen(Number(value));
+					}}
+				>
+					<SelectTrigger id={`${id}-edition`}>
+						<SelectValue />
+					</SelectTrigger>
+					<SelectContent>
+						{editions.map((e) => (
+							<SelectItem key={e.year} value={String(e.year)}>
+								{e.year}: {e.is_current ? t.current : t.draft}
+							</SelectItem>
+						))}
+					</SelectContent>
+				</Select>
+			</div>
+			<Step step={sending ? "upload" : "members"}>
+				{uploaded && (
+					<output className="mt-4 block text-sm">{t.uploaded}</output>
+				)}
+				<Section title={`${t.kinds.members}: ${year}`} copy="green">
+					<p className="mt-2 text-sm">{t.membersHint}</p>
+					{sending ? (
+						<UploadForm
+							kinds={["members"]}
+							limits={data.limits}
+							onUploaded={() => {
+								setUploaded(true);
+								setAgain(false);
+							}}
+						/>
+					) : (
+						<FileRun
+							key={`${year}-${upload.id}`}
+							data={data}
+							upload={upload}
+							kind="members"
+							year={year}
+							current={edition.is_current}
+							onStart={() => setUploaded(false)}
+							onOtherFile={() => {
+								setUploaded(false);
+								setAgain(true);
+							}}
+						/>
+					)}
+				</Section>
+			</Step>
+		</>
 	);
 }

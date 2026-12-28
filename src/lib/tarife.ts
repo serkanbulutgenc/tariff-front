@@ -1,7 +1,7 @@
 /**
  * The panel's side of /api/v1/yonetim/tarife/: upload the source files, try
- * them, import them into the draft (the item fields also into the Geçerli
- * Sürüm). Call it in the browser only; the SSR server has no token.
+ * them, import them into the draft (the item fields and the Ülke membership
+ * also into the Geçerli Sürüm). Call it in the browser only; the SSR server has no token.
  */
 import { queryOptions } from "@tanstack/react-query";
 import createClient from "openapi-fetch";
@@ -15,8 +15,8 @@ export type TarifeJobDetail = components["schemas"]["TariffJobDetail"];
 export type Upload = components["schemas"]["UploadOut"];
 export type Kind = TarifeJob["kind"];
 /** What the import form offers; the others are made by publishing. */
-export type RunKind = "tree" | "rates" | "items";
-export type FileKind = "tree" | "rates" | "groups" | "items";
+export type RunKind = "tree" | "rates" | "items" | "members";
+export type FileKind = "tree" | "rates" | "groups" | "items" | "members";
 
 type Dependencies = {
 	/** Empty in a browser: the API is on the page's own origin. */
@@ -50,6 +50,7 @@ const TOLD = new Set([
 	"too_many_codes",
 	"edition_not_found",
 	"edition_current",
+	"code_required",
 ]);
 
 const REQUEST_MS = 20_000;
@@ -80,6 +81,7 @@ const NEEDS: Record<RunKind, FileKind[]> = {
 	tree: ["tree"],
 	rates: ["rates", "groups"],
 	items: ["items"],
+	members: ["members"],
 };
 
 const holds = (upload: Upload, kind: FileKind) =>
@@ -89,15 +91,27 @@ const holds = (upload: Upload, kind: FileKind) =>
 export const uploadFor = (uploads: Upload[], kind: RunKind) =>
 	uploads.find((upload) => NEEDS[kind].every((file) => holds(upload, file)));
 
-/** The mid-year file comes alone; one that came with a year's files is not it. */
-export const midYearUpload = (uploads: Upload[]) =>
+/** The newest upload of this file that came without a year's other files. */
+const aloneUpload = (uploads: Upload[], kind: "items" | "members") =>
 	uploads.find(
 		(upload) =>
-			holds(upload, "items") &&
-			!(["tree", "rates", "groups"] as const).some((file) =>
-				holds(upload, file),
+			holds(upload, kind) &&
+			!(["tree", "rates", "groups", "items", "members"] as const).some(
+				(file) => file !== kind && holds(upload, file),
 			),
 	);
+
+/** The mid-year file comes alone; one that came with a year's files is not it. */
+export const midYearUpload = (uploads: Upload[]) =>
+	aloneUpload(uploads, "items");
+
+/** The membership alone, as against the one sent with a year's rates. */
+export const membersUpload = (uploads: Upload[]) =>
+	aloneUpload(uploads, "members");
+
+/** The Ülke membership can be loaded into a Taslak or the Geçerli Sürüm. */
+export const writableEditions = (editions: Overview["editions"]) =>
+	editions.filter((e) => e.is_current || !e.published);
 
 /**
  * The uploads still meant for ``year``: not those already imported into another
@@ -169,7 +183,10 @@ export function yearStep(
 	{ editions, uploads, jobs }: Overview,
 	year: number,
 ): YearStep {
-	const active = jobs.find((job) => isActive(job) && job.year === year);
+	// The membership alone is not one of the year's steps.
+	const active = jobs.find(
+		(job) => isActive(job) && job.year === year && job.kind !== "members",
+	);
 	if (active) {
 		if (active.kind === "tree" || active.kind === "rates") return active.kind;
 		return "publish";
@@ -256,6 +273,8 @@ export function tarifeClient({ baseUrl, fetch, storage }: Dependencies) {
 			kind: RunKind;
 			year: number;
 			dryRun: boolean;
+			/** Of the authenticator app; only where the server asks for one. */
+			code?: string;
 		}) =>
 			send<TarifeJob>((options) =>
 				api.POST("/api/v1/yonetim/tarife/isler/", {
@@ -264,6 +283,7 @@ export function tarifeClient({ baseUrl, fetch, storage }: Dependencies) {
 						kind: body.kind,
 						year: body.year,
 						dry_run: body.dryRun,
+						code: body.code ?? "",
 					},
 					...options,
 				}),

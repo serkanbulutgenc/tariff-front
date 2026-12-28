@@ -399,12 +399,21 @@ export const messages = {
 			rates: "Oranlar (rates.csv)",
 			groups: "Menşe Grupları (groups.csv)",
 			items: "Kalem bilgileri (items.csv)",
+			members: "Ülke üyelikleri (members.csv)",
 		},
 		upload: "Yükle",
 		uploading: "Yükleniyor…",
 		uploaded: "Dosyalar yüklendi.",
 		pickFile: "En az bir dosya seçin.",
 		ratesPair: "rates.csv ve groups.csv birlikte yüklenmeli.",
+		membersOptional:
+			"members.csv isteğe bağlıdır: oranlarla birlikte aktarılır; yüklenmezse var olan Ülke üyelikleri korunur.",
+		membersNeedRates:
+			"members.csv burada oranlarla birlikte yüklenir. Yalnız üyelikler için Üyelik yükleme sekmesini kullanın.",
+		withMembers:
+			"Bu yüklemede members.csv var: Ülke üyelikleri onunla değiştirilir.",
+		withoutMembers:
+			"Bu yüklemede members.csv yok: var olan Ülke üyelikleri korunur.",
 		kept: "Yüklenen dosyalar",
 		noUploads: "Yüklenmiş dosya yok.",
 		uploadNo: "Yükleme",
@@ -413,6 +422,15 @@ export const messages = {
 		remove: "Sil",
 		newYear: "Yeni yıl",
 		midYear: "Yıl içi kalem bilgileri",
+		members: "Üyelik yükleme",
+		membersHint:
+			"Yalnız üyelik dosyasını yükleyin, deneyin ve aktarın; oranlar ve Menşe Grupları değişmez. Geçerli Sürüm'e aktarmak için doğrulayıcı uygulama kodu istenir.",
+		membersEdition: "Cetvel Sürümü",
+		noWritable: "Üyelik aktarılabilecek bir Cetvel Sürümü yok.",
+		importMembersTitle: "Üyelikleri Geçerli Sürüm'e aktar",
+		importMembersWarning:
+			"Bu Sürüm'ün Ülke üyelikleri dosyaya göre değiştirilir; ziyaretçiler değişikliği görür.",
+		confirmImport: "Aktar",
 		steps: {
 			upload: "Yükle",
 			tree: "Tarife ağacı",
@@ -444,6 +462,7 @@ export const messages = {
 			tree: "Tarife ağacı",
 			rates: "Oranlar",
 			items: "Kalem bilgileri",
+			members: "Ülke üyelikleri",
 			publish: "Yayınlama",
 			rollback: "Geri dönüş",
 		},
