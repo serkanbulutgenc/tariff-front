@@ -1,6 +1,8 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useId } from "react";
+import { Suspense, useId } from "react";
 import { Field, Sheet, Stamp } from "#/components/box";
+import { CountryFlag } from "#/components/country-flag";
+import type { Membership } from "#/components/rates-table";
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { calculationQuery } from "#/lib/api/queries";
@@ -11,11 +13,12 @@ import {
 	calculableGroups,
 	calculationRequest,
 	formatAmount,
+	groupPlan,
 	MAX_VALUE_LENGTH,
-	selectedGroup,
 } from "#/lib/calculator";
 import { messages } from "#/lib/messages";
-import { formatPercent, type Rate } from "#/lib/rates";
+import { formatPercent, GENERAL_GROUP, type Rate } from "#/lib/rates";
+import { type Country, highlightedGroups } from "#/lib/ulke";
 
 const text = messages.calculator;
 
@@ -28,52 +31,91 @@ export function Calculator({
 	rates,
 	meta,
 	search,
+	membership,
 	country,
 }: {
 	code: string;
 	rates: Rate[];
 	meta: components["schemas"]["Meta"];
 	search: CalculatorSearch;
-	/** The page's `?ulke=`, which a submit would otherwise drop. */
+	/** With it the visitor picks an Ülke, and the group follows. */
+	membership?: Membership;
+	/** The page's `?ulke=`: kept through a submit while the list is missing. */
 	country?: string;
 }) {
 	const id = useId();
-	const offered = calculableGroups(rates);
-	const request =
-		offered.length > 0
-			? calculationRequest(code, search, {
-					group: selectedGroup(offered, undefined),
-					kdvRate: meta.default_kdv_rate,
-				})
-			: null;
+	const calculable = calculableGroups(rates).length > 0;
+	const chosen = membership?.chosen;
+	const ulke = membership ? chosen?.code : country;
+	const plan = groupPlan(rates, {
+		membership: membership !== undefined,
+		country: chosen?.code,
+		asked: search.grup,
+	});
+	const request = calculable
+		? calculationRequest(code, search, {
+				group: plan.requestGroup,
+				kdvRate: meta.default_kdv_rate,
+			})
+		: null;
 
 	return (
 		<div id="hesap" className="scroll-mt-4">
 			<Sheet id={`${id}-heading`} label={text.heading} copy="green">
-				{offered.length === 0 ? (
+				{calculable && membership && (
+					<div className="mb-4">
+						{membership.picker}
+						<CountryInfo rates={rates} chosen={chosen} />
+					</div>
+				)}
+				{!calculable ? (
 					<p>{text.notCalculable}</p>
 				) : (
 					<form
-						// A new state in the URL replaces what was typed.
-						key={JSON.stringify([code, search])}
+						// A new state in the URL replaces what was typed. Not by the
+						// Ülke or its group: changing those keeps the amounts.
+						key={JSON.stringify([code, search.cif, search.kdv, search.igv])}
 						method="get"
 						action={`/tarife/${code}#hesap`}
 						className="grid gap-4 sm:grid-cols-2"
 					>
-						{country && <input type="hidden" name="ulke" value={country} />}
-						<Field label={text.group} htmlFor={`${id}-group`}>
-							<select
-								id={`${id}-group`}
-								name="grup"
-								defaultValue={selectedGroup(offered, search.grup)}
-							>
-								{offered.map((group) => (
-									<option key={group.code} value={group.code}>
-										{group.name}
-									</option>
-								))}
-							</select>
-						</Field>
+						{ulke && <input type="hidden" name="ulke" value={ulke} />}
+						{plan.keep && <input type="hidden" name="grup" value={plan.keep} />}
+						{plan.options.length > 0 ? (
+							<Field label={text.group} htmlFor={`${id}-group`}>
+								<select
+									// Another Ülke or link starts the choice again.
+									key={`${chosen?.code}|${search.grup}`}
+									id={`${id}-group`}
+									name="grup"
+									required
+									defaultValue={plan.group?.code ?? ""}
+								>
+									{!plan.group && <option value="">{text.chooseGroup}</option>}
+									{plan.options.map((group) => (
+										<option key={group.code} value={group.code}>
+											{group.code === plan.alternative
+												? `${group.name} ${text.generalOption}`
+												: group.name}
+										</option>
+									))}
+								</select>
+							</Field>
+						) : (
+							(plan.blocked || plan.group) && (
+								<p className="text-sm font-semibold sm:col-span-2">
+									{plan.blocked ? (
+										text.countryBlocked
+									) : plan.group?.code === GENERAL_GROUP ? (
+										text.usingGeneral
+									) : (
+										<>
+											{text.usingGroup} {plan.group?.name}
+										</>
+									)}
+								</p>
+							)
+						)}
 						<Field label={text.cif} htmlFor={`${id}-cif`}>
 							<Input
 								id={`${id}-cif`}
@@ -111,13 +153,70 @@ export function Calculator({
 							/>
 						</Field>
 						<div className="sm:col-span-2">
-							<Button type="submit">{text.submit}</Button>
+							<Button type="submit" disabled={plan.blocked}>
+								{text.submit}
+							</Button>
 						</div>
 					</form>
 				)}
-				{request && <Result request={request} />}
+				{request && (
+					// Its own boundary: waiting must not take the form with it.
+					<Suspense fallback={null}>
+						<Result request={request} />
+					</Suspense>
+				)}
 			</Sheet>
 		</div>
+	);
+}
+
+/** The chosen Ülke's groups on this GTİP. Not a promise of a rate. */
+function CountryInfo({ rates, chosen }: { rates: Rate[]; chosen?: Country }) {
+	const codes = chosen ? highlightedGroups(rates, chosen.code) : [];
+	const rows = rates.filter((rate) => codes.includes(rate.group.code));
+	const lead =
+		rows.length === 0
+			? messages.ulke.noGroup
+			: rows.every((rate) => rate.group.code === GENERAL_GROUP)
+				? messages.ulke.generalApplies
+				: messages.ulke.found;
+
+	return (
+		// The live region stays, so that what appears in it is announced.
+		<output className="block">
+			{chosen && (
+				<span className="mt-3 block rounded-md border border-border p-3 text-sm wrap-anywhere">
+					<span className="block">
+						<CountryFlag code={chosen.code} className="mr-1.5" />
+						<strong>{chosen.name}</strong>, {lead}
+					</span>
+					{rows.map(({ group, calculable, rate, raw, emy_rate, members }) => {
+						const note = members.find(
+							(member) => member.country === chosen.code,
+						)?.note;
+						return (
+							<span key={group.code} className="mt-2 block">
+								<strong>{group.name}</strong>
+								{": "}
+								{calculable && rate !== null
+									? formatPercent(rate)
+									: `${messages.rates.notCalculable}. ${raw ?? ""}`}
+								{emy_rate !== null &&
+									` · ${messages.rates.emy}: ${formatPercent(emy_rate)}`}
+								{note && (
+									<span className="block">
+										{messages.ulke.note}: {note}
+									</span>
+								)}
+							</span>
+						);
+					})}
+					<span className="mt-2 block text-muted-foreground">
+						{messages.ulke.caveats}
+					</span>
+				</span>
+			)}
+		</output>
 	);
 }
 
