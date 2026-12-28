@@ -28,11 +28,14 @@ export function Calculator({
 	rates,
 	meta,
 	search,
+	country,
 }: {
 	code: string;
 	rates: Rate[];
 	meta: components["schemas"]["Meta"];
 	search: CalculatorSearch;
+	/** The page's `?ulke=`, which a submit would otherwise drop. */
+	country?: string;
 }) {
 	const id = useId();
 	const offered = calculableGroups(rates);
@@ -57,6 +60,7 @@ export function Calculator({
 						action={`/tarife/${code}#hesap`}
 						className="grid gap-4 sm:grid-cols-2"
 					>
+						{country && <input type="hidden" name="ulke" value={country} />}
 						<Field label={text.group} htmlFor={`${id}-group`}>
 							<select
 								id={`${id}-group`}

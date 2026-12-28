@@ -29,8 +29,16 @@ function DialogContent({
 	);
 }
 
+const DialogTrigger = DialogPrimitive.Trigger;
 const DialogClose = DialogPrimitive.Close;
 const DialogTitle = DialogPrimitive.Title;
 const DialogDescription = DialogPrimitive.Description;
 
-export { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle };
+export {
+	Dialog,
+	DialogClose,
+	DialogContent,
+	DialogDescription,
+	DialogTitle,
+	DialogTrigger,
+};
