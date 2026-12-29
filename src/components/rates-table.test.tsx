@@ -91,7 +91,10 @@ describe("RatesTable with membership", () => {
 		const { row } = render();
 		const d8 = row("D-8 ülkeleri");
 		expect(d8).not.toContain("açıklaması");
-		expect(d8).toContain("<details");
+		expect(d8).toContain(`${messages.ulke.members} (2)`);
+		expect(d8).toContain('aria-expanded="false"');
+		// In a `th`, which may not contain a heading.
+		expect(d8).not.toContain("<h3");
 		expect(d8).toContain("Endonezya");
 		expect(d8).toContain("Malezya");
 		expect(d8.match(/<img [^>]*alt=""/g)).toHaveLength(2);
@@ -107,11 +110,25 @@ describe("RatesTable with membership", () => {
 	});
 
 	it("shows the chosen Ülke's note outside the closed list", () => {
-		const note = (html: string) =>
-			html.replace(/<details[\s\S]*<\/details>/, "");
+		const note = (html: string) => html.replace(/<ul[\s\S]*<\/ul>/, "");
 		expect(note(render("MY").row("D-8 ülkeleri"))).toContain("EK-1 hariç");
 		expect(note(render("ID").row("D-8 ülkeleri"))).not.toContain("EK-1 hariç");
 		expect(render().row("D-8 ülkeleri")).toContain("EK-1 hariç");
+	});
+
+	it("shows a group's only Ülke without a list to open", () => {
+		const row = render().row("Malezya sütunu");
+		expect(row).toContain("Malezya</span>");
+		expect(row).toContain("<img");
+		expect(row).not.toContain("<button");
+		expect(row).not.toContain(messages.ulke.members);
+	});
+
+	it("says a chosen only Ülke's note once", () => {
+		const one = [rate("MLZ", "Malezya sütunu", [["MY", "EK-1 hariç"]])];
+		const row = render("MY", one).row("Malezya sütunu");
+		expect(row.match(/EK-1 hariç/g)).toHaveLength(1);
+		expect(row).toContain("font-bold");
 	});
 
 	// The e2e tests find the warning and a Menşe Grubu's row by role and name.
@@ -129,7 +146,7 @@ describe("RatesTable without membership", () => {
 			<RatesTable rates={rates} disclaimer="x" />,
 		);
 		expect(html).not.toContain("<output");
-		expect(html).not.toContain("<details");
+		expect(html).not.toContain("aria-expanded");
 		expect(html).not.toContain(messages.ulke.membersUnknown);
 		expect(html).toContain("D-8 ülkeleri açıklaması");
 	});
