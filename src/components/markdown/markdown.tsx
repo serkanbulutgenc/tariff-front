@@ -103,7 +103,8 @@ function MdAccordion({ title, children }: BlockProps) {
 				<AccordionTrigger>
 					{title || messages.markdown.details}
 				</AccordionTrigger>
-				<AccordionContent forceMount className="data-[state=closed]:hidden">
+				{/* The class goes to the inner box; the state is on its parent. */}
+				<AccordionContent forceMount className="[[data-state=closed]>&]:hidden">
 					{children}
 				</AccordionContent>
 			</AccordionItem>
