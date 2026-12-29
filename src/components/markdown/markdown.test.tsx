@@ -96,6 +96,13 @@ describe("Markdown", () => {
 			expect(html).toContain("cevap");
 		});
 
+		// `data-state` is on the parent of the box that takes the class.
+		it("hides the answer while closed", () => {
+			expect(html).toMatch(
+				/\[\[data-state=closed\]&gt;&amp;\]:hidden[^>]*>\s*<p/,
+			);
+		});
+
 		it("falls back to a Turkish title", () => {
 			expect(render(":::accordion\nx\n:::")).toContain("Ayrıntılar");
 		});
