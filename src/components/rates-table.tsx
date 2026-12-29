@@ -1,6 +1,12 @@
 import type { ReactNode } from "react";
 import { Sheet, Stamp } from "#/components/box";
 import { CountryFlag } from "#/components/country-flag";
+import {
+	Accordion,
+	AccordionContent,
+	AccordionItem,
+	AccordionTrigger,
+} from "#/components/ui/accordion";
 import { messages } from "#/lib/messages";
 import { formatPercent, GENERAL_GROUP, hasEmy, type Rate } from "#/lib/rates";
 import {
@@ -198,7 +204,10 @@ function ChoiceSummary({
 	);
 }
 
-/** A group's Ülke: the chosen one's note in sight, the whole list on demand. */
+/**
+ * A group's Ülke: a single one in sight, more of them on demand, with the chosen
+ * one's note above the closed list.
+ */
 function GroupMembers({
 	row,
 	names,
@@ -217,9 +226,6 @@ function GroupMembers({
 	}
 	if (row.members.length === 0) return null;
 
-	const note = row.members.find(
-		(member) => member.country === chosen?.code,
-	)?.note;
 	const members = row.members
 		.map((member) => ({
 			code: member.country,
@@ -227,6 +233,16 @@ function GroupMembers({
 			note: member.note,
 		}))
 		.sort(byName);
+	const only = members.length === 1 ? members[0] : undefined;
+	if (only) {
+		return (
+			<div className="mt-1 text-sm">
+				<Member member={only} chosen={chosen} />
+			</div>
+		);
+	}
+
+	const note = members.find((member) => member.code === chosen?.code)?.note;
 
 	return (
 		<>
@@ -235,32 +251,57 @@ function GroupMembers({
 					{messages.ulke.note} ({chosen?.name}): {note}
 				</span>
 			)}
-			<details className="mt-1 text-sm">
-				<summary className="cursor-pointer py-1 font-semibold underline decoration-input underline-offset-4">
-					{messages.ulke.members} ({members.length})
-					<span className="sr-only">: {row.group.name}</span>
-				</summary>
-				<ul className="mt-1 space-y-1">
-					{members.map((member) => (
-						<li key={member.code} className="flex items-start gap-2">
-							<CountryFlag code={member.code} className="mt-1" />
-							<span
-								className={cn(
-									"min-w-0",
-									member.code === chosen?.code && "font-bold",
-								)}
-							>
-								{member.name}
-								{member.note && (
-									<span className="block font-normal text-muted-foreground">
-										{member.note}
-									</span>
-								)}
-							</span>
-						</li>
-					))}
-				</ul>
-			</details>
+			<Accordion type="multiple">
+				<AccordionItem value="members" className="border-b-0">
+					<AccordionTrigger
+						heading={false}
+						className="flex-none justify-start gap-2 py-1 font-semibold"
+					>
+						<span>
+							{messages.ulke.members} ({members.length})
+							<span className="sr-only">: {row.group.name}</span>
+						</span>
+					</AccordionTrigger>
+					{/* Closed, the names are still in the HTML. */}
+					<AccordionContent
+						forceMount
+						className="pt-1 pb-1 [[data-state=closed]>&]:hidden"
+					>
+						<ul className="grid grid-cols-[repeat(auto-fill,minmax(min(10rem,100%),1fr))] gap-x-4 gap-y-1">
+							{members.map((member) => (
+								<li key={member.code}>
+									<Member member={member} chosen={chosen} />
+								</li>
+							))}
+						</ul>
+					</AccordionContent>
+				</AccordionItem>
+			</Accordion>
 		</>
+	);
+}
+
+/** An Ülke of a group: flag, name and, under it, the note. */
+function Member({
+	member,
+	chosen,
+}: {
+	member: { code: string; name: string; note: string | null };
+	chosen?: Country;
+}) {
+	return (
+		<span className="flex items-start gap-2">
+			<CountryFlag code={member.code} className="mt-1" />
+			<span
+				className={cn("min-w-0", member.code === chosen?.code && "font-bold")}
+			>
+				{member.name}
+				{member.note && (
+					<span className="block font-normal text-muted-foreground">
+						{member.note}
+					</span>
+				)}
+			</span>
+		</span>
 	);
 }
