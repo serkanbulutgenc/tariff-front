@@ -263,10 +263,7 @@ function GroupMembers({
 						</span>
 					</AccordionTrigger>
 					{/* Closed, the names are still in the HTML. */}
-					<AccordionContent
-						forceMount
-						className="pt-1 pb-1 [[data-state=closed]>&]:hidden"
-					>
+					<AccordionContent forceMount className="pt-1 pb-1">
 						<ul className="grid grid-cols-[repeat(auto-fill,minmax(min(10rem,100%),1fr))] gap-x-4 gap-y-1">
 							{members.map((member) => (
 								<li key={member.code}>
