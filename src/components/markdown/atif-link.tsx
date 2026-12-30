@@ -83,6 +83,7 @@ export function AtifLink({
 			</PopoverAnchor>
 			{open && (
 				<PopoverContent
+					aria-label={card.heading}
 					// The focus stays on the link.
 					onOpenAutoFocus={(event) => event.preventDefault()}
 					onCloseAutoFocus={(event) => event.preventDefault()}

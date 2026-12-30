@@ -294,9 +294,13 @@ export function remarkAtif() {
 export function siteTarget(href: string | undefined) {
 	const match = /^\/(tarife|bolum)\/(\d{1,12})$/.exec(href ?? "");
 	if (!match) return null;
-	return match[1] === "bolum"
-		? { kind: "section" as const, value: String(Number(match[2])) }
-		: { kind: "code" as const, value: match[2] as string };
+	const [, page, digits = ""] = match;
+	if (page === "tarife") return { kind: "code" as const, value: digits };
+	// The API refuses a request with a Bölüm No that cannot be one.
+	const no = Number(digits);
+	return no >= 1 && no <= SECTION_COUNT
+		? { kind: "section" as const, value: String(no) }
+		: null;
 }
 
 export type AtifRequest = { codes: string[]; sections: string[] };

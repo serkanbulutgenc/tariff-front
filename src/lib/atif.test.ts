@@ -56,6 +56,9 @@ it("siteTarget knows only Kod and Bölüm pages", () => {
 	expect(siteTarget("/tarife/3304")).toEqual({ kind: "code", value: "3304" });
 	expect(siteTarget("/bolum/07")).toEqual({ kind: "section", value: "7" });
 	expect(siteTarget("/yazilar/x")).toBeNull();
+	for (const href of ["/bolum/0", "/bolum/22", "/bolum/123"]) {
+		expect(siteTarget(href)).toBeNull();
+	}
 	expect(siteTarget("https://a.tr/tarife/01")).toBeNull();
 });
 
