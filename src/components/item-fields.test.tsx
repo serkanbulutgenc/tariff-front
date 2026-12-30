@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { ItemDescription, ItemFacts, LONG_DESCRIPTION } from "./item-fields";
+import { ItemDescription, ItemFacts } from "./item-fields";
 import { Markdown } from "./markdown/markdown";
 
 const description = (source: string | null | undefined) =>
@@ -49,18 +49,12 @@ describe("ItemDescription", () => {
 		expect(description("")).toBe("");
 	});
 
-	it("shows a short text openly, as Markdown", () => {
-		const html = description("**Canlı** hayvanlar");
-		expect(html).toContain("<strong>Canlı</strong>");
-		expect(html).not.toContain("<details");
-	});
-
-	it("closes a long text, which stays whole in the HTML", () => {
-		const note = `${"uzun not ".repeat(LONG_DESCRIPTION / 8)}son cümle`;
+	it("shows a text openly, as Markdown, however long it is", () => {
+		const note = `**Canlı** ${"uzun not ".repeat(500)}son cümle`;
 		const html = description(note);
-		expect(html).toContain("<details");
-		expect(html).not.toContain("<details open");
+		expect(html).toContain("<strong>Canlı</strong>");
 		expect(html).toContain("son cümle");
+		expect(html).not.toContain("<details");
 	});
 
 	it("keeps the numbers of numbered and nested paragraphs", () => {

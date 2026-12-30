@@ -18,6 +18,7 @@ import {
 	PopoverContent,
 } from "#/components/ui/popover";
 import { messages } from "#/lib/messages";
+import { cn } from "#/lib/utils";
 
 /** Long enough that passing over a line of codes opens nothing. */
 const OPEN_DELAY = 250;
@@ -29,10 +30,13 @@ export type AtifCard = { heading: string; parents?: string };
 export function AtifLink({
 	href,
 	card,
+	code = false,
 	children,
 }: {
 	href: string;
 	card: AtifCard;
+	/** The text is a dotted Kod, set in the Kods' own face. */
+	code?: boolean;
 	children: ReactNode;
 }) {
 	const [open, setOpen] = useState(false);
@@ -60,7 +64,11 @@ export function AtifLink({
 					ref={anchor}
 					href={href}
 					data-atif=""
-					className="underline decoration-dotted underline-offset-2"
+					// A tint of the blue copy, so that it stands out in running text.
+					className={cn(
+						"rounded-sm bg-copy-blue px-1 font-semibold text-primary underline underline-offset-2 hover:bg-primary hover:text-primary-foreground",
+						code && "font-mono text-[0.95em] tabular-nums",
+					)}
 					onPointerEnter={hover(true)}
 					onPointerLeave={hover(false)}
 					onPointerDown={(event) => {

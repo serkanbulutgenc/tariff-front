@@ -788,8 +788,6 @@ export const messages = {
 		children: "Alt kalemler",
 		item: {
 			description: "Açıklama",
-			showDescription: "Açıklamayı göster",
-			hideDescription: "Açıklamayı gizle",
 			facts: "Cetvel bilgileri",
 			unit: "Ölçü Birimi",
 			legalLimit: "Kanuni Vergi Haddi (bilgi amaçlı)",
