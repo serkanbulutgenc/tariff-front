@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/v1/atiflar/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Resolve Atiflar
+         * @description Where the mentions of a text lead in the Geçerli Sürüm.
+         */
+        get: operations["resolve_atiflar"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/btb/kod/{code}/": {
         parameters: {
             query?: never;
@@ -999,6 +1019,39 @@ export interface components {
             name: string;
             /** No */
             no: number | null;
+        };
+        /**
+         * AtifCode
+         * @description Where the digits of one mention lead; ``code`` may differ from ``asked``.
+         */
+        AtifCode: {
+            /** Asked */
+            asked: string;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Parents */
+            parents: string[];
+        };
+        /**
+         * AtifList
+         * @description A mention with no target is left out.
+         */
+        AtifList: {
+            /** Codes */
+            codes: components["schemas"]["AtifCode"][];
+            /** Edition */
+            edition: number;
+            /** Sections */
+            sections: components["schemas"]["AtifSection"][];
+        };
+        /** AtifSection */
+        AtifSection: {
+            /** Name */
+            name: string;
+            /** No */
+            no: number;
         };
         /** BtbList */
         BtbList: {
@@ -2147,6 +2200,38 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    resolve_atiflar: {
+        parameters: {
+            query?: {
+                codes?: string;
+                sections?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AtifList"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
     list_btb_for_code: {
         parameters: {
             query?: never;

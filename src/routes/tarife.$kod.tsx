@@ -16,6 +16,7 @@ import {
 	metaQuery,
 	nodeQuery,
 } from "#/lib/api/queries";
+import { prefetchAtiflar, useAtiflar } from "#/lib/atif-query";
 import {
 	btbEnabledQuery,
 	btbForCodeQuery,
@@ -66,6 +67,8 @@ export const Route = createFileRoute("/tarife/$kod")({
 		const node = await context.queryClient.ensureQueryData(
 			nodeQuery(params.kod),
 		);
+		// The links in the Açıklama come with the server render.
+		await prefetchAtiflar(context.queryClient, node.description);
 		// The Ülke names come with the server render, for a shared `?ulke=`. A
 		// failure leaves the page without the picker.
 		if (node.has_membership) {
@@ -130,6 +133,7 @@ function NodePage() {
 	const { data } = useSuspenseQuery(nodeQuery(kod));
 	const { ulke, ...search } = Route.useSearch();
 	const membership = useMembership(data.has_membership === true);
+	const atiflar = useAtiflar(data.description);
 	const { data: enabled } = useQuery(yaziEnabledQuery());
 	const { data: yazilar } = useQuery({
 		...publicYaziForCodeQuery(kod),
@@ -159,7 +163,13 @@ function NodePage() {
 			}
 			definition={fullDefinition(data.ancestors, data.name)}
 			facts={<ItemFacts unit={data.unit} legalLimit={data.legal_limit} />}
-			description={<ItemDescription source={data.description} />}
+			description={
+				<ItemDescription
+					source={data.description}
+					atiflar={atiflar}
+					self={{ code: data.code }}
+				/>
+			}
 			listLabel={messages.tariff.children}
 			noList={data.children.length === 0}
 			rates={

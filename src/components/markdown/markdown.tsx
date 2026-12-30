@@ -17,6 +17,7 @@ import ReactMarkdown, { type Components, type Options } from "react-markdown";
 import rehypeSanitize from "rehype-sanitize";
 
 import remarkGfm from "remark-gfm";
+import { AtifLink } from "#/components/markdown/atif-link";
 import {
 	Accordion,
 	AccordionContent,
@@ -33,6 +34,8 @@ import {
 	TableRow,
 } from "#/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#/components/ui/tabs";
+import { type MentionKind, remarkAtif, siteTarget } from "#/lib/atif";
+import type { Atiflar } from "#/lib/atif-query";
 import { remarkBlocks, remarkContainers } from "#/lib/markdown-directives";
 import { sanitizeSchema } from "#/lib/markdown-schema";
 import { messages } from "#/lib/messages";
@@ -48,6 +51,85 @@ import { cn } from "#/lib/utils";
 export type KodCards = Record<string, { name: string } | null>;
 
 const KodCardsContext = createContext<KodCards>({});
+
+/** The item whose page a text is on: its mentions of itself are not linked. */
+export type Self = { code?: string; section?: number };
+
+const AtifContext = createContext<{ atiflar?: Atiflar; self?: Self }>({});
+
+/** The link and card of a target, or null if the Geçerli Sürüm has none. */
+function useTarget(kind: MentionKind | undefined, value: string | undefined) {
+	const { atiflar, self } = useContext(AtifContext);
+	if (!atiflar || !kind || !value) return null;
+	if (kind === "section") {
+		const name = atiflar.sections[value];
+		if (name === undefined) return null;
+		return {
+			href: `/bolum/${value}`,
+			own: self?.section === Number(value),
+			card: { heading: `${messages.tariff.section} ${value}: ${name}` },
+		};
+	}
+	const target = atiflar.codes[value];
+	if (!target) return null;
+	const name = plainName(codeName(target.code, target.name));
+	return {
+		href: `/tarife/${target.code}`,
+		own: self?.code === target.code,
+		card: {
+			heading: `${formatCode(target.code)} ${name}`,
+			// The first is the Fasıl, whose name is a title, unless it is the target.
+			parents: target.parents
+				.map((parent, i) =>
+					plainName(
+						i === 0 ? codeName(target.code.slice(0, 2), parent) : parent,
+					),
+				)
+				.join(" › "),
+		},
+	};
+}
+
+function MdAtif({
+	kind,
+	value,
+	children,
+}: {
+	kind?: MentionKind;
+	value?: string;
+	children?: ReactNode;
+}) {
+	const target = useTarget(kind, value);
+	if (!target || target.own) return <>{children}</>;
+	return (
+		<AtifLink href={target.href} card={target.card}>
+			{children}
+		</AtifLink>
+	);
+}
+
+/** A link of the text; one to a Kod or a Bölüm gets the card too. */
+function MdLink({ href, className, children, ...props }: ComponentProps<"a">) {
+	const wanted = siteTarget(href);
+	const target = useTarget(wanted?.kind, wanted?.value);
+	if (target) {
+		return (
+			<AtifLink href={target.href} card={target.card}>
+				{children}
+			</AtifLink>
+		);
+	}
+	return (
+		<a
+			href={href}
+			className={cn("underline underline-offset-2", className)}
+			{...(isExternal(href) && { rel: "noopener noreferrer nofollow" })}
+			{...props}
+		>
+			{children}
+		</a>
+	);
+}
 
 type BlockProps = { title?: string; kind?: string; children?: ReactNode };
 
@@ -212,14 +294,8 @@ const components = {
 	code: ({ node: _, className, ...props }) => (
 		<code className={cn("font-mono text-[0.9em]", className)} {...props} />
 	),
-	a: ({ node: _, href, className, ...props }) => (
-		<a
-			href={href}
-			className={cn("underline underline-offset-2", className)}
-			{...(isExternal(href) && { rel: "noopener noreferrer nofollow" })}
-			{...props}
-		/>
-	),
+	"md-atif": MdAtif,
+	a: ({ node: _, ...props }) => <MdLink {...props} />,
 	img: ({ node: _, alt, ...props }) => (
 		<img
 			alt={alt ?? ""}
@@ -248,7 +324,7 @@ const components = {
 } satisfies Components & Record<string, unknown>;
 
 const options: Options = {
-	remarkPlugins: [remarkGfm, remarkContainers, remarkBlocks],
+	remarkPlugins: [remarkGfm, remarkContainers, remarkBlocks, remarkAtif],
 	// No `rehype-raw`: HTML in the text is never parsed, and the sanitizer is
 	// still the last word.
 	rehypePlugins: [[rehypeSanitize, sanitizeSchema]],
@@ -281,19 +357,26 @@ export function Markdown({
 	className,
 	kodCards = {},
 	underSheet = false,
+	atiflar,
+	self,
 }: {
 	source: string;
 	className?: string;
 	kodCards?: KodCards;
 	/** For a text inside a Sheet: its headings start below the Sheet's own. */
 	underSheet?: boolean;
+	/** Where the mentions lead (`useAtiflar`); without it they stay text. */
+	atiflar?: Atiflar;
+	self?: Self;
 }) {
 	return (
 		<div className={className}>
 			<KodCardsContext.Provider value={kodCards}>
-				<ReactMarkdown {...(underSheet ? underSheetOptions : options)}>
-					{source}
-				</ReactMarkdown>
+				<AtifContext.Provider value={{ atiflar, self }}>
+					<ReactMarkdown {...(underSheet ? underSheetOptions : options)}>
+						{source}
+					</ReactMarkdown>
+				</AtifContext.Provider>
 			</KodCardsContext.Provider>
 		</div>
 	);

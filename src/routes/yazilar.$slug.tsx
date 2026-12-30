@@ -2,6 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { Markdown } from "#/components/markdown/markdown";
 import { Alert, AlertDescription } from "#/components/ui/alert";
+import { prefetchAtiflar, useAtiflar } from "#/lib/atif-query";
 import { messages } from "#/lib/messages";
 import { siteOriginQuery } from "#/lib/origin";
 import {
@@ -29,6 +30,7 @@ export const Route = createFileRoute("/yazilar/$slug")({
 			(code) => queryClient.ensureQueryData(kodCardQuery(code)),
 			yazi.body,
 		);
+		await prefetchAtiflar(queryClient, yazi.body);
 		const origin = await queryClient.ensureQueryData(siteOriginQuery());
 		return { title: yazi.title, summary: yazi.summary, kodCards, origin };
 	},
@@ -47,6 +49,7 @@ function YaziPage() {
 	const { slug } = Route.useParams();
 	const { kodCards } = Route.useLoaderData();
 	const { data } = useSuspenseQuery(publicYaziQuery(slug));
+	const atiflar = useAtiflar(data.body);
 
 	return (
 		<main className="mx-auto w-full max-w-6xl px-4 py-6 sm:p-8">
@@ -78,7 +81,12 @@ function YaziPage() {
 						className="mt-4 max-w-full rounded-md"
 					/>
 				)}
-				<Markdown source={data.body} kodCards={kodCards} className="mt-4" />
+				<Markdown
+					source={data.body}
+					kodCards={kodCards}
+					atiflar={atiflar}
+					className="mt-4"
+				/>
 				{data.source_url && isWebUrl(data.source_url) && (
 					<p className="mt-6">
 						{messages.yazilar.source}:{" "}

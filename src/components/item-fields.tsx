@@ -3,7 +3,8 @@
  * not filled in (null, or absent on a level that never has it) is left out.
  */
 import { Sheet } from "#/components/box";
-import { Markdown } from "#/components/markdown/markdown";
+import { Markdown, type Self } from "#/components/markdown/markdown";
+import type { Atiflar } from "#/lib/atif-query";
 import { messages } from "#/lib/messages";
 import { formatPercent } from "#/lib/rates";
 
@@ -14,11 +15,21 @@ export const LONG_DESCRIPTION = 600;
  * The Açıklama. A long one, such as a Fasıl's notes, is closed so that the
  * sub-items stay within reach; its text is in the HTML either way.
  */
-export function ItemDescription({ source }: { source?: string | null }) {
+export function ItemDescription({
+	source,
+	atiflar,
+	self,
+}: {
+	source?: string | null;
+	atiflar?: Atiflar;
+	self?: Self;
+}) {
 	if (!source) return null;
 	const text = (
 		<Markdown
 			source={source}
+			atiflar={atiflar}
+			self={self}
 			underSheet
 			className="break-words [&_h5]:font-semibold [&_h6]:font-semibold [&>:first-child]:mt-0 [&>:last-child]:mb-0"
 		/>

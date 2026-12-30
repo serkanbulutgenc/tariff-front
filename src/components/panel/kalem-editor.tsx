@@ -19,6 +19,7 @@ import {
 	SelectValue,
 } from "#/components/ui/select";
 import { Textarea } from "#/components/ui/textarea";
+import { useAtiflar } from "#/lib/atif-query";
 import {
 	browserKalemler,
 	changes,
@@ -134,6 +135,12 @@ function Editor({
 	);
 }
 
+/** The item itself, whose mentions in its Açıklama are not links. */
+const selfOf = (item: Item) => ({
+	code: item.code ?? undefined,
+	section: item.section_no ?? undefined,
+});
+
 /** Says that imports leave this field as the Yönetici set it. */
 function ByHand({ on }: { on: boolean }) {
 	return on ? <Badge variant="outline">{t.byHand}</Badge> : null;
@@ -152,6 +159,8 @@ function ReadOnly({ item }: { item: Item }) {
 				]
 			: [];
 
+	const atiflar = useAtiflar(item.description);
+
 	return (
 		<>
 			<p className="text-sm font-medium">{t.readOnly}</p>
@@ -160,7 +169,11 @@ function ReadOnly({ item }: { item: Item }) {
 				<ByHand on={item.by_hand.description} />
 			</h3>
 			{item.description ? (
-				<Markdown source={item.description} />
+				<Markdown
+					source={item.description}
+					atiflar={atiflar}
+					self={selfOf(item)}
+				/>
 			) : (
 				<p className="mt-1">{t.notFilled}</p>
 			)}
@@ -333,6 +346,7 @@ function EditForm({
 						<YaziBody
 							label={t.fields.description}
 							hint={t.descriptionHint}
+							self={selfOf(item)}
 							maxLength={200_000}
 							value={field.state.value}
 							onBlur={field.handleBlur}

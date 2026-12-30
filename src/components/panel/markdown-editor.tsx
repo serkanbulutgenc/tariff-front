@@ -24,16 +24,24 @@ import { EditorView, keymap } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
 import {
 	Bold,
+	Hash,
 	Heading2,
 	Italic,
 	Link,
 	List,
 	ListOrdered,
 	Quote,
+	Unlink,
 } from "lucide-react";
 import { type Ref, useEffect, useImperativeHandle, useRef } from "react";
 import { Button } from "#/components/ui/button";
-import { insertLink, toggleInline, toggleLines } from "#/lib/markdown-format";
+import {
+	insertLink,
+	linkToCode,
+	toggleInline,
+	toggleLines,
+	unlinkMentions,
+} from "#/lib/markdown-format";
 import {
 	defaultSlashCommands,
 	matchCommands,
@@ -106,6 +114,8 @@ const tools: {
 	{ label: t.number, Icon: ListOrdered, edit: (s) => toggleLines(s, "number") },
 	{ label: t.quote, Icon: Quote, edit: (s) => toggleLines(s, "quote") },
 	{ label: t.link, Icon: Link, edit: (s) => insertLink(s, t.linkText) },
+	{ label: t.codeLink, Icon: Hash, edit: (s) => linkToCode(s, t.codeLinkText) },
+	{ label: t.noLink, Icon: Unlink, edit: unlinkMentions },
 ];
 
 /** Colours come from the site's tokens, so dark mode needs nothing more. */

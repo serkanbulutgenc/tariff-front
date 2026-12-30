@@ -13,11 +13,13 @@ import {
 	useId,
 	useState,
 } from "react";
-import { Markdown } from "#/components/markdown/markdown";
+import { Markdown, type Self } from "#/components/markdown/markdown";
 import type { MarkdownEditorProps } from "#/components/panel/markdown-editor";
 import { Button } from "#/components/ui/button";
 import { Label } from "#/components/ui/label";
 import { Skeleton } from "#/components/ui/skeleton";
+import { useDebounced } from "#/hooks/use-debounced";
+import { useAtiflar } from "#/lib/atif-query";
 import { messages } from "#/lib/messages";
 
 // The editor is not part of the server's render or the first script.
@@ -35,6 +37,8 @@ type Props = Pick<
 	editorRef?: MarkdownEditorProps["ref"];
 	/** Room for controls beside the preview button (an image picker, say). */
 	toolbar?: ReactNode;
+	/** The item being written about, whose mentions stay text. */
+	self?: Self;
 };
 
 export function YaziBody({
@@ -42,11 +46,14 @@ export function YaziBody({
 	hint,
 	editorRef,
 	toolbar,
+	self,
 	...editor
 }: Props) {
 	const id = useId();
 	const [preview, setPreview] = useState(false);
 	const deferred = useDeferredValue(editor.value);
+	// Asked of the API once the typing pauses, and only while previewing.
+	const atiflar = useAtiflar(useDebounced(preview ? editor.value : "", 400));
 
 	const fallback = (
 		<Skeleton
@@ -93,7 +100,7 @@ export function YaziBody({
 					className={`${editorHeight} rounded-md border p-4`}
 				>
 					{deferred.trim() ? (
-						<Markdown source={deferred} />
+						<Markdown source={deferred} atiflar={atiflar} self={self} />
 					) : (
 						<p className="text-sm text-muted-foreground">
 							{messages.markdown.previewEmpty}

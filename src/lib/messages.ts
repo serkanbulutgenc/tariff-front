@@ -221,6 +221,9 @@ export const messages = {
 		toggle: "Menüyü aç ya da kapat",
 		unavailable: "Yönetim paneline şu an ulaşılamıyor.",
 	},
+	atif: {
+		open: "Sayfayı aç",
+	},
 	markdown: {
 		info: "Bilgi",
 		warning: "Uyarı",
@@ -238,6 +241,9 @@ export const messages = {
 			quote: "Alıntı",
 			link: "Bağlantı",
 			linkText: "bağlantı",
+			codeLink: "Koda bağla",
+			codeLinkText: "kod",
+			noLink: "Bağlantı verme",
 		},
 		editorLoading: "Düzenleyici yükleniyor…",
 		preview: "Önizleme",

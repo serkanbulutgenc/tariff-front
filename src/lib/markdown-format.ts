@@ -4,6 +4,7 @@ import {
 	type EditorState,
 	type TransactionSpec,
 } from "@codemirror/state";
+import { findMentions } from "./atif";
 
 export type LineMark = "heading" | "bullet" | "number" | "quote";
 
@@ -124,4 +125,60 @@ export function insertLink(
 			at + (text ? address.length : label.length),
 		),
 	};
+}
+
+/**
+ * A link to the Kod or Bölüm that the selection names, for a mention the site
+ * does not find itself. Without one, the Kod is what is left to type.
+ */
+export function linkToCode(
+	state: EditorState,
+	placeholder: string,
+): TransactionSpec {
+	const { from, to } = state.selection.main;
+	const text = state.sliceDoc(from, to).trim();
+	const [mention] = findMentions(text);
+	const digits = /^\d[\d.\s]*$/.test(text) ? text.replace(/\D/g, "") : "";
+	const path = mention?.kind === "section" ? "/bolum/" : "/tarife/";
+	const code = mention?.value ?? digits;
+	const label = state.sliceDoc(from, to) || placeholder;
+	const insert = `[${label}](${path}${code})`;
+	const cursor = from + insert.length - 1;
+	return {
+		changes: { from, to, insert },
+		selection: code
+			? EditorSelection.cursor(from + insert.length)
+			: EditorSelection.cursor(cursor),
+	};
+}
+
+/**
+ * Turns off the automatic link of every mention the selection touches: `15\.03`
+ * for a dotted code, a character reference in a "Fasıl" or "Bölüm". Visitors
+ * read the same text as before.
+ */
+export function unlinkMentions(state: EditorState): TransactionSpec {
+	const { from, to } = state.selection.main;
+	const start = state.doc.lineAt(from).from;
+	const text = state.sliceDoc(start, state.doc.lineAt(to).to);
+	const changes: { from: number; to: number; insert: string }[] = [];
+	for (const mention of findMentions(text)) {
+		const at = start + mention.start;
+		if (at > to || start + mention.end < from) continue;
+		const written = text.slice(mention.start, mention.end);
+		if (mention.kind === "code") {
+			for (const dot of written.matchAll(/\./g)) {
+				const here = at + dot.index;
+				changes.push({ from: here, to: here, insert: "\\" });
+			}
+			continue;
+		}
+		const number = /\d|[IVX]/.exec(written);
+		if (!number) continue;
+		const here = at + number.index;
+		const insert = `&#${number[0].charCodeAt(0)};`;
+		changes.push({ from: here, to: here + 1, insert });
+	}
+	const set = state.changes(changes);
+	return { changes: set, selection: state.selection.map(set, 1) };
 }
