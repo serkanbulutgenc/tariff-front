@@ -10,10 +10,12 @@ export const sanitizeSchema: Options = {
 	...defaultSchema,
 	tagNames: [
 		...(defaultSchema.tagNames ?? []),
+		"md-atif",
 		...Object.keys(blockAttributes),
 	],
 	attributes: {
 		...defaultSchema.attributes,
+		"md-atif": ["kind", "value"],
 		...Object.fromEntries(
 			Object.entries(blockAttributes).map(([tag, names]) => [tag, [...names]]),
 		),

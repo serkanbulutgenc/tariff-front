@@ -3,6 +3,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { ItemDescription } from "#/components/item-fields";
 import { ChildList, TariffPage } from "#/components/tariff-page";
 import { sectionQuery } from "#/lib/api/queries";
+import { prefetchAtiflar, useAtiflar } from "#/lib/atif-query";
 import { messages } from "#/lib/messages";
 import { siteOriginQuery } from "#/lib/origin";
 import { canonicalUrl, pageHead, sectionTitle } from "#/lib/seo";
@@ -13,6 +14,8 @@ export const Route = createFileRoute("/bolum/$no")({
 		const no = parseSectionNo(params.no);
 		if (no === null) throw notFound();
 		const section = await context.queryClient.ensureQueryData(sectionQuery(no));
+		// The links in the Açıklama come with the server render.
+		await prefetchAtiflar(context.queryClient, section.description);
 		const origin = await context.queryClient.ensureQueryData(siteOriginQuery());
 		// The Açıklama can be long, and the query cache already carries it.
 		const { description: _, ...rest } = section;
@@ -33,13 +36,20 @@ export const Route = createFileRoute("/bolum/$no")({
 function SectionPage() {
 	const { no } = Route.useParams();
 	const { data } = useSuspenseQuery(sectionQuery(Number(no)));
+	const atiflar = useAtiflar(data.description);
 
 	return (
 		<TariffPage
 			edition={data.edition}
 			crumbs={[]}
 			name={`${messages.tariff.section} ${data.no}: ${data.name}`}
-			description={<ItemDescription source={data.description} />}
+			description={
+				<ItemDescription
+					source={data.description}
+					atiflar={atiflar}
+					self={{ section: data.no }}
+				/>
+			}
 			listLabel={messages.tariff.children}
 		>
 			<ChildList rows={data.children} />
