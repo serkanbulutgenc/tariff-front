@@ -96,11 +96,13 @@ describe("Markdown", () => {
 			expect(html).toContain("cevap");
 		});
 
-		// `data-state` is on the parent of the box that takes the class.
 		it("hides the answer while closed", () => {
-			expect(html).toMatch(
-				/\[\[data-state=closed\]&gt;&amp;\]:hidden[^>]*>\s*<p/,
+			const content = html.match(
+				/<div[^>]*data-slot="accordion-content"[^>]*>/,
 			);
+
+			expect(content?.[0]).toContain('data-state="closed"');
+			expect(content?.[0]).toContain("data-[state=closed]:hidden");
 		});
 
 		it("falls back to a Turkish title", () => {
