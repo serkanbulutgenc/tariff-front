@@ -102,7 +102,7 @@ function MdAtif({
 	const target = useTarget(kind, value);
 	if (!target || target.own) return <>{children}</>;
 	return (
-		<AtifLink href={target.href} card={target.card}>
+		<AtifLink href={target.href} card={target.card} code={kind === "code"}>
 			{children}
 		</AtifLink>
 	);
