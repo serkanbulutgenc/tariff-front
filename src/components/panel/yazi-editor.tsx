@@ -1,6 +1,11 @@
 import { useForm, useStore } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useBlocker, useNavigate } from "@tanstack/react-router";
+import {
+	Link,
+	useBlocker,
+	useNavigate,
+	useRouter,
+} from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { Sheet } from "#/components/box";
@@ -31,7 +36,9 @@ import {
 	coverProblem,
 	formatDate,
 	formValues,
+	type ListSearch,
 	markdownFor,
+	NEW_YAZI,
 	payload,
 	savable,
 	sourceUrlProblem,
@@ -49,21 +56,51 @@ import {
 /** How long after the last change the Yazı is saved. */
 const AUTOSAVE_MS = 1000;
 
-export function YaziEditor({ id }: { id: number }) {
-	const { data, error } = useQuery(yaziQuery(id));
-	if (data) return <Editor key={id} yazi={data} />;
+/** `id` is null for a Yazı that is still to be written. */
+export function YaziEditor({
+	id,
+	search,
+}: {
+	id: number | null;
+	search: ListSearch;
+}) {
+	// Made by the editor that is open; it goes on being that editor.
+	const [created, setCreated] = useState<Yazi>();
+	const own = created !== undefined && (id === null || id === created.id);
+	const known = id ?? created?.id;
+	const { data, error } = useQuery({
+		...yaziQuery(known ?? 0),
+		enabled: known !== undefined,
+		initialData: own ? created : undefined,
+	});
+	const yazi = known === undefined ? NEW_YAZI : data;
+
+	if (yazi) {
+		return (
+			<Editor
+				key={id === null || own ? "new" : id}
+				yazi={yazi}
+				search={search}
+				onCreated={setCreated}
+			/>
+		);
+	}
 	if (!error) return null;
 	return (
 		<>
 			<p role="alert">{error.message}</p>
-			<BackToList />
+			<BackToList search={search} />
 		</>
 	);
 }
 
-function BackToList() {
+function BackToList({ search }: { search: ListSearch }) {
 	return (
-		<Link to="/yonetim/yazilar" className="mt-4 inline-block text-sm underline">
+		<Link
+			to="/yonetim/yazilar"
+			search={search}
+			className="mt-4 inline-block text-sm underline"
+		>
 			{messages.yazi.backToList}
 		</Link>
 	);
@@ -71,9 +108,18 @@ function BackToList() {
 
 type Write = { publish: boolean; body: YaziInput };
 
-function Editor({ yazi }: { yazi: Yazi }) {
+function Editor({
+	yazi,
+	search,
+	onCreated,
+}: {
+	yazi: Yazi;
+	search: ListSearch;
+	onCreated: (yazi: Yazi) => void;
+}) {
 	const queryClient = useQueryClient();
 	const navigate = useNavigate();
+	const router = useRouter();
 	const [initial] = useState(() => formValues(yazi));
 	const form = useForm({ defaultValues: initial });
 	const values = useStore(form.store, (state) => state.values);
@@ -84,8 +130,33 @@ function Editor({ yazi }: { yazi: Yazi }) {
 	const valid = savable(values);
 	const deleted = useRef(false);
 	const editorRef = useRef<MarkdownEditorHandle>(null);
+	// The server's, once it has one.
+	const serverId = useRef(yazi.id || undefined);
 	// One at a time, in the order asked for.
-	const scope = { id: `yazi-${yazi.id}` };
+	const newScope = useId();
+	const [scope] = useState(() => ({
+		id: yazi.id ? `yazi-${yazi.id}` : `yazi-new-${newScope}`,
+	}));
+
+	/** Creates the Yazı and puts its id in the address, unless it has been left. */
+	async function create(title: string): Promise<number> {
+		const made = await browserYazilar().create(title);
+		serverId.current = made.id;
+		onCreated(made);
+		// The list may already be on screen again: refetched, not dropped.
+		queryClient.invalidateQueries({ queryKey: yaziListKey });
+		if (router.latestLocation.pathname.endsWith("/yazilar/yeni")) {
+			navigate({
+				to: "/yonetim/yazilar/$id",
+				params: { id: String(made.id) },
+				search,
+				replace: true,
+				resetScroll: false,
+				ignoreBlocker: true,
+			});
+		}
+		return made.id;
+	}
 
 	/** `slug` is the server's when the request was made. */
 	function written(next: Yazi, body: YaziInput, slug: string) {
@@ -102,12 +173,23 @@ function Editor({ yazi }: { yazi: Yazi }) {
 
 	const write = useMutation({
 		scope,
-		mutationFn: ({ publish, body }: Write) =>
-			publish
-				? browserYazilar().publish(yazi.id, body)
-				: browserYazilar().save(yazi.id, body),
+		mutationFn: async ({ publish, body }: Write) => {
+			let sent = body;
+			let id = serverId.current;
+			if (id === undefined) {
+				// Autosave leaves the slug out; one typed by now goes with it.
+				const slug = form.getFieldValue("slug");
+				if (slug) sent = { ...body, slug };
+				id = await create(body.title);
+			}
+			const next = publish
+				? await browserYazilar().publish(id, sent)
+				: await browserYazilar().save(id, sent);
+			return { next, sent };
+		},
 		onMutate: () => ({ slug: yazi.slug }),
-		onSuccess: (next, { body }, context) => written(next, body, context.slug),
+		onSuccess: ({ next, sent }, _, context) =>
+			written(next, sent, context.slug),
 	});
 	const unpublish = useMutation({
 		scope,
@@ -123,7 +205,7 @@ function Editor({ yazi }: { yazi: Yazi }) {
 		onSuccess: async () => {
 			deleted.current = true;
 			queryClient.removeQueries({ queryKey: yaziListKey });
-			await navigate({ to: "/yonetim/yazilar" });
+			await navigate({ to: "/yonetim/yazilar", search });
 		},
 	});
 	const { mutate } = write;
@@ -170,13 +252,16 @@ function Editor({ yazi }: { yazi: Yazi }) {
 	}
 
 	const locked = yazi.published_at !== null;
+	const isNew = yazi.id === 0;
+	// Nothing is wrong with a new Yazı that nothing has been typed in.
+	const untouched = isNew && !dirty;
 	const failed = write.error ?? unpublish.error ?? remove.error;
 
 	return (
 		<div>
-			<BackToList />
+			<BackToList search={search} />
 			<h1 className="mt-2 text-2xl font-extrabold">
-				{messages.yazi.editHeading}
+				{isNew ? messages.yazi.newLabel : messages.yazi.editHeading}
 			</h1>
 			<div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
 				<YaziStatus
@@ -188,9 +273,11 @@ function Editor({ yazi }: { yazi: Yazi }) {
 				<output>
 					{write.isPending
 						? messages.yazi.saving
-						: dirty
-							? messages.yazi.notSaved
-							: messages.yazi.saved}
+						: untouched
+							? null
+							: dirty
+								? messages.yazi.notSaved
+								: messages.yazi.saved}
 				</output>
 			</div>
 			<dl className="mt-2 flex flex-wrap gap-x-4 text-sm text-muted-foreground">
@@ -222,7 +309,9 @@ function Editor({ yazi }: { yazi: Yazi }) {
 						{(field) => (
 							<Field
 								label={messages.yazi.fields.title}
-								problem={titleProblem(field.state.value)}
+								problem={
+									untouched ? undefined : titleProblem(field.state.value)
+								}
 							>
 								{(props) => (
 									<Input
@@ -370,25 +459,27 @@ function Editor({ yazi }: { yazi: Yazi }) {
 						{messages.yazi.unpublish}
 					</Button>
 				)}
-				<AlertDialog>
-					<AlertDialogTrigger asChild>
-						<Button type="button" variant="destructive">
-							{messages.yazi.delete}
-						</Button>
-					</AlertDialogTrigger>
-					<AlertDialogContent>
-						<AlertDialogTitle>{messages.yazi.deleteTitle}</AlertDialogTitle>
-						<AlertDialogDescription>
-							{messages.yazi.deleteWarning}
-						</AlertDialogDescription>
-						<AlertDialogFooter>
-							<AlertDialogCancel>{messages.yazi.cancel}</AlertDialogCancel>
-							<AlertDialogAction onClick={() => remove.mutate()}>
-								{messages.yazi.confirmDelete}
-							</AlertDialogAction>
-						</AlertDialogFooter>
-					</AlertDialogContent>
-				</AlertDialog>
+				{!isNew && (
+					<AlertDialog>
+						<AlertDialogTrigger asChild>
+							<Button type="button" variant="destructive">
+								{messages.yazi.delete}
+							</Button>
+						</AlertDialogTrigger>
+						<AlertDialogContent>
+							<AlertDialogTitle>{messages.yazi.deleteTitle}</AlertDialogTitle>
+							<AlertDialogDescription>
+								{messages.yazi.deleteWarning}
+							</AlertDialogDescription>
+							<AlertDialogFooter>
+								<AlertDialogCancel>{messages.yazi.cancel}</AlertDialogCancel>
+								<AlertDialogAction onClick={() => remove.mutate()}>
+									{messages.yazi.confirmDelete}
+								</AlertDialogAction>
+							</AlertDialogFooter>
+						</AlertDialogContent>
+					</AlertDialog>
+				)}
 			</div>
 		</div>
 	);

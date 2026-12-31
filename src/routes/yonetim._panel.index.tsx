@@ -5,7 +5,7 @@ import { Sheet } from "#/components/box";
 import { messages } from "#/lib/messages";
 import { isActive, tarifeQuery } from "#/lib/tarife";
 import { uyeListQuery } from "#/lib/uyeler";
-import { yaziListQuery } from "#/lib/yazi";
+import { listParams, yaziListQuery } from "#/lib/yazi";
 
 export const Route = createFileRoute("/yonetim/_panel/")({
 	component: Overview,
@@ -15,8 +15,9 @@ const t = messages.panel;
 
 /** What is there and what waits for the Yönetici, from the panel's own APIs. */
 function Overview() {
-	const yazilar = useQuery(yaziListQuery(1));
-	const gazette = useQuery(yaziListQuery(1, "gazette"));
+	// Twenty: the open ones are counted among the last saved.
+	const yazilar = useQuery(yaziListQuery(listParams({ boyut: 20 })));
+	const gazette = useQuery(yaziListQuery(listParams({ kaynak: "gazette" })));
 	const uyeler = useQuery(uyeListQuery("", 1));
 	const tarife = useQuery(tarifeQuery());
 
