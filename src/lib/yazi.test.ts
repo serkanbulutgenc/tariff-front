@@ -6,8 +6,11 @@ import {
 	coverProblem,
 	formatDay,
 	insertAt,
+	listParams,
 	MAX_UPLOAD_BYTES,
 	markdownFor,
+	parseColumns,
+	parseYaziSearch,
 	payload,
 	savable,
 	sourceUrlProblem,
@@ -145,13 +148,13 @@ describe("yaziClient", () => {
 	it("asks for the suggestions from the Resmî Gazete apart", async () => {
 		const { client, fetch } = answer(200, { count: 0, results: [] });
 
-		await client.list(2, "gazette");
-		await client.list(1);
+		await client.list(listParams({ sayfa: 2, kaynak: "gazette" }));
+		await client.list(listParams({}));
 		expect(fetch.mock.calls[0][0].url).toBe(
-			"http://site/api/v1/yonetim/yazilar/?page=2&source=gazette",
+			"http://site/api/v1/yonetim/yazilar/?page=2&page_size=10&source=gazette&sort=saved_at&order=desc",
 		);
 		expect(fetch.mock.calls[1][0].url).toBe(
-			"http://site/api/v1/yonetim/yazilar/?page=1",
+			"http://site/api/v1/yonetim/yazilar/?page=1&page_size=10&sort=saved_at&order=desc",
 		);
 	});
 
@@ -173,5 +176,73 @@ describe("yaziClient", () => {
 		const { client } = answer(status, body);
 
 		await expect(client.get(1)).rejects.toMatchObject({ status, message });
+	});
+});
+
+describe("the list's address", () => {
+	it("leaves the defaults out", () => {
+		expect(
+			parseYaziSearch({ sirala: "saved_at", sayfa: 1, boyut: 10, q: " " }),
+		).toEqual({});
+		expect(listParams({})).toMatchObject({
+			page: 1,
+			page_size: 10,
+			sort: "saved_at",
+			order: "desc",
+		});
+	});
+
+	it("keeps what is allowed", () => {
+		const search = {
+			kaynak: "gazette",
+			durum: "changed",
+			q: 8471,
+			sirala: "saved_at",
+			yon: "asc",
+			sayfa: 3,
+			boyut: 50,
+		};
+		expect(parseYaziSearch(search)).toEqual({ ...search, q: "8471" });
+	});
+
+	it("drops what is not", () => {
+		expect(
+			parseYaziSearch({
+				kaynak: "x",
+				durum: "x",
+				sirala: "body",
+				yon: "up",
+				sayfa: "-1",
+				boyut: 1000,
+				q: {},
+			}),
+		).toEqual({});
+	});
+});
+
+describe("the chosen columns", () => {
+	const defaults = {
+		published: true,
+		gazette_date: true,
+		published_at: false,
+		updated_at: false,
+		saved_at: true,
+	};
+
+	it.each([
+		null,
+		"",
+		"null",
+		"{",
+		'{"published":"no"}',
+	])("are the defaults for %j", (stored) => {
+		expect(parseColumns(stored)).toEqual(defaults);
+	});
+
+	it("are what was stored", () => {
+		expect(parseColumns('{"updated_at":true,"title":false}')).toEqual({
+			...defaults,
+			updated_at: true,
+		});
 	});
 });

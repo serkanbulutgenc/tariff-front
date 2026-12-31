@@ -899,10 +899,12 @@ export interface paths {
         };
         /**
          * List Yazilar
-         * @description Last saved first. A page past the end is empty.
+         * @description Last saved first unless sorted otherwise. A page past the end is empty.
          *
          *     source=gazette: only the suggestions fetched from the Resmî Gazete;
          *     source=own: all the others.
+         *     status=published includes those with changes; status=changed is only those.
+         *     q: part of the title, ignoring case. Yazılar without the sorted date are last.
          */
         get: operations["list_yazilar"];
         put?: never;
@@ -1615,6 +1617,12 @@ export interface components {
             /** Uploads */
             uploads: components["schemas"]["UploadOut"][];
         };
+        /**
+         * PageSize
+         * @description An enum: a Literal of numbers would refuse the query string's text.
+         * @enum {integer}
+         */
+        PageSize: 10 | 20 | 50;
         /** PasswordIn */
         PasswordIn: {
             /** Password */
@@ -2116,6 +2124,40 @@ export interface components {
             summary: string;
             /** Title */
             title: string;
+        };
+        /**
+         * YaziListIn
+         * @description Which page of the panel's list, what is on it, and in which order.
+         */
+        YaziListIn: {
+            /**
+             * Order
+             * @default desc
+             * @enum {string}
+             */
+            order: "asc" | "desc";
+            /**
+             * Page
+             * @default 1
+             */
+            page: number;
+            /** @default 20 */
+            page_size: 10 | 20 | 50;
+            /**
+             * Q
+             * @default
+             */
+            q: string;
+            /**
+             * Sort
+             * @default saved_at
+             * @enum {string}
+             */
+            sort: "saved_at" | "title" | "gazette_date" | "published_at" | "updated_at";
+            /** Source */
+            source?: ("gazette" | "own") | null;
+            /** Status */
+            status?: ("published" | "unpublished" | "changed") | null;
         };
         /** YaziOut */
         YaziOut: {
@@ -4810,7 +4852,12 @@ export interface operations {
         parameters: {
             query?: {
                 page?: number;
+                page_size?: 10 | 20 | 50;
                 source?: ("gazette" | "own") | null;
+                status?: ("published" | "unpublished" | "changed") | null;
+                q?: string;
+                sort?: "saved_at" | "title" | "gazette_date" | "published_at" | "updated_at";
+                order?: "asc" | "desc";
             };
             header?: never;
             path?: never;

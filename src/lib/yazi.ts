@@ -14,6 +14,121 @@ export type YaziPage = components["schemas"]["YaziPage"];
 /** Which Yazılar the list shows: all, those fetched from the Resmî Gazete, or the rest. */
 export type YaziSource = "gazette" | "own";
 
+type ListQuery = NonNullable<
+	paths["/api/v1/yonetim/yazilar/"]["get"]["parameters"]["query"]
+>;
+export type YaziState = NonNullable<ListQuery["status"]>;
+export type YaziSort = NonNullable<ListQuery["sort"]>;
+
+export const PAGE_SIZES = [10, 20, 50] as const;
+export type PageSize = (typeof PAGE_SIZES)[number];
+const SOURCES: YaziSource[] = ["own", "gazette"];
+export const STATES: YaziState[] = ["published", "unpublished", "changed"];
+const SORTS: YaziSort[] = [
+	"saved_at",
+	"title",
+	"gazette_date",
+	"published_at",
+	"updated_at",
+];
+
+/** The list's address; what is left out is the default. */
+export type ListSearch = {
+	kaynak?: YaziSource;
+	durum?: YaziState;
+	q?: string;
+	sirala?: YaziSort;
+	yon?: "asc";
+	sayfa?: number;
+	boyut?: 20 | 50;
+};
+
+export function parseYaziSearch(search: Record<string, unknown>): ListSearch {
+	const one = <T>(allowed: readonly T[], value: unknown) =>
+		allowed.find((item) => item === value);
+	// The router reads `8471` in an address as a number.
+	const q =
+		typeof search.q === "string" || typeof search.q === "number"
+			? String(search.q).trim().slice(0, 200)
+			: "";
+	const page = Number(search.sayfa);
+	const sort = one(SORTS, search.sirala);
+	const order = search.yon === "asc" ? "asc" : undefined;
+	return {
+		kaynak: one(SOURCES, search.kaynak),
+		durum: one(STATES, search.durum),
+		q: q || undefined,
+		// The default order is left out of the address.
+		sirala: sort === "saved_at" && !order ? undefined : sort,
+		yon: order,
+		sayfa: Number.isInteger(page) && page > 1 ? page : undefined,
+		boyut: one([20, 50] as const, Number(search.boyut)),
+	};
+}
+
+export const listParams = (search: ListSearch) => ({
+	page: search.sayfa ?? 1,
+	page_size: search.boyut ?? PAGE_SIZES[0],
+	source: search.kaynak,
+	status: search.durum,
+	q: search.q,
+	sort: search.sirala ?? "saved_at",
+	order: search.yon ?? ("desc" as const),
+});
+export type ListParams = ReturnType<typeof listParams>;
+
+/** The columns that can be hidden; the title always shows. */
+export const COLUMNS = [
+	"published",
+	"gazette_date",
+	"published_at",
+	"updated_at",
+	"saved_at",
+] as const;
+export type Columns = Record<(typeof COLUMNS)[number], boolean>;
+export const COLUMNS_KEY = "panel.yazi.columns";
+const DEFAULT_COLUMNS: Columns = {
+	published: true,
+	gazette_date: true,
+	published_at: false,
+	updated_at: false,
+	saved_at: true,
+};
+
+/** The stored choice; whatever it does not say is the default. */
+export function parseColumns(stored: string | null): Columns {
+	let chosen: Record<string, unknown> = {};
+	try {
+		chosen = JSON.parse(stored ?? "{}") ?? {};
+	} catch {
+		// Not ours, or cut short: the defaults.
+	}
+	return Object.fromEntries(
+		COLUMNS.map((id) => {
+			const value = chosen[id];
+			return [id, typeof value === "boolean" ? value : DEFAULT_COLUMNS[id]];
+		}),
+	) as Columns;
+}
+
+/** A Yazı that is not on the server yet. */
+export const NEW_YAZI: Yazi = {
+	id: 0,
+	title: "",
+	slug: "",
+	published: false,
+	has_changes: false,
+	published_at: null,
+	updated_at: null,
+	saved_at: "",
+	gazette_date: null,
+	summary: "",
+	body: "",
+	cover_image: "",
+	source_url: "",
+	codes: [],
+};
+
 export type YaziInput = components["schemas"]["YaziIn"];
 export type Upload = components["schemas"]["DosyaOut"];
 
@@ -198,10 +313,10 @@ export function yaziClient({ baseUrl, fetch, storage }: Dependencies) {
 					signal: AbortSignal.timeout(120_000),
 				}),
 			),
-		list: (page: number, source?: YaziSource) =>
+		list: (query: ListParams) =>
 			send<YaziPage>((options) =>
 				api.GET("/api/v1/yonetim/yazilar/", {
-					params: { query: { page, source } },
+					params: { query },
 					...options,
 				}),
 			),
@@ -259,10 +374,10 @@ export const browserYazilar = () =>
 export const yaziListKey = ["yonetim", "yazilar"];
 export const yaziKey = (id: number) => ["yonetim", "yazi", id];
 
-export const yaziListQuery = (page: number, source?: YaziSource) =>
+export const yaziListQuery = (params: ListParams) =>
 	queryOptions({
-		queryKey: [...yaziListKey, source ?? "all", page],
-		queryFn: () => browserYazilar().list(page, source),
+		queryKey: [...yaziListKey, params],
+		queryFn: () => browserYazilar().list(params),
 		staleTime: 0,
 		gcTime: 0,
 		retry: false,
